@@ -1,7 +1,8 @@
 import { getMatchPicks } from "../api/client";
-import type { Match, MatchPick, MatchPickKind, MatchPicksResponse } from "../api/types";
+import type { Match, MatchPick, MatchPickKind, MatchPickSeason, MatchPicksResponse } from "../api/types";
 import { t } from "../i18n";
 import { formatLine, formatSignedPoints as pts, withPercent } from "./format";
+import { wilsonLower, wilsonUpper, type PicksSummary } from "./patterns";
 
 const percent = (x: number) => withPercent(String(Math.round(x * 100)));
 import { useApi } from "./useApi";
@@ -88,4 +89,22 @@ export function useMatchPicks(matches: Match[] | null): MatchPicksResponse | nul
   const ids = (matches ?? []).map((m) => m.id);
   const { data } = useApi(() => (ids.length ? getMatchPicks(ids) : Promise.resolve(null)), [ids.join(",")]);
   return data;
+}
+
+/** Una temporada (o varias juntas) del pick del partido con las cifras del
+ * resumen de los picks: aciertos, intervalo y lo habitual en la liga. */
+export function matchPickTotals(seasons: MatchPickSeason[]): PicksSummary {
+  const total = seasons.reduce((n, s) => n + s.decided, 0);
+  const hits = seasons.reduce((n, s) => n + s.hits, 0);
+  const base = seasons.reduce((sum, s) => sum + (s.base ?? 0) * s.decided, 0);
+  const withPick = seasons.reduce((n, s) => n + s.with_pick, 0);
+  return {
+    total,
+    hits,
+    undecided: withPick - total,
+    rate: total ? hits / total : null,
+    low: total ? wilsonLower(hits, total) : null,
+    high: total ? wilsonUpper(hits, total) : null,
+    expected: total ? base / total : null,
+  };
 }

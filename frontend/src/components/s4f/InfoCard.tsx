@@ -1,4 +1,30 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+
+/** Abierto al pasar el ratón o al pulsar; Escape o pulsar fuera lo cierran. */
+function useInfoToggle(): {
+  root: RefObject<HTMLSpanElement | null>;
+  shown: boolean;
+  hover: (on: boolean) => void;
+  toggle: () => void;
+} {
+  const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const root = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  return { root, shown: open || hovered, hover: setHovered, toggle: () => setOpen((v) => !v) };
+}
 
 /** (i) del rediseño (frontend/DESIGN.md §4): botón redondo que abre una ficha
  * blanca con filete negro arriba, título en versalitas y sus párrafos. Se
@@ -20,32 +46,49 @@ export function InfoCard({
   /** Ajustes de posición de la ficha (p. ej. alinear a la izquierda). */
   style?: CSSProperties;
 }) {
-  const [open, setOpen] = useState(false);
-  const [hover, setHover] = useState(false);
-  const root = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-  const shown = open || hover;
+  const { root, shown, hover, toggle } = useInfoToggle();
   return (
-    <span ref={root} className="tipw" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+    <span ref={root} className="tipw" onMouseEnter={() => hover(true)} onMouseLeave={() => hover(false)}>
       {lead}
-      <button className="ib" type="button" aria-label={label} aria-expanded={shown} onClick={() => setOpen((v) => !v)}>
+      <button className="ib" type="button" aria-label={label} aria-expanded={shown} onClick={toggle}>
         i
       </button>
       {shown && (
         <span className="tip" role="tooltip" style={style}>
           <span className="tip-h">{title}</span>
+          {children}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** La misma (i) con la ficha de las tarjetas de Picks (.pop): cabecera con
+ * título y valor, y sus apartados (pop-s) con cifras. `children` lleva todo
+ * el contenido, cabecera incluida. */
+export function PopCard({
+  label,
+  lead,
+  className,
+  buttonStyle,
+  children,
+}: {
+  label: string;
+  lead?: ReactNode;
+  /** Clases del grupo, además de tipw (p. ej. pm-pd). */
+  className?: string;
+  buttonStyle?: CSSProperties;
+  children: ReactNode;
+}) {
+  const { root, shown, hover, toggle } = useInfoToggle();
+  return (
+    <span ref={root} className={className ? `tipw ${className}` : "tipw"} onMouseEnter={() => hover(true)} onMouseLeave={() => hover(false)}>
+      {lead}
+      <button className="ib" type="button" aria-label={label} aria-expanded={shown} onClick={toggle} style={buttonStyle}>
+        i
+      </button>
+      {shown && (
+        <span className="pop" role="tooltip">
           {children}
         </span>
       )}

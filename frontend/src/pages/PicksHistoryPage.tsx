@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { PageHero } from "../components/PageHero";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import {
   getLeagueCornerDuels,
   getLeagueMatchdays,
@@ -12,75 +11,47 @@ import {
   getMatchPickSummary,
   getMatches,
 } from "../api/client";
-import type { Match, MatchdayInfo, MatchResult } from "../api/types";
-import { DayTabs } from "../components/DayTabs";
-import { t } from "../i18n";
+import type { Match, MatchdayInfo, MatchPickSummary, MatchResult } from "../api/types";
 import { LeagueSwitch } from "../components/LeagueSwitch";
+import { PageHero } from "../components/PageHero";
+import { PickCard } from "../components/picks/PickCard";
+import { MatchPickSeasons, PredictabilityPlot, SeasonSummary, TeamRanking } from "../components/picks/PicksSeason";
+import { Corner } from "../components/s4f/Corner";
 import { EmptyView, ErrorView, LoadingView } from "../components/StatusView";
-import { MatchTeams, TeamCrest, TeamName } from "../components/TeamCrest";
-import { formatDateRange, formatDateTime, formatFixed, formatSeason, joinParts, parseApiDate, withPercent } from "../lib/format";
-import { DAYS_AHEAD, dayKey, upcomingDays } from "../lib/streaks";
-import {
-  defaultLeagueCode,
-  leagueName,
-  leagueParam,
-  parseLeagueParam,
-  useSelectedLeagueCode,
-} from "../lib/leagues";
+import type { DuelForecast } from "../lib/cornerDuel";
+import { formatDateRange, formatSeason, joinParts, parseApiDate, withPercent } from "../lib/format";
+import { defaultLeagueCode, leagueName, leagueParam, parseLeagueParam, useSelectedLeagueCode } from "../lib/leagues";
+import { matchPickTotals, useMatchPicks } from "../lib/matchPick";
+import { nextPendingMatchday } from "../lib/matchdays";
 import {
   agreesWithDuel,
-  MIN_TEAM_PICKS,
-  rankTeams,
   strengthKey,
   strengthLabel,
   summarizeByStrength,
-  summarizeByTeam,
   summarizePicks,
   upcomingPicks,
-  wilsonLower,
-  wilsonUpper,
   type MatchPicksResult,
   type PickResult,
   type PicksSummary,
   type ProbablePick,
   type Strength,
-  type TeamRankKey,
 } from "../lib/patterns";
-import { nextPendingMatchday } from "../lib/matchdays";
-import {
-  ALL_PARAM,
-  PROBABLE_PICKS_VIEW_PARAMS,
-  QUERY,
-  STRENGTH_PARAMS,
-  fromParam,
-  matchPath,
-} from "../lib/routes";
+import { ALL_PARAM, PROBABLE_PICKS_VIEW_PARAMS, QUERY, STRENGTH_PARAMS, fromParam } from "../lib/routes";
+import { DAYS_AHEAD, dayKey, dayLabel, upcomingDays } from "../lib/streaks";
 import { useApi } from "../lib/useApi";
-import {
-  usePlayedPicks,
-  usePlayedPicksMany,
-  type SeasonData,
-} from "../lib/usePlayedPicks";
-import type { DuelForecast } from "../lib/cornerDuel";
-import { CornerDuel } from "../components/CornerDuel";
-import {
-  PredictabilityChip,
-  PredictabilityTable,
-} from "../components/Predictability";
-import { MatchPickLine } from "../components/MatchPick";
-import { useMatchPicks } from "../lib/matchPick";
-import type { MatchPickSeason, MatchPicksResponse } from "../api/types";
+import { usePlayedPicks, usePlayedPicksMany, type SeasonData } from "../lib/usePlayedPicks";
+import "../styles/s4f-picks.css";
 
 const STRENGTHS: Strength[] = ["alta", "media", "baja"];
-const pct = (x: number | null) =>
-  x === null ? "—" : withPercent(String(Math.round(x * 100)));
+const P = "picks:probablePage.";
+const pct = (x: number | null) => (x === null ? "—" : withPercent(String(Math.round(x * 100))));
 
 type View = "proxima" | "jornadas" | "resumen" | "equipos";
 
 /** ?season=all: el resumen y la tabla por equipo de todas las temporadas. */
 const ALL_SEASONS = ALL_PARAM;
 
-/** Sus textos, en picks:probablePage.view.<clave> (label y, en movil, short). */
+/** Sus textos, en picks:probablePage.view.<clave>.label. */
 const VIEWS: { key: View; text: string }[] = [
   { key: "proxima", text: "next" },
   { key: "jornadas", text: "played" },
@@ -88,9 +59,32 @@ const VIEWS: { key: View; text: string }[] = [
   { key: "equipos", text: "teams" },
 ];
 
-/** Picks muy probables de una liga: los de la proxima jornada (los mismos que
- * en la ficha de cada partido) y, de las jornadas jugadas, si se cumplieron.
- * Liga, temporada, vista y jornada van en la URL (?league=&season=&view=&matchday=). */
+/** Puntos del acierto sobre lo habitual en la liga, redondeados (null sin dato). */
+function edgeOf(s: Pick<PicksSummary, "rate" | "expected">): number | null {
+  return s.rate !== null && s.expected !== null ? Math.round((s.rate - s.expected) * 100) : null;
+}
+
+/** "+5", "−3" o "0". */
+const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
+
+function Chev({ open }: { open: boolean }) {
+  return (
+    <svg className={open ? "chev up" : "chev"} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ alignSelf: "center", marginLeft: "auto" }}>
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+const Arrow = ({ back }: { back?: boolean }) => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={back ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6"} />
+  </svg>
+);
+
+/** Picks muy probables de una liga (frontend/DESIGN.md §5): los de la próxima
+ * jornada (los mismos que en la ficha de cada partido) y, de las jornadas
+ * jugadas, si se cumplieron; el resumen por temporada y la tabla por equipo.
+ * Liga, temporada, vista, jornada, día y fuerza van en la URL. */
 export function PicksHistoryPage() {
   const { t } = useTranslation();
   const { data: leagues } = useApi(() => getLeagues(), []);
@@ -112,16 +106,13 @@ export function PicksHistoryPage() {
   // Sin "todas las ligas": cada liga se comprueba con su propio historial. La
   // del enlace manda; si no hay, la elegida en el resto de la web (o la del
   // idioma si allí se eligieron todas).
-  const fromUrl = leagues
-    ? parseLeagueParam(params.get(QUERY.league), leagues)
-    : undefined;
+  const fromUrl = leagues ? parseLeagueParam(params.get(QUERY.league), leagues) : undefined;
   const leagueCode = fromUrl ?? storedCode ?? defaultLeagueCode();
   const league = leagues?.find((l) => l.code === leagueCode);
   useEffect(() => {
     if (!league) return;
     if (storedCode !== league.code) setStoredCode(league.code);
-    if (params.get(QUERY.league) !== leagueParam(league))
-      setParam({ [QUERY.league]: leagueParam(league) });
+    if (params.get(QUERY.league) !== leagueParam(league)) setParam({ [QUERY.league]: leagueParam(league) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [league, storedCode, params]);
   const changeLeague = (code: string | null) => {
@@ -131,20 +122,12 @@ export function PicksHistoryPage() {
     setParam({ [QUERY.league]: leagueParam(next), [QUERY.season]: null, [QUERY.matchday]: null });
   };
 
-  const { data: seasons } = useApi(
-    () => (league ? getLeagueSeasons(league.id) : Promise.resolve(null)),
-    [league?.id],
-  );
+  const { data: seasons } = useApi(() => (league ? getLeagueSeasons(league.id) : Promise.resolve(null)), [league?.id]);
   const seasonParam = params.get(QUERY.season);
   const wantsAll = seasonParam === ALL_SEASONS;
   // Con "todas", la temporada suelta es la actual (jornadas y proxima jornada).
-  const season = seasons?.length
-    ? seasonParam && seasons.includes(seasonParam)
-      ? seasonParam
-      : seasons[0]
-    : null;
-  const previous =
-    seasons && season ? (seasons[seasons.indexOf(season) + 1] ?? null) : null;
+  const season = seasons?.length ? (seasonParam && seasons.includes(seasonParam) ? seasonParam : seasons[0]) : null;
+  const previous = seasons && season ? (seasons[seasons.indexOf(season) + 1] ?? null) : null;
 
   // Los patrones de cada partido salen de su temporada y la anterior, como en su ficha.
   const data = useApi<SeasonData | null>(
@@ -152,9 +135,7 @@ export function PicksHistoryPage() {
       league && season
         ? Promise.all([
             getLeagueResults(league.id, season),
-            previous
-              ? getLeagueResults(league.id, previous)
-              : Promise.resolve([] as MatchResult[]),
+            previous ? getLeagueResults(league.id, previous) : Promise.resolve([] as MatchResult[]),
           ]).then(([played, before]) => ({
             key: `${league.id}|${season}`,
             played,
@@ -163,10 +144,7 @@ export function PicksHistoryPage() {
         : Promise.resolve(null),
     [league?.id, season, previous],
   );
-  const current =
-    data.data && league && data.data.key === `${league.id}|${season}`
-      ? data.data
-      : null;
+  const current = data.data && league && data.data.key === `${league.id}|${season}` ? data.data : null;
   const check = usePlayedPicks(current);
 
   // Todas las temporadas: cada una con la anterior como historial, como en su
@@ -174,94 +152,57 @@ export function PicksHistoryPage() {
   const allData = useApi<SeasonData[] | null>(
     () =>
       league && seasons && wantsAll
-        ? Promise.all(seasons.map((s) => getLeagueResults(league.id, s))).then(
-            (results) =>
-              seasons.map((s, i) => ({
-                key: `${league.id}|${s}`,
-                played: results[i],
-                history: [...results[i], ...(results[i + 1] ?? [])],
-              })),
+        ? Promise.all(seasons.map((s) => getLeagueResults(league.id, s))).then((results) =>
+            seasons.map((s, i) => ({
+              key: `${league.id}|${s}`,
+              played: results[i],
+              history: [...results[i], ...(results[i + 1] ?? [])],
+            })),
           )
         : Promise.resolve(null),
     [league?.id, seasons?.join(), wantsAll],
   );
-  const allCheck = usePlayedPicksMany(
-    allData.data && league && allData.data[0]?.key.startsWith(`${league.id}|`)
-      ? allData.data
-      : null,
-  );
+  const allCheck = usePlayedPicksMany(allData.data && league && allData.data[0]?.key.startsWith(`${league.id}|`) ? allData.data : null);
+
+  // Acierto del pick del partido por temporada: la cabecera y el resumen.
+  const matchPickSummary = useApi<MatchPickSummary | null>(() => (league ? getMatchPickSummary(league.id) : Promise.resolve(null)), [league?.id]);
 
   // Proxima jornada: la que Partidos abre por defecto, con sus partidos pendientes.
-  const { data: nextInfo } = useApi(
-    () => (league ? getLeagueMatchdays(league.id) : Promise.resolve(null)),
-    [league?.id],
-  );
+  const { data: nextInfo } = useApi(() => (league ? getLeagueMatchdays(league.id) : Promise.resolve(null)), [league?.id]);
   const nextSeason = nextInfo?.season ?? null;
   const nextMatchday = useMemo(() => (nextInfo ? nextPendingMatchday(nextInfo) : null), [nextInfo]);
   const nextKey = league && nextSeason ? `${league.id}|${nextSeason}` : null;
   const nextMatches = useApi(
     () =>
       league && nextSeason && nextMatchday !== null
-        ? getMatches({
-            league_id: league.id,
-            season: nextSeason,
-            matchday: nextMatchday,
-            limit: 50,
-          })
+        ? getMatches({ league_id: league.id, season: nextSeason, matchday: nextMatchday, limit: 50 })
         : Promise.resolve(null),
     [league?.id, nextSeason, nextMatchday],
   );
   // Sus picks salen de la temporada de la jornada y la anterior, como en cada
   // ficha. Si es la temporada elegida abajo, se aprovecha lo ya cargado.
   const nextHistoryApi = useApi(() => {
-    if (
-      !league ||
-      !nextSeason ||
-      !nextKey ||
-      !seasons ||
-      !current ||
-      current.key === nextKey
-    ) {
+    if (!league || !nextSeason || !nextKey || !seasons || !current || current.key === nextKey) {
       return Promise.resolve(null);
     }
     const i = seasons.indexOf(nextSeason);
     const prev = i >= 0 ? seasons[i + 1] : seasons[0];
     return Promise.all([
-      i >= 0
-        ? getLeagueResults(league.id, nextSeason)
-        : Promise.resolve([] as MatchResult[]),
-      prev
-        ? getLeagueResults(league.id, prev)
-        : Promise.resolve([] as MatchResult[]),
-    ]).then(([played, before]) => ({
-      key: nextKey,
-      history: [...played, ...before],
-    }));
+      i >= 0 ? getLeagueResults(league.id, nextSeason) : Promise.resolve([] as MatchResult[]),
+      prev ? getLeagueResults(league.id, prev) : Promise.resolve([] as MatchResult[]),
+    ]).then(([played, before]) => ({ key: nextKey, history: [...played, ...before] }));
   }, [nextKey, current?.key, seasons?.join()]);
   const nextHistory =
-    current && current.key === nextKey
-      ? current.history
-      : nextHistoryApi.data?.key === nextKey
-        ? nextHistoryApi.data.history
-        : null;
-  const jornadaList = nextMatches.data?.every((m) => m.league_id === league?.id)
-    ? nextMatches.data
-    : null;
+    current && current.key === nextKey ? current.history : nextHistoryApi.data?.key === nextKey ? nextHistoryApi.data.history : null;
+  const jornadaList = nextMatches.data?.every((m) => m.league_id === league?.id) ? nextMatches.data : null;
   // Y los de los proximos dias, como en Rachas, aunque sean de la jornada
-  // siguiente: asi cada pestaña de dia tiene todos sus partidos. Solo los de la
+  // siguiente: asi cada dia tiene todos sus partidos. Solo los de la
   // temporada de la jornada, que es la del historial cargado. Si fallan, la
   // jornada sola.
-  const week = useApi(
-    () => (league ? getLeagueUpcoming(league.id, DAYS_AHEAD) : Promise.resolve(null)),
-    [league?.id],
-  );
+  const week = useApi(() => (league ? getLeagueUpcoming(league.id, DAYS_AHEAD) : Promise.resolve(null)), [league?.id]);
   const weekList = useMemo(
     () =>
-      week.data?.every((m) => m.league_id === league?.id)
-        ? week.data.filter((m) => m.season === nextSeason)
-        : week.error
-          ? []
-          : null,
+      week.data?.every((m) => m.league_id === league?.id) ? week.data.filter((m) => m.season === nextSeason) : week.error ? [] : null,
     [week.data, week.error, league?.id, nextSeason],
   );
   const nextList = useMemo(() => {
@@ -270,22 +211,12 @@ export function PicksHistoryPage() {
     for (const m of [...jornadaList, ...weekList]) byId.set(m.id, m);
     return [...byId.values()];
   }, [jornadaList, weekList]);
-  const upcoming = useMemo(
-    () =>
-      nextList && nextHistory ? upcomingPicks(nextList, nextHistory) : null,
-    [nextList, nextHistory],
-  );
+  const upcoming = useMemo(() => (nextList && nextHistory ? upcomingPicks(nextList, nextHistory) : null), [nextList, nextHistory]);
   // Duelo de córners de cada partido, ya guardado en el backend: el de la
   // temporada elegida (jornadas) y el de la de la próxima jornada.
-  const seasonDuels = useApi(
-    () => (league && season ? getLeagueCornerDuels(league.id, season) : Promise.resolve(null)),
-    [league?.id, season],
-  );
+  const seasonDuels = useApi(() => (league && season ? getLeagueCornerDuels(league.id, season) : Promise.resolve(null)), [league?.id, season]);
   const nextDuelsApi = useApi(
-    () =>
-      league && nextSeason && nextSeason !== season
-        ? getLeagueCornerDuels(league.id, nextSeason)
-        : Promise.resolve(null),
+    () => (league && nextSeason && nextSeason !== season ? getLeagueCornerDuels(league.id, nextSeason) : Promise.resolve(null)),
     [league?.id, nextSeason, season],
   );
   const nextDuels = nextSeason === season ? seasonDuels.data : nextDuelsApi.data;
@@ -293,32 +224,32 @@ export function PicksHistoryPage() {
   // Vista: la de la URL; sin ella, la proxima jornada (o las jugadas si no hay).
   const viewParam = fromParam(PROBABLE_PICKS_VIEW_PARAMS, params.get(QUERY.view));
   const noNext = nextInfo !== null && nextMatchday === null;
-  const asked: View = VIEWS.some((v) => v.key === viewParam)
-    ? (viewParam as View)
-    : "proxima";
+  const asked: View = VIEWS.some((v) => v.key === viewParam) ? (viewParam as View) : "proxima";
   const view: View = asked === "proxima" && noNext ? "jornadas" : asked;
   const jornada = Number(params.get(QUERY.matchday)) || null;
   const fuerzaParam = fromParam(STRENGTH_PARAMS, params.get(QUERY.strength));
-  const strength = STRENGTHS.includes(fuerzaParam as Strength)
-    ? (fuerzaParam as Strength)
-    : null;
+  const strength = STRENGTHS.includes(fuerzaParam as Strength) ? (fuerzaParam as Strength) : null;
+  const onStrength = (level: Strength | null) => setParam({ [QUERY.strength]: level && STRENGTH_PARAMS[level] });
   // ?day=2026-10-24: uno de los proximos dias; cualquier otro, todos.
   const days = useMemo(() => upcomingDays(), []);
   const diaParam = params.get(QUERY.day);
   const day = diaParam && days.includes(diaParam) ? diaParam : null;
 
+  // Jornadas jugadas: la de la URL o, sin ella (o si no existe), la ultima jugada.
+  const playedResults = view === "jornadas" && current ? check.results : null;
+  const matchdays = useMemo(
+    () => (playedResults ? [...new Set(playedResults.map((r) => r.match.matchday ?? 0))].sort((a, b) => a - b) : []),
+    [playedResults],
+  );
+  const matchday = jornada !== null && matchdays.includes(jornada) ? jornada : (matchdays[matchdays.length - 1] ?? null);
+
   // Al cambiar de vista con la pagina bajada, se vuelve al principio del
-  // contenido. La posicion sale de un marcador justo antes de la barra: la de
-  // la barra, ya fija, seria la de pegada arriba.
+  // contenido (un marcador justo antes de la barra, que es fija).
   const anchor = useRef<HTMLDivElement>(null);
   const changeView = (next: View) => {
     setParam({ [QUERY.view]: PROBABLE_PICKS_VIEW_PARAMS[next] });
     if (!anchor.current) return;
-    const navbar =
-      document.querySelector(".app-navbar")?.getBoundingClientRect().height ??
-      0;
-    const top =
-      anchor.current.getBoundingClientRect().top + window.scrollY - navbar;
+    const top = anchor.current.getBoundingClientRect().top + window.scrollY;
     if (window.scrollY > top) window.scrollTo({ top });
   };
 
@@ -330,17 +261,47 @@ export function PicksHistoryPage() {
 
   return (
     <div>
-      <PageHero eyebrow={leagueName(leagueCode)} title={t("picks:probablePage.title")} lead={<p>{t("picks:probablePage.lead")}</p>} />
+      <PageHero
+        eyebrow={season ? t(`${P}kicker`, { league: leagueName(leagueCode), season: formatSeason(season) }) : leagueName(leagueCode)}
+        title={t(`${P}title`)}
+        lead={t(`${P}leadShort`)}
+        bare
+        aside={
+          check.results && season ? (
+            <HeroFigures results={check.results} matchPick={matchPickSummary.data} season={season} />
+          ) : undefined
+        }
+      />
 
       <LeagueSwitch
         leagues={leagues}
         value={leagueCode}
         onChange={changeLeague}
+        aside={
+          history && seasons && season ? (
+            <label style={{ display: "inline-flex", alignItems: "center", gap: 10, fontSize: 14, fontWeight: 600 }}>
+              {t(`${P}season`)}
+              <select
+                className="fld"
+                style={{ minHeight: 40 }}
+                value={allSeasons ? ALL_SEASONS : season}
+                onChange={(e) => setParam({ [QUERY.season]: e.target.value === seasons[0] ? null : e.target.value, [QUERY.matchday]: null })}
+              >
+                {view !== "jornadas" && <option value={ALL_SEASONS}>{t(`${P}allSeasons`)}</option>}
+                {seasons.map((s, i) => (
+                  <option key={s} value={s}>
+                    {i === 0 ? t(`${P}seasonCurrent`, { season: formatSeason(s) }) : formatSeason(s)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : undefined
+        }
       />
 
-      <div ref={anchor} />
-      <div className="picks-toolbar">
-        <div className="tab-group picks-tabs" role="tablist" aria-label={t("picks:probablePage.viewLabel")}>
+      <div ref={anchor} aria-hidden="true" style={{ height: 20 }} />
+      <div className="vbar">
+        <div className="vtabs" role="tablist" aria-label={t(`${P}viewLabel`)}>
           {VIEWS.map((v) => (
             <button
               key={v.key}
@@ -348,128 +309,206 @@ export function PicksHistoryPage() {
               role="tab"
               aria-selected={view === v.key}
               disabled={v.key === "proxima" && noNext}
-              title={
-                v.key === "proxima" && noNext
-                  ? t("picks:probablePage.noPending")
-                  : undefined
-              }
-              className={
-                view === v.key ? "tab-button tab-button-active" : "tab-button"
-              }
+              title={v.key === "proxima" && noNext ? t(`${P}noPending`) : undefined}
+              className={view === v.key ? "vtab on" : "vtab"}
               onClick={() => changeView(v.key)}
             >
-              <span className="label-long">{t(`picks:probablePage.view.${v.text}.label`)}</span>
-              <span className="label-short">{t(`picks:probablePage.view.${v.text}.short`)}</span>
+              {t(`${P}view.${v.text}.label`)}
             </button>
           ))}
         </div>
-        {history && seasons && season && (
-          <label className="picks-season">
-            <span>{t("picks:probablePage.season")}</span>
-            <select
-              value={allSeasons ? ALL_SEASONS : season}
-              onChange={(e) =>
-                setParam({
-                  [QUERY.season]:
-                    e.target.value === seasons[0] ? null : e.target.value,
-                  [QUERY.matchday]: null,
-                })
-              }
-            >
-              {view !== "jornadas" && (
-                <option value={ALL_SEASONS}>{t("picks:probablePage.allSeasons")}</option>
-              )}
-              {seasons.map((s, i) => (
-                <option key={s} value={s}>
-                  {i === 0 ? t("picks:probablePage.seasonCurrent", { season: formatSeason(s) }) : formatSeason(s)}
-                </option>
-              ))}
-            </select>
-          </label>
+        {view === "jornadas" && playedResults && matchday !== null && season && (
+          <JornadaNav
+            results={playedResults}
+            matchdays={matchdays}
+            matchday={matchday}
+            season={season}
+            strength={strength}
+            onMatchday={(m) => setParam({ [QUERY.matchday]: String(m) })}
+          />
         )}
       </div>
 
       {view === "proxima" && nextMatchday !== null && (
         <NextMatchday
           matchday={nextMatchday}
-          info={
-            nextInfo?.matchdays.find((m) => m.matchday === nextMatchday) ?? null
-          }
+          info={nextInfo?.matchdays.find((m) => m.matchday === nextMatchday) ?? null}
           upcoming={upcoming}
           duels={nextDuels}
           error={nextMatches.error ?? nextHistoryApi.error}
-          league={leagueCode}
           history={nextHistory}
           strength={strength}
-          onStrength={(level) => setParam({ [QUERY.strength]: level && STRENGTH_PARAMS[level] })}
+          onStrength={onStrength}
           days={days}
           day={day}
           onDay={(d) => setParam({ [QUERY.day]: d })}
         />
       )}
-      {view === "proxima" && nextInfo === null && (
-        <LoadingView label={t("picks:probablePage.searchingNext")} />
-      )}
+      {view === "proxima" && nextInfo === null && <LoadingView label={t(`${P}searchingNext`)} />}
 
       {history && !allSeasons && !previous && seasons && (
-        <p className="small muted">{t("picks:probablePage.firstSeason")}</p>
+        <p className="f-note" style={{ marginTop: 22 }}>
+          {t(`${P}firstSeason`)}
+        </p>
       )}
-      {history && shownError && (
-        <ErrorView message={t("common:error.api", { error: shownError })} />
-      )}
+      {history && shownError && <ErrorView message={t("common:error.api", { error: shownError })} />}
       {history && !shownError && !shown.results && (
         <LoadingView
           label={
             shown.total
-              ? t(allSeasons ? "picks:probablePage.checkingAll" : "picks:probablePage.checking", { done: shown.done, total: shown.total })
+              ? t(allSeasons ? `${P}checkingAll` : `${P}checking`, { done: shown.done, total: shown.total })
               : t("common:loading.matches")
           }
         />
       )}
-      {history && shown.results && shown.results.length === 0 && (
-        <EmptyView message={t("picks:probablePage.noPlayed")} />
-      )}
-      {history &&
-        shown.results &&
-        shown.results.length > 0 &&
-        season && (
-          <>
-            {view === "jornadas" && current && check.results && (
-              <MatchdayResults
-                key={current.key}
-                results={check.results}
-                duels={seasonDuels.data}
-                league={leagueCode}
-                matchday={jornada}
-                onMatchday={(m) => setParam({ [QUERY.matchday]: String(m) })}
-                strength={strength}
-                onStrength={(level) => setParam({ [QUERY.strength]: level && STRENGTH_PARAMS[level] })}
+      {history && shown.results && shown.results.length === 0 && <EmptyView message={t(`${P}noPlayed`)} />}
+      {history && shown.results && shown.results.length > 0 && season && (
+        <>
+          {view === "jornadas" && playedResults && matchday !== null && (
+            <MatchdayResults
+              key={current?.key}
+              results={playedResults}
+              duels={seasonDuels.data}
+              matchday={matchday}
+              strength={strength}
+              onStrength={onStrength}
+            />
+          )}
+          {view === "resumen" && (
+            <>
+              <SeasonSummary
+                results={shown.results}
+                title={
+                  allSeasons
+                    ? t(`${P}allSeasonsTitle`, { from: formatSeason(seasons![seasons!.length - 1]), to: formatSeason(seasons![0]) })
+                    : t(`${P}seasonTitle`, { season: formatSeason(season) })
+                }
               />
-            )}
-            {view === "resumen" && (
-              <>
-                <SeasonSummary
-                  results={shown.results}
-                  title={
-                    allSeasons
-                      ? t("picks:probablePage.allSeasonsTitle", {
-                          from: formatSeason(seasons![seasons!.length - 1]),
-                          to: formatSeason(seasons![0]),
-                        })
-                      : t("picks:probablePage.seasonTitle", { season: formatSeason(season) })
-                  }
-                />
-                {league && <MatchPickSeasons leagueId={league.id} season={allSeasons ? null : season} />}
-                <PredictabilityTable league={leagueCode} />
-              </>
-            )}
-            {view === "equipos" && (
-              <TeamRanking results={shown.results} league={leagueCode} />
-            )}
-          </>
-        )}
+              {league && <MatchPickSeasons summary={matchPickSummary} season={allSeasons ? null : season} />}
+              <PredictabilityPlot league={leagueCode} />
+            </>
+          )}
+          {view === "equipos" && <TeamRanking results={shown.results} league={leagueCode} />}
+        </>
+      )}
 
-      <p className="small muted picks-disclaimer">{t("picks:probable.disclaimer")}</p>
+      <p className="f-note" style={{ marginTop: 48, maxWidth: 900 }}>
+        {t("picks:probable.disclaimer")}
+      </p>
+    </div>
+  );
+}
+
+/** Cifras de la cabecera: cómo van los picks de la temporada (todos y los de
+ * fuerza alta) y el pick del partido. */
+function HeroFigures({ results, matchPick, season }: { results: MatchPicksResult[]; matchPick: MatchPickSummary | null; season: string }) {
+  const { t } = useTranslation();
+  const by = summarizeByStrength(results);
+  const unit = withPercent("");
+  const mp = matchPick?.calibrated ? matchPickTotals(matchPick.seasons.filter((s) => s.season === season)) : null;
+  const total = by.total;
+  const high = by.alta;
+  const highEdge = edgeOf(high);
+  return (
+    <div className="hn-f">
+      {total.rate !== null && (
+        <div className="hn-i">
+          <Corner pct={total.rate * 100} size={34} />
+          <span className="hn-v">
+            <b className="cond num">
+              {Math.round(total.rate * 100)}
+              <small>{unit}</small>
+            </b>
+            <span className="hn-l">{t(`${P}hero.hitLabel`)}</span>
+            <span className="hn-s">{t(`${P}hero.hitSub`, { hits: total.hits, total: total.total, league: pct(total.expected) })}</span>
+          </span>
+        </div>
+      )}
+      {high.rate !== null && (
+        <div
+          className="hn-i"
+          title={t(`${P}hero.highTitle`, {
+            hits: high.hits,
+            total: high.total,
+            pct: pct(high.rate),
+            league: pct(high.expected),
+            edge: highEdge === null ? "—" : signed(highEdge),
+          })}
+        >
+          <span className="hn-v">
+            <b className="cond num">
+              {Math.round(high.rate * 100)}
+              <small>{unit}</small>
+            </b>
+            <span className="hn-l">{t(`${P}hero.highLabel`)}</span>
+            {highEdge !== null && <span className="hn-s">{t(`${P}hero.highSub`, { edge: signed(highEdge) })}</span>}
+          </span>
+        </div>
+      )}
+      {mp && mp.rate !== null && (
+        <div className="hn-i">
+          <span className="hn-v">
+            <b className="cond num">
+              {Math.round(mp.rate * 100)}
+              <small>{unit}</small>
+            </b>
+            <span className="hn-l">{t(`${P}hero.matchPickLabel`)}</span>
+            <span className="hn-s">{t(`${P}hero.matchPickSub`, { hits: mp.hits, total: mp.total, league: pct(mp.expected) })}</span>
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function strengthCounts(picks: ProbablePick[]): Record<Strength, number> {
+  return {
+    alta: picks.filter((p) => p.strength === "alta").length,
+    media: picks.filter((p) => p.strength === "media").length,
+    baja: picks.filter((p) => p.strength === "baja").length,
+  };
+}
+
+/** Fuerza: Todas · Alta · Media · Baja, con los picks de cada una. */
+function StrengthSeg({
+  counts,
+  value,
+  onChange,
+}: {
+  counts: Record<Strength, number>;
+  value: Strength | null;
+  onChange: (strength: Strength | null) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="dseg sseg" role="group" aria-label={t(`${P}strengthLabel`)}>
+      {[null, ...STRENGTHS].map((level) => {
+        const n = level === null ? counts.alta + counts.media + counts.baja : counts[level];
+        const on = value === level;
+        const off = level !== null && n === 0;
+        return (
+          <button
+            key={level ?? "todas"}
+            type="button"
+            className={on ? "on" : off ? "off" : undefined}
+            aria-pressed={on}
+            aria-disabled={off}
+            onClick={() => !off && onChange(level)}
+          >
+            {level && (
+              <span className={`str-m ${level}`}>
+                <span className="str-bars" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              </span>
+            )}
+            {level === null ? t(`${P}strengthAll`) : strengthLabel(level, true)}
+            <span className="num">{n}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -482,7 +521,6 @@ function NextMatchday({
   upcoming,
   duels,
   error,
-  league,
   history,
   strength,
   onStrength,
@@ -492,22 +530,15 @@ function NextMatchday({
 }: {
   matchday: number;
   info: MatchdayInfo | null;
-  upcoming:
-    | {
-        match: Match;
-        picks: ProbablePick[];
-        duelPicks: ProbablePick[];
-      }[]
-    | null;
+  upcoming: { match: Match; picks: ProbablePick[]; duelPicks: ProbablePick[] }[] | null;
   /** El duelo de córners guardado de cada partido (null mientras carga). */
   duels: Map<number, DuelForecast> | null;
   error: string | null;
-  league: string;
   history: MatchResult[] | null;
   /** Solo los picks de esa fuerza (null: todos). */
   strength: Strength | null;
   onStrength: (strength: Strength | null) => void;
-  /** Pestañas de dia (upcomingDays) y la elegida (null: todos). */
+  /** Días desde hoy (upcomingDays) y el elegido (null: todos). */
   days: string[];
   day: string | null;
   onDay: (day: string | null) => void;
@@ -519,687 +550,285 @@ function NextMatchday({
     const key = dayOf(u.match);
     perDay.set(key, (perDay.get(key) ?? 0) + 1);
   }
-  const ofDay = (upcoming ?? []).filter(
-    (u) => day === null || dayOf(u.match) === day,
-  );
+  const ofDay = (upcoming ?? []).filter((u) => day === null || dayOf(u.match) === day);
   const picks = ofDay.flatMap((u) => u.picks);
   const counts = strengthCounts(picks);
-  const visible = ofDay.filter(
-    (u) => strength === null || u.picks.some((p) => p.strength === strength),
-  );
+  const visible = ofDay.filter((u) => strength === null || u.picks.some((p) => p.strength === strength));
   const pickOfMatch = useMatchPicks(upcoming?.map((u) => u.match) ?? null);
   const hidden = ofDay.length - visible.length;
   const playedAlready = info ? info.played : 0;
 
   // Con los partidos de los proximos dias puede entrar la jornada siguiente.
-  const matchdays = [
-    ...new Set((upcoming ?? []).map((u) => u.match.matchday ?? matchday)),
-  ].sort((a, b) => a - b);
+  const matchdays = [...new Set((upcoming ?? []).map((u) => u.match.matchday ?? matchday))].sort((a, b) => a - b);
   const dates = (upcoming ?? []).map((u) => u.match.date).sort();
   const several = matchdays.length > 1;
-  const matchCount = (n: number) => t("picks:probablePage.matchCount", { count: n });
+  const matchCount = (n: number) => t(`${P}matchCount`, { count: n });
+  const range = several && dates.length > 0 ? formatDateRange(dates[0], dates[dates.length - 1]) : info ? formatDateRange(info.start, info.end) : null;
 
   return (
-    <section className="detail-section next-matchday">
-      <div className="section-head">
-        <h2>
+    <>
+      <div className="vhead">
+        <h2 className="cond">
           {several
-            ? t("picks:probablePage.nextSeveral", {
-                list: matchdays.slice(0, -1).join(", "),
-                last: matchdays[matchdays.length - 1],
-              })
-            : t("picks:probablePage.nextOne", { n: matchday })}
+            ? t(`${P}nextTitleSeveral`, { list: matchdays.slice(0, -1).join(", "), last: matchdays[matchdays.length - 1] })
+            : t(`${P}nextTitle`, { n: matchday })}
         </h2>
-        {several && dates.length > 0 ? (
-          <span className="small muted">
-            {formatDateRange(dates[0], dates[dates.length - 1])}
-          </span>
-        ) : (
-          info && (
-            <span className="small muted">
-              {formatDateRange(info.start, info.end)}
-            </span>
-          )
-        )}
+        <span className="f-note">{joinParts(range, t(`${P}nextNote`))}</span>
       </div>
-      <p className="small muted">{t("picks:probablePage.nextNote")}</p>
-
-      <DayTabs
-        days={days}
-        value={day}
-        onChange={onDay}
-        allDate={upcoming ? matchCount(upcoming.length) : "…"}
-        enabled={upcoming ? (key) => perDay.has(key) : null}
-        title={(key) => matchCount(perDay.get(key) ?? 0)}
-      />
+      <div className="ctl">
+        <span className="ctl-l">{t(`${P}dayLabel`)}</span>
+        <div className="dseg" role="group" aria-label={t("common:dayTabs.label")}>
+          <button type="button" className={day === null ? "on" : undefined} aria-pressed={day === null} onClick={() => onDay(null)}>
+            <b>{t("common:dayTabs.all")}</b>
+            <span>{upcoming ? matchCount(upcoming.length) : "…"}</span>
+          </button>
+          {days.map((key, i) => {
+            const label = dayLabel(key, i);
+            const off = upcoming !== null && !perDay.has(key);
+            return (
+              <button
+                key={key}
+                type="button"
+                className={day === key ? "on" : off ? "off" : undefined}
+                aria-pressed={day === key}
+                aria-disabled={off}
+                title={off ? t("common:dayTabs.noMatches") : matchCount(perDay.get(key) ?? 0)}
+                onClick={() => !off && onDay(key)}
+              >
+                <b>{label.name}</b>
+                <span>{label.date}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {error ? (
         <ErrorView message={t("common:error.api", { error })} />
       ) : upcoming === null ? (
-        <LoadingView label={t("picks:probablePage.calculatingNext")} />
+        <LoadingView label={t(`${P}calculatingNext`)} />
       ) : upcoming.length === 0 ? (
-        <EmptyView message={t("picks:probablePage.noPendingMatches")} />
-      ) : ofDay.length === 0 ? (
-        <EmptyView message={t("picks:probablePage.noMatchesDay")} />
+        <EmptyView message={t(`${P}noPendingMatches`)} />
       ) : (
         <>
-          <p className="next-matchday-summary">
-            <Trans
-              i18nKey={day !== null ? "picks:probablePage.nextSummaryDay" : "picks:probablePage.nextSummary"}
-              count={ofDay.length}
-              values={{
-                picks: picks.length,
-                picksWord: t("picks:probablePage.picksWord", { count: picks.length }),
-                high: counts.alta,
-                medium: counts.media,
-                low: counts.baja,
-              }}
-              components={{ bold: <strong /> }}
-            />
-          </p>
-          <StrengthFilter
-            counts={counts}
-            value={strength}
-            onChange={onStrength}
-          />
+          <div className="ctl">
+            <span className="ctl-l">{t(`${P}strengthLabel`)}</span>
+            <StrengthSeg counts={counts} value={strength} onChange={onStrength} />
+            {ofDay.length > 0 && (
+              <p style={{ fontSize: 15 }}>
+                <Trans
+                  i18nKey={day !== null ? `${P}nextSummaryDay` : `${P}nextSummary`}
+                  count={ofDay.length}
+                  values={{
+                    picks: picks.length,
+                    picksWord: t(`${P}picksWord`, { count: picks.length }),
+                    high: counts.alta,
+                    medium: counts.media,
+                    low: counts.baja,
+                  }}
+                  components={{ bold: <span className="fw" /> }}
+                />
+              </p>
+            )}
+          </div>
           {strength !== null && hidden > 0 && (
-            <p className="small muted">
-              {t(`picks:probablePage.hiddenNext.${strengthKey(strength)}`, { count: hidden })}
+            <p className="f-note" style={{ marginTop: 10 }}>
+              {t(`${P}hiddenNext.${strengthKey(strength)}`, { count: hidden })}
             </p>
           )}
-          <div className="checked-matches">
-            {visible.map(({ match, picks: matchPicks, duelPicks }) => (
-              <MatchPicksCard
-                key={match.id}
-                match={match}
-                results={matchPicks.map((pick) => ({ pick }))}
-                league={league}
-                duel={duels?.get(match.id) ?? null}
-                duelPicks={duelPicks.map((pick) => ({ pick }))}
-                history={history}
-                strength={strength}
-                matchPicks={pickOfMatch}
-              />
-            ))}
-          </div>
+          {ofDay.length === 0 ? (
+            <p className="pm-empty">{t(`${P}noMatchesDay`)}</p>
+          ) : (
+            <div className="pm-grid">
+              {visible.map(({ match, picks: matchPicks, duelPicks }) => (
+                <PickCard
+                  key={match.id}
+                  match={match}
+                  results={matchPicks.map((pick) => ({ pick }))}
+                  duel={duels?.get(match.id) ?? null}
+                  duelPicks={duelPicks.map((pick) => ({ pick }))}
+                  history={history}
+                  strength={strength}
+                  matchPicks={pickOfMatch}
+                />
+              ))}
+            </div>
+          )}
         </>
       )}
       {playedAlready > 0 && upcoming !== null && (
-        <p className="small muted">{t("picks:probablePage.playedBelow", { count: playedAlready })}</p>
+        <p className="f-note" style={{ marginTop: 18 }}>
+          {t(`${P}playedBelow`, { count: playedAlready })}
+        </p>
       )}
-    </section>
+    </>
   );
 }
 
-function strengthCounts(picks: ProbablePick[]): Record<Strength, number> {
-  return {
-    alta: picks.filter((p) => p.strength === "alta").length,
-    media: picks.filter((p) => p.strength === "media").length,
-    baja: picks.filter((p) => p.strength === "baja").length,
-  };
-}
-
-/** Todas · Alta · Media · Baja, con los picks de cada una. */
-function StrengthFilter({
-  counts,
-  value,
-  onChange,
+/** La jornada elegida en la barra fija: lo acertado (con la fuerza elegida),
+ * flechas y el botón que abre todas las jornadas jugadas con su acierto. */
+function JornadaNav({
+  results,
+  matchdays,
+  matchday,
+  season,
+  strength,
+  onMatchday,
 }: {
-  counts: Record<Strength, number>;
-  value: Strength | null;
-  onChange: (strength: Strength | null) => void;
+  results: MatchPicksResult[];
+  matchdays: number[];
+  matchday: number;
+  season: string;
+  strength: Strength | null;
+  onMatchday: (matchday: number) => void;
 }) {
   const { t } = useTranslation();
+  const [menu, setMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const onDown = (e: PointerEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setMenu(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menu]);
+  const index = matchdays.indexOf(matchday);
+  const ofMatchday = (m: number) => results.filter((r) => (r.match.matchday ?? 0) === m);
+  const range = (m: number) => {
+    const ds = ofMatchday(m)
+      .map((r) => r.match.date)
+      .sort();
+    return formatDateRange(ds[0], ds[ds.length - 1]);
+  };
+  const keep = (r: PickResult) => strength === null || r.pick.strength === strength;
+  const head = summarizePicks(ofMatchday(matchday).flatMap((r) => r.picks.filter(keep)));
+  const go = (m: number | undefined) => {
+    if (m === undefined) return;
+    onMatchday(m);
+    setMenu(false);
+  };
   return (
-    <div className="strength-filter" role="group" aria-label={t("picks:probablePage.strengthLabel")}>
-      <span className="small muted">{t("picks:probablePage.strengthPrefix")}</span>
-      {[null, ...STRENGTHS].map((level) => (
-        <button
-          key={level ?? "todas"}
-          type="button"
-          className={`group-chip${level ? ` strength-chip-${level}` : ""}`}
-          aria-pressed={value === level}
-          disabled={level !== null && counts[level] === 0}
-          onClick={() => onChange(level)}
-        >
-          {level === null ? t("picks:probablePage.strengthAll") : strengthLabel(level, true)}
-          <span className="chip-count">
-            {level === null
-              ? counts.alta + counts.media + counts.baja
-              : counts[level]}
-          </span>
+    <div ref={menuRef} style={{ position: "relative", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 14px" }}>
+      <span className="num" style={{ fontSize: 14, fontWeight: 600, color: "var(--muted)" }}>
+        {t(`${P}hitsOfPct`, { hits: head.hits, total: head.total, pct: pct(head.rate) })}
+      </span>
+      <div role="group" aria-label={t("matches:browser.matchday")} style={{ display: "inline-flex", alignItems: "stretch", border: "1px solid var(--line)", borderRadius: 4 }}>
+        <button className={index > 0 ? "stp" : "stp dis"} type="button" aria-label={t("matches:browser.previous")} disabled={index <= 0} onClick={() => go(matchdays[index - 1])}>
+          <Arrow back />
         </button>
-      ))}
+        <button className="jbtn" type="button" style={{ minWidth: 250 }} aria-haspopup="true" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
+          <span className="cond num" style={{ fontSize: 26, lineHeight: 1 }}>
+            {t("common:matchday", { n: matchday })}
+          </span>
+          <span style={{ fontSize: 14, fontWeight: 600, color: "var(--muted)" }}>{range(matchday)}</span>
+          <Chev open={menu} />
+        </button>
+        <button
+          className={index < matchdays.length - 1 ? "stp" : "stp dis"}
+          type="button"
+          aria-label={t("matches:browser.next")}
+          disabled={index >= matchdays.length - 1}
+          onClick={() => go(matchdays[index + 1])}
+        >
+          <Arrow />
+        </button>
+      </div>
+      {menu && (
+        <div className="kmenu" role="dialog" aria-label={t("matches:browser.choose")} style={{ minWidth: 0, right: 0, left: "auto", padding: 14 }}>
+          <p style={{ paddingBottom: 10, fontSize: 13, fontWeight: 700, color: "var(--muted)" }}>{t(`${P}jornada.menuHead`, { season: formatSeason(season) })}</p>
+          <div className="jgrid" style={{ gridTemplateColumns: "repeat(6, 44px)" }}>
+            {matchdays.map((m) => {
+              const s = summarizePicks(ofMatchday(m).flatMap((r) => r.picks));
+              const label = t(`${P}jornada.cellLabel`, {
+                label: joinParts(t("common:matchday", { n: m }), range(m)),
+                hits: s.hits,
+                total: s.total,
+                pct: pct(s.rate ?? 0),
+              });
+              return (
+                <button
+                  key={m}
+                  className={`jc done${m === matchday ? " on" : ""}`}
+                  type="button"
+                  aria-current={m === matchday}
+                  aria-label={label}
+                  title={label}
+                  onClick={() => go(m)}
+                  style={{ "--w": (s.rate ?? 0).toFixed(2) } as CSSProperties}
+                >
+                  {m}
+                </button>
+              );
+            })}
+          </div>
+          <p style={{ display: "flex", alignItems: "center", gap: 6, paddingTop: 12, fontSize: 12, color: "var(--muted)" }}>
+            <span aria-hidden="true" style={{ width: 16, height: 3, borderRadius: 2, background: "var(--ink)" }} />
+            {t(`${P}jornada.menuLegend`)}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
 
-/** Barra del acierto (verde si supera a la liga, roja si no) con una marca en
- * lo que pasa en la liga. */
-function RateMeter({
-  rate,
-  expected,
-}: {
-  rate: number | null;
-  expected: number | null;
-}) {
-  if (rate === null) return <span className="muted">—</span>;
-  const good = expected === null || rate >= expected;
-  return (
-    <span className="rate-meter">
-      <span className="rate-meter-track">
-        <span
-          className={`rate-meter-fill ${good ? "rate-good" : "rate-bad"}`}
-          style={{ width: `${rate * 100}%` }}
-        />
-        {expected !== null && (
-          <span
-            className="rate-meter-mark"
-            style={{ left: `${expected * 100}%` }}
-          />
-        )}
-      </span>
-      <strong className={good ? "edge-up" : "edge-down"}>{pct(rate)}</strong>
-    </span>
-  );
-}
-
-/** Puntos por encima o por debajo de la liga. */
-function EdgePill({
-  rate,
-  expected,
-}: {
-  rate: number | null;
-  expected: number | null;
-}) {
-  const { t } = useTranslation();
-  if (rate === null || expected === null)
-    return <span className="muted">—</span>;
-  const edge = Math.round((rate - expected) * 100);
-  return (
-    <span
-      className={`edge-pill ${edge > 0 ? "edge-pill-up" : edge < 0 ? "edge-pill-down" : ""}`}
-    >
-      {t("picks:probablePage.points", { edge: edge > 0 ? `+${edge}` : edge })}
-    </span>
-  );
-}
-
-/** ": 3 puntos más.", ": 2 puntos menos." o ": lo mismo." tras "pasan el 60 %". */
-function edgeText(edge: number): string {
-  if (edge > 0) return t("picks:probablePage.edgeMore", { count: edge });
-  if (edge < 0) return t("picks:probablePage.edgeLess", { count: -edge });
-  return t("picks:probablePage.edgeSame");
-}
-
-function SeasonSummary({
-  results,
-  title,
-}: {
-  results: MatchPicksResult[];
-  title: string;
-}) {
-  const { t } = useTranslation();
-  const by = summarizeByStrength(results);
-  const rows: [string, PicksSummary, string][] = [
-    [strengthLabel("alta"), by.alta, "alta"],
-    [strengthLabel("media"), by.media, "media"],
-    [strengthLabel("baja"), by.baja, "baja"],
-    [t("picks:probablePage.allPicks"), by.total, "total"],
-  ];
-  const { rate, expected } = by.total;
-  const edge =
-    rate !== null && expected !== null
-      ? Math.round((rate - expected) * 100)
-      : null;
-
-  return (
-    <section className="detail-section picks-summary">
-      <h2>{title}</h2>
-      <p>
-        <Trans
-          i18nKey="picks:probablePage.summaryText"
-          values={{
-            total: by.total.total,
-            matches: results.length,
-            hits: by.total.hits,
-            pct: pct(rate),
-            expected: pct(expected),
-          }}
-          components={{ bold: <strong /> }}
-        />
-        {edge !== null && (
-          <span
-            className={
-              edge > 0 ? "edge-up" : edge < 0 ? "edge-down" : undefined
-            }
-          >
-            {edgeText(edge)}
-          </span>
-        )}
-      </p>
-      <div className="table-scroll">
-        <table className="predictions-table picks-summary-table">
-          <thead>
-            <tr>
-              <th>{t("picks:probablePage.column.level")}</th>
-              <th className="num">{t("picks:probablePage.column.picks")}</th>
-              <th className="num">{t("picks:probablePage.column.hits")}</th>
-              <th className="num">{t("picks:probablePage.column.misses")}</th>
-              <th>{t("picks:probablePage.column.hitRate")}</th>
-              <th className="num" title={t("picks:probablePage.column.leagueTitle")}>
-                {t("picks:probablePage.column.league")}
-              </th>
-              <th className="num">{t("picks:probablePage.column.edge")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(([label, s, key]) => (
-              <tr
-                key={key}
-                className={key === "total" ? "picks-summary-total" : undefined}
-              >
-                <td>
-                  {key === "total" ? (
-                    label
-                  ) : (
-                    <span className={`pick-strength pick-strength-${key}`}>
-                      {label}
-                    </span>
-                  )}
-                </td>
-                <td className="num">{s.total}</td>
-                <td className="num summary-hits">{s.hits}</td>
-                <td className="num summary-misses">{s.total - s.hits}</td>
-                <td
-                  title={
-                    s.low !== null
-                      ? t("picks:probablePage.interval", { low: pct(s.low), high: pct(s.high) })
-                      : undefined
-                  }
-                >
-                  <RateMeter rate={s.rate} expected={s.expected} />
-                </td>
-                <td className="num">{pct(s.expected)}</td>
-                <td className="num">
-                  <EdgePill rate={s.rate} expected={s.expected} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {by.total.undecided > 0 && (
-        <p className="small muted">{t("picks:probablePage.undecided", { count: by.total.undecided })}</p>
-      )}
-    </section>
-  );
-}
-
-/** Una temporada (o varias juntas) del pick del partido con las cifras del
- * resumen de los picks: aciertos, intervalo y lo habitual en la liga. */
-function matchPickTotals(seasons: MatchPickSeason[]): PicksSummary {
-  const total = seasons.reduce((n, s) => n + s.decided, 0);
-  const hits = seasons.reduce((n, s) => n + s.hits, 0);
-  const base = seasons.reduce((sum, s) => sum + (s.base ?? 0) * s.decided, 0);
-  const withPick = seasons.reduce((n, s) => n + s.with_pick, 0);
-  return {
-    total,
-    hits,
-    undecided: withPick - total,
-    rate: total ? hits / total : null,
-    low: total ? wilsonLower(hits, total) : null,
-    high: total ? wilsonUpper(hits, total) : null,
-    expected: total ? base / total : null,
-  };
-}
-
-/** Acierto del pick del partido (uno por partido, del modelo, aparte de los
- * picks de arriba) en la temporada elegida o, con todas, en cada una. */
-function MatchPickSeasons({ leagueId, season }: { leagueId: number; season: string | null }) {
-  const { t } = useTranslation();
-  const { data, loading, error } = useApi(() => getMatchPickSummary(leagueId), [leagueId]);
-  const seasons = data?.seasons.filter((s) => season === null || s.season === season) ?? [];
-  const all = matchPickTotals(seasons);
-  const rows: [string, PicksSummary, string][] = seasons.map((s) => [formatSeason(s.season), matchPickTotals([s]), s.season]);
-  if (rows.length > 1) rows.push([t("picks:probablePage.matchPickSummary.total"), all, "total"]);
-  const edge = all.rate !== null && all.expected !== null ? Math.round((all.rate - all.expected) * 100) : null;
-  const key = (k: string) => `picks:probablePage.matchPickSummary.${k}`;
-
-  return (
-    <section className="detail-section picks-summary match-pick-summary">
-      <h2>{t(key("title"))}</h2>
-      <p className="small muted">{t(key("intro"))}</p>
-      {loading && !data && <LoadingView label={t(key("loading"))} />}
-      {error && <ErrorView message={t(key("error"), { error })} />}
-      {data && !data.calibrated && <p className="small muted">{t(key("uncalibrated"))}</p>}
-      {data?.calibrated && all.total === 0 && (
-        <p className="small muted">
-          {season !== null && season < data.first_season
-            ? t(key("notYet"), { season: formatSeason(data.first_season) })
-            : t(key("none"))}
-        </p>
-      )}
-      {data?.calibrated && all.total > 0 && (
-        <>
-          <p>
-            <Trans
-              i18nKey={key("text")}
-              values={{ hits: all.hits, total: all.total, pct: pct(all.rate), expected: pct(all.expected) }}
-              components={{ bold: <strong /> }}
-            />
-            {edge !== null && (
-              <span className={edge > 0 ? "edge-up" : edge < 0 ? "edge-down" : undefined}>{edgeText(edge)}</span>
-            )}
-          </p>
-          <div className="table-scroll">
-            <table className="predictions-table picks-summary-table">
-              <thead>
-                <tr>
-                  <th>{t(key("season"))}</th>
-                  <th className="num">{t("picks:probablePage.column.picks")}</th>
-                  <th className="num">{t("picks:probablePage.column.hits")}</th>
-                  <th className="num">{t("picks:probablePage.column.misses")}</th>
-                  <th>{t("picks:probablePage.column.hitRate")}</th>
-                  <th className="num" title={t("picks:probablePage.column.leagueTitle")}>
-                    {t("picks:probablePage.column.league")}
-                  </th>
-                  <th className="num">{t("picks:probablePage.column.edge")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(([label, s, id]) => (
-                  <tr key={id} className={id === "total" ? "picks-summary-total" : undefined}>
-                    <td>{label}</td>
-                    <td className="num">{s.total}</td>
-                    <td className="num summary-hits">{s.hits}</td>
-                    <td className="num summary-misses">{s.total - s.hits}</td>
-                    <td
-                      title={
-                        s.low !== null
-                          ? t("picks:probablePage.interval", { low: pct(s.low), high: pct(s.high) })
-                          : undefined
-                      }
-                    >
-                      <RateMeter rate={s.rate} expected={s.expected} />
-                    </td>
-                    <td className="num">{pct(s.expected)}</td>
-                    <td className="num">
-                      <EdgePill rate={s.rate} expected={s.expected} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {all.undecided > 0 && (
-            <p className="small muted">{t("picks:probablePage.undecided", { count: all.undecided })}</p>
-          )}
-        </>
-      )}
-      <details className="picks-method">
-        <summary>{t(key("method.title"))}</summary>
-        <ul>
-          <li>{t(key("method.options"))}</li>
-          <li>{t(key("method.model"))}</li>
-          <li>{t(key("method.filter"))}</li>
-          <li>{t(key("method.choice"))}</li>
-        </ul>
-      </details>
-    </section>
-  );
-}
-
-/** Sus textos, en picks:probablePage.rankColumn.<clave> (label y, en movil, short). */
-const RANK_COLUMNS: { key: TeamRankKey; text: string }[] = [
-  { key: "alta", text: "high" },
-  { key: "media", text: "medium" },
-  { key: "top", text: "top" },
-];
-
-/** Clasificacion de equipos por acierto de sus picks (los de su historial). */
-function TeamRanking({
-  results,
-  league,
-}: {
-  results: MatchPicksResult[];
-  league: string;
-}) {
-  const { t } = useTranslation();
-  const [sortKey, setSortKey] = useState<TeamRankKey>("top");
-  const ranked = useMemo(
-    () => rankTeams(summarizeByTeam(results), sortKey),
-    [results, sortKey],
-  );
-  const enough = (s: PicksSummary) => s.total >= MIN_TEAM_PICKS;
-
-  return (
-    <section className="detail-section team-ranking">
-      <h2>{t("picks:probablePage.ranking.title")}</h2>
-      <p className="small muted">{t("picks:probablePage.ranking.note", { n: MIN_TEAM_PICKS })}</p>
-      <div className="table-scroll">
-        <table className="predictions-table team-ranking-table">
-          <thead>
-            <tr>
-              <th className="num">#</th>
-              <th>{t("picks:probablePage.ranking.team")}</th>
-              {RANK_COLUMNS.map(({ key, text }) => (
-                <th
-                  key={key}
-                  className={
-                    sortKey === key ? "num sortable sorted" : "num sortable"
-                  }
-                  aria-sort={sortKey === key ? "descending" : "none"}
-                >
-                  <button type="button" onClick={() => setSortKey(key)}>
-                    <span className="label-long">{t(`picks:probablePage.rankColumn.${text}.label`)}</span>
-                    <span className="label-short">{t(`picks:probablePage.rankColumn.${text}.short`)}</span>
-                    <span className="sort-arrow">
-                      {sortKey === key ? "▼" : ""}
-                    </span>
-                  </button>
-                </th>
-              ))}
-              <th className="num" title={t("picks:probablePage.ranking.edgeTitle")}>
-                <span className="label-long">{t("picks:probablePage.ranking.edge")}</span>
-                <span className="label-short">{t("picks:probablePage.ranking.edgeShort")}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {ranked.map((team, i) => {
-              const { rate, expected } = team.top;
-              const edge =
-                rate !== null && expected !== null
-                  ? Math.round((rate - expected) * 100)
-                  : null;
-              return (
-                <tr
-                  key={team.teamId}
-                  className={
-                    enough(team[sortKey]) ? undefined : "team-ranking-small"
-                  }
-                >
-                  <td className="num muted">{i + 1}</td>
-                  <td>
-                    <TeamName team={team.team} league={league} />
-                  </td>
-                  {RANK_COLUMNS.map(({ key }) => (
-                    <td
-                      key={key}
-                      className={sortKey === key ? "num sorted" : "num"}
-                    >
-                      <RateCell summary={team[key]} />
-                    </td>
-                  ))}
-                  <td
-                    className={
-                      edge === null
-                        ? "num"
-                        : edge > 0
-                          ? "num ev-positive"
-                          : edge < 0
-                            ? "num ev-negative"
-                            : "num"
-                    }
-                  >
-                    {edge === null ? "—" : `${edge > 0 ? "+" : ""}${edge}`}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-}
-
-/** "84 %" y debajo "21 de 25"; al pasar por encima, el intervalo al 95 %
- * (con pocos picks, muy ancho). */
-function RateCell({ summary }: { summary: PicksSummary }) {
-  const { t } = useTranslation();
-  if (summary.total === 0) return <span className="muted">—</span>;
-  return (
-    <span
-      className="rate-cell"
-      title={t("picks:probablePage.interval", { low: pct(summary.low), high: pct(summary.high) })}
-    >
-      <strong>{pct(summary.rate)}</strong>
-      <span className="small muted rate-n-long">
-        {t("picks:probablePage.hitsOf", { hits: summary.hits, total: summary.total })}
-      </span>
-      <span className="small muted rate-n-short">
-        {summary.hits}/{summary.total}
-      </span>
-    </span>
-  );
-}
-
-/** Una jornada: sus partidos con los picks y si se cumplieron. Se abre en la
- * ultima jugada. */
+/** Una jornada jugada: la fuerza, lo acertado y sus partidos con los picks y
+ * si se cumplieron. */
 function MatchdayResults({
   results,
   duels,
-  league,
-  matchday: choice,
-  onMatchday: setChoice,
+  matchday,
   strength,
   onStrength,
 }: {
   results: MatchPicksResult[];
   /** El duelo de córners guardado de cada partido (null mientras carga). */
   duels: Map<number, DuelForecast> | null;
-  league: string;
-  /** La de la URL; sin ella (o si no existe), la ultima jugada. */
-  matchday: number | null;
-  onMatchday: (matchday: number) => void;
+  matchday: number;
   /** Solo los picks de esa fuerza (null: todos). */
   strength: Strength | null;
   onStrength: (strength: Strength | null) => void;
 }) {
   const { t } = useTranslation();
-  const matchdays = useMemo(
-    () =>
-      [...new Set(results.map((r) => r.match.matchday ?? 0))].sort(
-        (a, b) => a - b,
-      ),
-    [results],
-  );
-  const matchday =
-    choice !== null && matchdays.includes(choice)
-      ? choice
-      : matchdays[matchdays.length - 1];
-  const index = matchdays.indexOf(matchday);
-  const all = results
-    .filter((r) => (r.match.matchday ?? 0) === matchday)
-    .sort((a, b) => a.match.date.localeCompare(b.match.date));
+  const all = results.filter((r) => (r.match.matchday ?? 0) === matchday).sort((a, b) => a.match.date.localeCompare(b.match.date));
   // Con un filtro de fuerza, cada partido solo con esos picks; fuera los que no tienen ninguno.
-  const keep = (r: PickResult) =>
-    strength === null || r.pick.strength === strength;
+  const keep = (r: PickResult) => strength === null || r.pick.strength === strength;
   const filtered = all.map((r) => ({
     ...r,
     picks: r.picks.filter(keep),
     // Del duelo, solo los que su modelo no contradice: los mismos que en la tarjeta.
     duelPicks: r.duelPicks.filter((d) => keep(d) && agreesWithDuel(d.pick, duels?.get(r.match.id))),
   }));
-  const rows =
-    strength === null ? filtered : filtered.filter((r) => r.picks.length > 0);
+  const rows = strength === null ? filtered : filtered.filter((r) => r.picks.length > 0);
   const hidden = all.length - rows.length;
   const visibleIds = new Set(rows.map((r) => r.match.id));
   const pickOfMatch = useMatchPicks(all.map((r) => r.match));
-  const summary = summarizePicks(rows.flatMap((r) => r.picks));
-  const range = (m: number) => {
-    const ds = results
-      .filter((r) => (r.match.matchday ?? 0) === m)
-      .map((r) => r.match.date)
-      .sort();
-    return formatDateRange(ds[0], ds[ds.length - 1]);
-  };
 
   return (
-    <section className="picks-matchday">
-      <div className="filters matchday-nav">
-        <h2>{t("common:matchday", { n: matchday })}</h2>
-        <div className="matchday-nav-group">
-          <span className="small muted">
-            {t("picks:probablePage.hitsOfPct", { hits: summary.hits, total: summary.total, pct: pct(summary.rate) })}
-          </span>
-          <button
-            type="button"
-            disabled={index <= 0}
-            onClick={() => setChoice(matchdays[index - 1])}
-            aria-label={t("matches:browser.previous")}
-          >
-            ←
-          </button>
-          <select
-            aria-label={t("matches:browser.matchday")}
-            value={matchday}
-            onChange={(e) => setChoice(Number(e.target.value))}
-          >
-            {matchdays.map((m) => (
-              <option key={m} value={m}>
-                {joinParts(t("common:matchday", { n: m }), range(m))}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            disabled={index >= matchdays.length - 1}
-            onClick={() => setChoice(matchdays[index + 1])}
-            aria-label={t("matches:browser.next")}
-          >
-            →
-          </button>
-        </div>
+    <>
+      <div className="ctl" style={{ marginTop: 26 }}>
+        <span className="ctl-l">{t(`${P}strengthLabel`)}</span>
+        <StrengthSeg counts={strengthCounts(all.flatMap((r) => r.picks.map((p) => p.pick)))} value={strength} onChange={onStrength} />
       </div>
-      <StrengthFilter
-        counts={strengthCounts(all.flatMap((r) => r.picks.map((p) => p.pick)))}
-        value={strength}
-        onChange={onStrength}
-      />
       {strength !== null && hidden > 0 && (
-        <p className="small muted">
-          {t(`picks:probablePage.hiddenMatchday.${strengthKey(strength)}`, { count: hidden })}
+        <p className="f-note" style={{ marginTop: 10 }}>
+          {t(`${P}hiddenMatchday.${strengthKey(strength)}`, { count: hidden })}
         </p>
       )}
-      <MatchdaySummary
-        matchday={matchday}
-        league={league}
-        duels={duels}
-        picks={rows.flatMap((r) => r.picks)}
-        rows={rows}
-      />
-      <div className="checked-matches">
+      <MatchdaySummary matchday={matchday} duels={duels} picks={rows.flatMap((r) => r.picks)} rows={rows} />
+      <div className="pm-grid">
         {all
           .filter((r) => visibleIds.has(r.match.id))
           .map(({ match, picks, duelPicks }) => (
-            <MatchPicksCard
+            <PickCard
               key={match.id}
               match={match}
               results={picks}
-              league={league}
               duel={duels?.get(match.id) ?? null}
               duelPicks={duelPicks}
               strength={strength}
@@ -1207,20 +836,19 @@ function MatchdayResults({
             />
           ))}
       </div>
-    </section>
+    </>
   );
 }
 
-/** Lo que se acertó en la jornada: total, por fuerza y frente a la liga. */
+/** Lo que se acertó en la jornada: total (con su córner), por fuerza frente a
+ * la liga, y el duelo de córners. */
 function MatchdaySummary({
   matchday,
-  league,
   duels: forecasts,
   picks,
   rows,
 }: {
   matchday: number;
-  league: string;
   duels: Map<number, DuelForecast> | null;
   picks: PickResult[];
   rows: MatchPicksResult[];
@@ -1233,270 +861,88 @@ function MatchdaySummary({
     const h = match.home_stats?.corners;
     const a = match.away_stats?.corners;
     if (!duel || h == null || a == null) return [];
-    const best =
-      duel.home >= duel.draw && duel.home >= duel.away
-        ? 0
-        : duel.away >= duel.draw
-          ? 2
-          : 1;
+    const best = duel.home >= duel.draw && duel.home >= duel.away ? 0 : duel.away >= duel.draw ? 2 : 1;
     return [best === (h > a ? 0 : h === a ? 1 : 2)];
   });
   const duelHits = duels.filter(Boolean).length;
   const duelPicks = summarizePicks(rows.flatMap((r) => r.duelPicks));
-  if (total.total === 0) return null;
-  const edge =
-    total.rate !== null && total.expected !== null
-      ? Math.round((total.rate - total.expected) * 100)
-      : null;
-  const tone =
-    edge === null
-      ? ""
-      : edge >= 0
-        ? " matchday-summary-up"
-        : " matchday-summary-down";
-  const levels = (["alta", "media", "baja"] as const)
-    .map(
-      (level) =>
-        [
-          level,
-          summarizePicks(picks.filter((r) => r.pick.strength === level)),
-        ] as const,
-    )
-    .filter(([, sum]) => sum.total > 0);
+  if (total.total === 0 || total.rate === null) return null;
+  const edge = edgeOf(total);
+  const rate = Math.round(total.rate * 100);
+  const levels = STRENGTHS.map((level) => [level, summarizePicks(picks.filter((r) => r.pick.strength === level))] as const).filter(
+    ([, sum]) => sum.total > 0,
+  );
+  const b = <b className="num" />;
   return (
-    <div className={`matchday-summary${tone}`}>
-      <p className="matchday-summary-head">
-        <Trans
-          i18nKey="picks:probablePage.matchdayHead"
-          values={{ n: matchday, league: leagueName(league), hits: total.hits, total: total.total }}
-          components={{ bold: <strong /> }}
-        />{" "}
-        <span
-          className={`edge-pill ${edge !== null && edge >= 0 ? "edge-pill-up" : "edge-pill-down"}`}
-        >
-          {pct(total.rate)}
+    <div className="js">
+      <div className="js-big">
+        <Corner pct={rate} size={76} />
+        <span>
+          <b className="cond num">
+            {rate}
+            <span style={{ fontSize: "0.5em" }}>{withPercent("")}</span>
+          </b>
+          <span style={{ display: "block", marginTop: 6, fontSize: 14 }}>
+            <Trans i18nKey={`${P}matchdayHeadShort`} values={{ n: matchday, hits: total.hits, total: total.total }} components={{ bold: b }} />
+          </span>
         </span>
-      </p>
-      <ul className="matchday-summary-levels">
-        {levels.map(([level, sum]) => (
-          <li key={level}>
-            <span className={`pick-strength pick-strength-${level}`}>
-              {strengthLabel(level)}
-            </span>{" "}
-            {t("picks:probablePage.hitsOf", { hits: sum.hits, total: sum.total })}{" "}
-            <strong
-              className={
-                sum.expected === null || (sum.rate ?? 0) >= sum.expected
-                  ? "edge-up"
-                  : "edge-down"
-              }
+      </div>
+      <div className="js-lv">
+        {levels.map(([level, sum]) => {
+          const mark = sum.expected === null ? null : Math.round(sum.expected * 100);
+          const e = edgeOf(sum);
+          return (
+            <span
+              key={level}
+              className="js-l"
+              title={t(`${P}levelTitle`, { label: strengthLabel(level), hits: sum.hits, total: sum.total, pct: pct(sum.rate), league: pct(sum.expected) })}
             >
-              {pct(sum.rate)}
-            </strong>
-          </li>
-        ))}
-      </ul>
-      <p className="small">
-        {t("picks:probablePage.leagueExpected", { pct: pct(total.expected) })}
-        {edge !== null && (
-          <span className={edge >= 0 ? "edge-up" : "edge-down"}>
-            {edgeText(edge)}
+              <span>
+                <span className={`str-m ${level}`}>
+                  <span className="str-bars" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  {strengthLabel(level)}
+                </span>
+                <span className="f-note num">{t(`${P}hitsOf`, { hits: sum.hits, total: sum.total })}</span>
+              </span>
+              <b className="cond num">{pct(sum.rate)}</b>
+              <span className="mbar g" aria-hidden="true">
+                <span style={{ width: `${(sum.rate ?? 0) * 100}%` }} />
+                {mark !== null && <i style={{ left: `${mark}%` }} />}
+              </span>
+              {mark !== null && e !== null && (
+                <span className="f-note num">{t(`${P}levelLeague`, { pct: withPercent(String(mark)), edge: signed(e) })}</span>
+              )}
+            </span>
+          );
+        })}
+      </div>
+      <div className="js-foot">
+        <span>
+          <Trans i18nKey={`${P}leagueExpectedBold`} values={{ pct: pct(total.expected) }} components={{ bold: b }} />
+          {edge === null ? "." : edge > 0 ? t(`${P}edgeMore`, { count: edge }) : edge < 0 ? t(`${P}edgeLess`, { count: -edge }) : t(`${P}edgeSame`)}
+          {total.undecided > 0 && ` ${t(`${P}undecidedPending`, { count: total.undecided })}`}
+        </span>
+        {duels.length > 0 && (
+          <span>
+            <Trans
+              i18nKey={duelPicks.total > 0 ? `${P}duelSummaryPicks` : `${P}duelSummary`}
+              values={{
+                hits: duelHits,
+                count: duels.length,
+                pct: pct(duelHits / duels.length),
+                pickHits: duelPicks.hits,
+                pickTotal: duelPicks.total,
+                pickPct: pct(duelPicks.rate),
+              }}
+              components={{ bold: <b />, score: b, picks: b }}
+            />
           </span>
         )}
-        {total.undecided > 0 &&
-          ` ${t("picks:probablePage.undecidedPending", { count: total.undecided })}`}
-      </p>
-      {duels.length > 0 && (
-        <p className="small matchday-summary-duel">
-          <Trans
-            i18nKey={duelPicks.total > 0 ? "picks:probablePage.duelSummaryPicks" : "picks:probablePage.duelSummary"}
-            values={{
-              hits: duelHits,
-              count: duels.length,
-              pct: pct(duelHits / duels.length),
-              pickHits: duelPicks.hits,
-              pickTotal: duelPicks.total,
-              pickPct: pct(duelPicks.rate),
-            }}
-            components={{
-              bold: <strong />,
-              score: <strong className={duelHits * 2 >= duels.length ? "edge-up" : "edge-down"} />,
-              picks: (
-                <strong
-                  className={(duelPicks.rate ?? 0) >= (duelPicks.expected ?? 0) ? "edge-up" : "edge-down"}
-                />
-              ),
-            }}
-          />
-        </p>
-      )}
+      </div>
     </div>
-  );
-}
-
-/** Un pick y, si el partido ya se jugo, si se cumplio (sin `hit`: pendiente). */
-interface CardPick {
-  pick: ProbablePick;
-  hit?: boolean | null;
-}
-
-/** Un partido con sus picks: con el marcador y ✓/✗ si ya se jugo. Debajo,
- * el duelo de córners (nuevo, fuera de las cifras de acierto). */
-function MatchPicksCard({
-  match,
-  results,
-  league,
-  duel,
-  duelPicks: allDuelPicks,
-  history = null,
-  strength = null,
-  matchPicks = null,
-}: {
-  match: Match;
-  /** Todos los picks del partido (el indice se calcula con todos). */
-  results: CardPick[];
-  league: string;
-  duel: DuelForecast | null;
-  duelPicks: CardPick[];
-  /** Partidos de la liga: solo para el indice de un partido por jugar. */
-  history?: MatchResult[] | null;
-  /** Solo se muestran y cuentan los picks de esa fuerza. */
-  strength?: Strength | null;
-  /** Picks del partido de la lista (una sola peticion para todas las tarjetas). */
-  matchPicks?: MatchPicksResponse | null;
-}) {
-  const { t } = useTranslation();
-  const played = match.status === "historical";
-  const keep = (r: CardPick) =>
-    strength === null || r.pick.strength === strength;
-  const shown = results.filter(keep);
-  // Del duelo, solo los que su modelo no contradice (agreesWithDuel).
-  const duelPicks = allDuelPicks.filter((r) => keep(r) && agreesWithDuel(r.pick, duel));
-  const decided = shown.filter((r) => r.hit === true || r.hit === false);
-  const hits = decided.filter((r) => r.hit).length;
-  // Verde si acierta al menos lo que pasa en la liga con esos mismos sucesos.
-  const withBase = decided.filter((r) => r.pick.leagueRate !== null);
-  const expected = withBase.reduce((sum, r) => sum + r.pick.leagueRate!, 0);
-  return (
-    <article className="checked-match">
-      <Link to={matchPath(match.id)} className="checked-match-head">
-        <MatchTeams
-          home={match.home_team}
-          away={match.away_team}
-          league={match.league_code}
-          middle={
-            played ? (
-              <span className="match-row-score">
-                {match.home_goals} - {match.away_goals}
-              </span>
-            ) : (
-              <span className="match-row-score match-row-vs">vs</span>
-            )
-          }
-        />
-        <span className="checked-match-when">
-          <span className="small muted">{formatDateTime(match.date)}</span>
-          {played && decided.length > 0 && (
-            <span
-              className={`checked-match-hits ${hits >= expected ? "edge-up" : "edge-down"}`}
-              title={t(decided.length < shown.length ? "picks:probablePage.cardTitleMissing" : "picks:probablePage.cardTitle", {
-                hits,
-                decided: decided.length,
-                expected: formatFixed(expected, 1),
-                base: withBase.length,
-                missing: shown.length - decided.length,
-              })}
-            >
-              {hits}/{decided.length}
-            </span>
-          )}
-        </span>
-      </Link>
-      <PredictabilityChip
-        match={match}
-        picks={results.map((r) => r.pick)}
-        history={history}
-      />
-      {matchPicks && (
-        <MatchPickLine
-          match={match}
-          entry={matchPicks.matches[String(match.id)]}
-          kinds={matchPicks.kinds}
-        />
-      )}
-      {shown.length === 0 ? (
-        <p className="small muted">{t("picks:probablePage.noPicks")}</p>
-      ) : (
-        <ul className="checked-picks">
-          {shown.map((r) => (
-            <CheckedPick
-              key={`${r.pick.side}-${r.pick.family}-${r.pick.option.key}`}
-              result={r}
-              league={league}
-            />
-          ))}
-        </ul>
-      )}
-      <CornerDuel
-        compact
-        match={match}
-        forecast={duel}
-        picks={duelPicks}
-        played={played ? (match as MatchResult) : null}
-      />
-    </article>
-  );
-}
-
-/** Marca de cada resultado ya jugado; su texto, en picks:probablePage.outcome.<clave>.
- * Por jugar no lleva marca. */
-const OUTCOME_MARK = { hit: "✓", miss: "✗", unknown: "–" } as const;
-
-/** Un pick en dos lineas, sea largo o corto: lo que se espera y, debajo, de
- * quien sale, cuantas veces se ha cumplido y su fuerza. */
-function CheckedPick({ result, league }: { result: CardPick; league: string }) {
-  const { t } = useTranslation();
-  const { pick, hit } = result;
-  const outcome = hit === undefined ? "pending" : hit === null ? "unknown" : hit ? "hit" : "miss";
-  return (
-    <li className={`checked-pick checked-${outcome}`}>
-      {outcome !== "pending" && (
-        <span
-          className="checked-mark"
-          role="img"
-          aria-label={t(`picks:probablePage.outcome.${outcome}`)}
-          title={t(`picks:probablePage.outcome.${outcome}`)}
-        >
-          {OUTCOME_MARK[outcome]}
-        </span>
-      )}
-      <TeamCrest team={pick.team} league={league} />
-      <span className="checked-body">
-        <span className="checked-text">{pick.text}</span>
-        <span className="checked-meta">
-          <span className="checked-evidence">
-            <Trans
-              i18nKey="picks:probablePage.checkedEvidence"
-              values={{
-                team: pick.team,
-                hits: pick.rate.hits,
-                total: pick.rate.total,
-                pct: withPercent(String(Math.round((pick.rate.hits / pick.rate.total) * 100))),
-              }}
-              components={{ team: <span className="checked-team" />, rate: <strong className="checked-rate" /> }}
-            />
-          </span>
-          {pick.leagueRate !== null && (
-            <span className="checked-league" title={t("picks:probablePage.column.leagueTitle")}>
-              <span className="checked-sep" aria-hidden="true">
-                {"· "}
-              </span>
-              {t("picks:probablePage.checkedLeague", { pct: pct(pick.leagueRate) })}
-            </span>
-          )}
-          <span className={`pick-strength pick-strength-${pick.strength}`}>{strengthLabel(pick.strength)}</span>
-        </span>
-      </span>
-    </li>
   );
 }

@@ -250,9 +250,15 @@ usan frases cortas propias de cada estadística (`lib/marketPhrases.ts`): «Marc
 «Hubo más de 9,5 córners en 10 de sus 12 partidos.», «Sacó más de 4,5 córners», «Su rival marcó…», «Los dos vieron…».
 Córners: Local y Visitante lado a lado.
 
-**Picks probables** (`/football/probable-picks`): cabecera «Cómo van esta temporada»; vistas en pestañas de texto;
-tarjetas por partido en 2 columnas; Pick del partido con escudo; jugadas con fondo verde/rojo suave + ✓/✗. El recuadro
-del «Pick del partido» **sin fondo gris ni raya negra gruesa** (corregir al implementar).
+**Picks probables** (`/football/probable-picks`): cabecera común con tres cifras de la temporada elegida (picks que
+se cumplieron con su córner, los de fuerza alta y el pick del partido); temporada en la fila de ligas (no en Próxima
+jornada; sin «Todas» en Jornadas jugadas); vistas en pestañas de texto y, en Jornadas jugadas, la jornada en la misma
+barra fija (flechas y rejilla con el acierto de cada una). Día y Fuerza con botones; tarjetas por partido en 2
+columnas (predecibilidad con escala mini, pick del partido, picks en filas, duelo de córners); jugadas con fondo
+verde/rojo suave + ✓/✗. El recuadro del «Pick del partido» **sin fondo gris ni raya negra gruesa**: blanco con línea
+fina encima. Las (i) de las tarjetas usan la ficha `.pop` (cabecera con título y valor, apartados con cifras):
+`PopCard` en `components/s4f/InfoCard.tsx`. Resumen: tablas de acierto con barra y raya de la liga, y la
+predecibilidad en un gráfico de ventaja con su intervalo (eje común, raya en 0).
 
 **Alta probabilidad, Rachas, Mis apuestas, Aciertos, Glosario:** según sus tableros del lienzo, con la cabecera común,
 filtros finos y el sistema de líneas. Mis apuestas: importar fuera de la cabecera (franja debajo); con apuestas, la
@@ -293,6 +299,9 @@ líneas) con el formato del bloque Árbitro de la Ficha.
 - `src/styles/tokens.css` y `src/styles/redesign.css` (intento anterior: Inter, píldoras, radios grandes) se
   sustituyen por los tokens de §2; `index.css` se limpia de lo que deje de usarse.
 - Los textos nuevos van a `src/locales/{es,en,fr}`; el mockup solo está en español.
+- Hojas: `s4f.css` (base) carga antes que la de cada página. El bloque final de los tableros (barras compactas y
+  filetes finos de §3) va en la base con `.s4f.s4f` para que gane como en el mockup, donde es lo último. Todas las
+  hojas acaban cargadas a la vez: una regla de una clase suelta (`.n`, `.pop`, `.ctl .dseg`) se acota a su página.
 - Antes de rediseñar cada página, inventario de lo que hace en localhost (§9) y comprobación al terminar.
 
 ---
