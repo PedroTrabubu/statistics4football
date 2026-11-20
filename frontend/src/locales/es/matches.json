@@ -213,7 +213,16 @@
     "omitted_one": "{{count}} equipo sin mostrar",
     "omitted_many": "{{count}} equipos sin mostrar",
     "omitted_other": "{{count}} equipos sin mostrar",
-    "full": "Ver clasificación completa"
+    "full": "Ver clasificación completa",
+    "ladderAria": "Puntos de los {{count}} equipos antes del partido. {{homePos}}.º {{home}} con {{homePts}} puntos; {{awayPos}}.º {{away}} con {{awayPts}}.",
+    "duelLine": "{{pts}} · {{played}} PJ · {{w}}V {{d}}E {{l}}D · DG {{dg}}",
+    "fullShow_one": "Ver el equipo",
+    "fullShow_many": "Ver los {{count}} equipos",
+    "fullShow_other": "Ver los {{count}} equipos",
+    "fullHide_one": "Ocultar el equipo",
+    "fullHide_many": "Ocultar los {{count}} equipos",
+    "fullHide_other": "Ocultar los {{count}} equipos",
+    "barLabel": "Puntos en barra"
   },
   "recent": {
     "title": "Últimos partidos",

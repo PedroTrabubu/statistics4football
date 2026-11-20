@@ -98,5 +98,13 @@
     "homeOrAway": "{{home}} ou {{away}}",
     "teamScores": "{{team}} marque",
     "handicap": "{{team}} (handicap)"
+  },
+  "zone": {
+    "ucl": "Ligue des champions",
+    "uel": "Ligue Europa",
+    "uecl": "Qualification en Ligue Conférence",
+    "rel": "Relégation",
+    "up": "Montée",
+    "po": "Barrages d’accession"
   }
 }

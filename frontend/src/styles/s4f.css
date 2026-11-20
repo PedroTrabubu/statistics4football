@@ -299,6 +299,8 @@ body{margin:0}
 .s4f{min-height:100vh;background:var(--bg);color:var(--ink);font-size:16px;line-height:normal;--ucl:#177A3D;--uel:#1A44D6;--uecl:#2A7FBF}
 :root[data-theme="dark"] .s4f{--ucl:#3DBA6C;--uel:#7D98FF;--uecl:#6CC3F0}
 .s4f .z-ucl{--zc:var(--ucl)}.s4f .z-uel{--zc:var(--uel)}.s4f .z-uecl{--zc:var(--uecl)}.s4f .z-rel{--zc:var(--miss)}
+/* Segunda: ascenso y promoción, con los colores de Champions y Europa League. */
+.s4f .z-up{--zc:var(--ucl)}.s4f .z-po{--zc:var(--uel)}
 .s4f .visually-hidden{position:absolute !important;width:1px !important;height:1px !important;padding:0 !important;margin:-1px !important;overflow:hidden !important;clip:rect(0,0,0,0) !important;white-space:nowrap !important;border:0 !important}
 /* Mientras convivan las hojas antiguas (index.css, redesign.css, Bootstrap): dentro de .s4f, los elementos como
    los ve el navegador en el mockup. Se quita al borrar las hojas antiguas. */

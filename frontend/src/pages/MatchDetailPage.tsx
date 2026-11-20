@@ -299,7 +299,9 @@ export function MatchDetailPage() {
             title: t("matches:detail.section.standings.label"),
             short: t("matches:detail.section.standings.short"),
             datum: datumStandings,
-            body: <StandingsBefore match={match} />,
+            body: (
+              <StandingsBefore match={match} results={leagueResults.data} loading={leagueResults.loading} error={leagueResults.error} />
+            ),
           },
         ]
       : []),

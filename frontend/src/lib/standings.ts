@@ -15,6 +15,9 @@ export interface StandingRow {
   id: number;
   team: string;
   played: number;
+  wins: number;
+  draws: number;
+  losses: number;
   points: number;
   goals_for: number;
   goals_against: number;
@@ -28,13 +31,16 @@ export function standingsBefore(match: Match, results: MatchResult[]): StandingR
   const rows = new Map<number, StandingRow>();
   const rowOf = (id: number, team: string) => {
     let row = rows.get(id);
-    if (!row) rows.set(id, (row = { id, team, played: 0, points: 0, goals_for: 0, goals_against: 0 }));
+    if (!row) rows.set(id, (row = { id, team, played: 0, wins: 0, draws: 0, losses: 0, points: 0, goals_for: 0, goals_against: 0 }));
     return row;
   };
   const add = (row: StandingRow, scored: number, conceded: number) => {
     row.played += 1;
     row.goals_for += scored;
     row.goals_against += conceded;
+    if (scored > conceded) row.wins += 1;
+    else if (scored === conceded) row.draws += 1;
+    else row.losses += 1;
     row.points += scored > conceded ? 3 : scored === conceded ? 1 : 0;
   };
   const kickoff = Date.parse(match.date);

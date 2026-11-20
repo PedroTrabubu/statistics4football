@@ -205,7 +205,14 @@
     "thisMatch": "(team in this match)",
     "omitted_one": "{{count}} team not shown",
     "omitted_other": "{{count}} teams not shown",
-    "full": "See full standings"
+    "full": "See full standings",
+    "ladderAria": "Points of the {{count}} teams before the match. {{homePos}}. {{home}} with {{homePts}} points; {{awayPos}}. {{away}} with {{awayPts}}.",
+    "duelLine": "{{pts}} · {{played}} P · {{w}}W {{d}}D {{l}}L · GD {{dg}}",
+    "fullShow_one": "Show the team",
+    "fullShow_other": "Show all {{count}} teams",
+    "fullHide_one": "Hide the team",
+    "fullHide_other": "Hide the {{count}} teams",
+    "barLabel": "Points as a bar"
   },
   "recent": {
     "title": "Recent matches",

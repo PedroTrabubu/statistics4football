@@ -194,6 +194,11 @@ Fuerza: 3 barritas de 6/10/14 px (llenas en tinta según alta/media/baja) + text
 10 × 10 px, radio 2 px: verde = se cumplió, rojo = no; en forma, V verde / E gris / D rojo. Indicar el sentido
 («del más antiguo al más reciente →») cuando haya una tabla al lado que se lea al revés.
 
+### Zonas de la clasificación
+Colores de zona (excepción al verde/rojo): Champions `--ucl`, Europa League `--uel`, Conference `--uecl`, descenso
+`--miss`; en Segunda, ascenso con el de Champions y promoción con el de Europa League. Tramos por liga en
+`lib/zones.ts`: el reparto **habitual** (las plazas de una temporada concreta pueden cambiar por copas o plazas extra).
+
 ### Secciones plegables (Ficha)
 Fila de 62 px: número (12 px gris) · título estrecho 26 px · su dato en una línea · chevron. Abierta: **sin fondo**,
 línea fina de tinta debajo. Barra 01–09 fija arriba, siempre visible, con un único «Desplegar todas / Plegar todas»;
@@ -318,5 +323,6 @@ Inventario de partida; se completa página a página antes de tocarla.
 - Página «Cómo funciona» (lo básico del Glosario + resumen de Aciertos + textos de la antigua portada).
 - Nombres de equipo bonitos («Athletic Club» en vez de «Ath Bilbao»): hace falta una tabla de nombres por liga;
   se hará más adelante.
+- Zonas oficiales por temporada (hoy: reparto habitual de cada liga en `lib/zones.ts`).
 - Idea de backend: un «pick de la jornada» salido de un modelo y medido en Aciertos.
 - Ideas de Opta aún no hechas: tabla prevista (probabilidad de título/Europa/descenso), portada de liga tipo panel.
