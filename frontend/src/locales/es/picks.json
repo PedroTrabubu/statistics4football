@@ -76,7 +76,9 @@
     "resultWinner": "Córners del partido: {{home}} {{homeCorners}} - {{awayCorners}} {{away}}, ganó el duelo {{winner}}.",
     "resultDraw": "Córners del partido: {{home}} {{homeCorners}} - {{awayCorners}} {{away}}, empate.",
     "note": "Bloque nuevo, aparte de los picks de arriba y de sus cifras de acierto. Probabilidades de un modelo de córners con los partidos anteriores: lo que saca cada equipo en su campo y lo que concede el rival, con más peso a lo reciente y acercado a la media de la liga cuando hay pocos partidos. \"Pick muy probable\" solo cuando el patrón cumple el umbral del resto de picks y el modelo de arriba lo ve al menos tan probable como lo contrario.",
-    "noteSample": "Muestra: {{home}} partidos del local en casa y {{away}} del visitante fuera."
+    "noteSample": "Muestra: {{home}} partidos del local en casa y {{away}} del visitante fuera.",
+    "verdictHit": "✓ Se cumplió: el modelo daba «{{label}}» ({{pct}})",
+    "verdictMiss": "✗ No se cumplió: el modelo daba «{{label}}» ({{pct}})"
   },
   "kind": {
     "safe": "Segura",
@@ -242,7 +244,11 @@
         "over": "{{team}} hace más de {{line}} tiros a puerta",
         "under": "{{team}} hace menos de {{line}} tiros a puerta"
       }
-    }
+    },
+    "modelProbability": "Probabilidad del modelo",
+    "beforeMatch": "calculado antes del partido",
+    "model": "Modelo",
+    "base": "Base de la liga"
   },
   "predictability": {
     "title": "Índice de predecibilidad",
@@ -281,7 +287,8 @@
     },
     "seasonTest": "{{season}} (prueba)",
     "seasonDev": "{{season}} (desarrollo)",
-    "footnote": "Bandas: terciles del índice (0–100) entre los partidos con los que se entrenó el modelo. Con menos de {{n}} partidos, \"muestra insuficiente\". La Champions queda fuera (no calibrada). Protocolo y resultados en docs/PREDECIBILIDAD_PROTOCOLO.md."
+    "footnote": "Bandas: terciles del índice (0–100) entre los partidos con los que se entrenó el modelo. Con menos de {{n}} partidos, \"muestra insuficiente\". La Champions queda fuera (no calibrada). Protocolo y resultados en docs/PREDECIBILIDAD_PROTOCOLO.md.",
+    "aria": "Predecibilidad {{index}} sobre 100: {{level}}"
   },
   "pattern": {
     "teamGoals": {
@@ -704,5 +711,12 @@
     "picksWord_one": "pick",
     "picksWord_many": "picks",
     "picksWord_other": "picks"
+  },
+  "row": {
+    "met": "Se cumplió",
+    "pattern": "Patrón",
+    "rival": "Respaldo del rival",
+    "league": "Frente a la liga",
+    "wholeLeague": "Toda la liga"
   }
 }

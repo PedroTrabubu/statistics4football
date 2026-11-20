@@ -520,3 +520,6 @@
 .s4f .om-c:hover .om-t > span{text-decoration:underline;text-underline-offset:3px}
 /* Ajustes del código */
 .s4f .fold-body > .pa{margin-top:4px;border-top:0}
+/* En oscuro, la regla del chip relleno (.f-out.ok/.ko: texto casi negro) pisaba la del chip de texto. */
+:root[data-theme="dark"] .s4f .f-chip.f-out.ok{color:var(--hit-ink)}
+:root[data-theme="dark"] .s4f .f-chip.f-out.ko{color:var(--miss-ink)}

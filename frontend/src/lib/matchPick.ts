@@ -1,7 +1,9 @@
 import { getMatchPicks } from "../api/client";
-import type { Match, MatchPick, MatchPicksResponse } from "../api/types";
+import type { Match, MatchPick, MatchPickKind, MatchPicksResponse } from "../api/types";
 import { t } from "../i18n";
-import { formatLine } from "./format";
+import { formatLine, formatSignedPoints as pts, withPercent } from "./format";
+
+const percent = (x: number) => withPercent(String(Math.round(x * 100)));
 import { useApi } from "./useApi";
 
 /** Texto fijo del protocolo (docs/PICK_DEL_PARTIDO_PROTOCOLO.md). */
@@ -65,6 +67,20 @@ export function matchPickKindLabel(kind: string): string {
   const familyLabel = FAMILY_KEYS[family] ? t(`picks:matchPick.kind.${FAMILY_KEYS[family]}`) : family;
   const detail = KIND_DETAIL[rest] ? t(`picks:matchPick.kindDetail.${KIND_DETAIL[rest]}`) : rest;
   return t("picks:matchPick.kindLabel", { family: familyLabel, detail });
+}
+
+/** Cómo acertó ese tipo de pick en las temporadas de prueba. */
+export function kindSentence(key: string, kind: MatchPickKind | undefined): string | null {
+  if (!kind) return null;
+  return t("picks:matchPick.kindSentence", {
+    kind: matchPickKindLabel(key),
+    hitRate: percent(kind.hit_rate),
+    base: percent(kind.base),
+    edge: pts(kind.edge),
+    low: pts(kind.low),
+    high: pts(kind.high),
+    count: kind.n,
+  });
 }
 
 /** Los picks del partido de una lista de partidos, en una sola peticion. */

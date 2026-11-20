@@ -75,7 +75,9 @@
     "resultWinner": "Match corners: {{home}} {{homeCorners}} - {{awayCorners}} {{away}}, {{winner}} won the count.",
     "resultDraw": "Match corners: {{home}} {{homeCorners}} - {{awayCorners}} {{away}}, level.",
     "note": "A new block, separate from the picks above and their hit-rate figures. Probabilities from a corner model built on previous matches: what each team takes at their venue and what the opponent concedes, with more weight on recent matches and pulled towards the league average when there are few matches. ‘Very likely pick’ only when the pattern meets the same threshold as the other picks and the model above rates it at least as likely as not.",
-    "noteSample": "Sample: {{home}} home matches for the home side and {{away}} away matches for the away side."
+    "noteSample": "Sample: {{home}} home matches for the home side and {{away}} away matches for the away side.",
+    "verdictHit": "✓ Happened: the model gave “{{label}}” ({{pct}})",
+    "verdictMiss": "✗ Did not happen: the model gave “{{label}}” ({{pct}})"
   },
   "kind": {
     "safe": "Safe",
@@ -237,7 +239,11 @@
         "over": "{{team}} take more than {{line}} shots on target",
         "under": "{{team}} take fewer than {{line}} shots on target"
       }
-    }
+    },
+    "modelProbability": "Model probability",
+    "beforeMatch": "calculated before the match",
+    "model": "Model",
+    "base": "League base"
   },
   "predictability": {
     "title": "Predictability index",
@@ -275,7 +281,8 @@
     },
     "seasonTest": "{{season}} (test)",
     "seasonDev": "{{season}} (development)",
-    "footnote": "Bands: terciles of the index (0–100) among the matches the model was trained on. With fewer than {{n}} matches, ‘insufficient sample’. The Champions League is left out (not calibrated). Protocol and results in docs/PREDECIBILIDAD_PROTOCOLO.md."
+    "footnote": "Bands: terciles of the index (0–100) among the matches the model was trained on. With fewer than {{n}} matches, ‘insufficient sample’. The Champions League is left out (not calibrated). Protocol and results in docs/PREDECIBILIDAD_PROTOCOLO.md.",
+    "aria": "Predictability {{index}} out of 100: {{level}}"
   },
   "pattern": {
     "teamGoals": {
@@ -662,5 +669,12 @@
     "checkedLeague": "league {{pct}}",
     "picksWord_one": "pick",
     "picksWord_other": "picks"
+  },
+  "row": {
+    "met": "Happened",
+    "pattern": "Pattern",
+    "rival": "Rival backing",
+    "league": "Against the league",
+    "wholeLeague": "Whole league"
   }
 }
