@@ -71,5 +71,42 @@
     "derived": "Somme des cotes réelles 1X2, sans marge.",
     "realOverUnder": "Cote réelle Over/Under 2,5, sans marge ; estimation si elle manque.",
     "estimated": "Estimation : Poisson ajusté aux cotes 1X2 et Over/Under 2,5."
-  }
+  },
+  "leadShort": "Au plus une par match : celle que le modèle voit plus probable que le marché.",
+  "kicker": "{{league}} · {{period}}",
+  "hero": {
+    "marketSub": "Le marché attendait {{pct}}",
+    "wonLostSub": "Sélections avec un résultat"
+  },
+  "next": {
+    "title": "Prochaines sélections",
+    "legend": "Trait : ce qu’attendait le marché. Barre : la probabilité du modèle.",
+    "aria": "{{home}} contre {{away}}. Voir la fiche"
+  },
+  "played": {
+    "note_one": "La plus récente",
+    "note_many": "Les {{count}} plus récentes, de la dernière à la première",
+    "note_other": "Les {{count}} plus récentes, de la dernière à la première",
+    "won": "Gagnées <bold>{{won}} sur {{total}}</bold>",
+    "noMatchday": "Sans journée"
+  },
+  "breakdown": {
+    "league": {
+      "title": "Par championnat",
+      "note": "Chaque championnat séparément"
+    },
+    "market": {
+      "title": "Par marché",
+      "note": "D’où vient « le marché attendait », sous chacun"
+    },
+    "team": {
+      "title": "Par équipe",
+      "note": "Touchez une équipe pour voir ses marchés, et son nombre pour voir les gagnantes"
+    },
+    "rate": "Réussite · Attendu par le marché",
+    "sortTitle": "Trier par marge",
+    "legend": "Barre : la réussite ; trait : ce qu’attendait le marché. Vert s’il le dépasse ; rouge sinon."
+  },
+  "marginLegend": "Trait : zéro, comme le marché. Carré : la marge ; bande : son intervalle à 95 %. Si la bande croise le zéro, cette marge ne se distingue pas du hasard.",
+  "allLeagues": "Tous les championnats"
 }

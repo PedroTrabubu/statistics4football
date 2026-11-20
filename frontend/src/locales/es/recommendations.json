@@ -71,5 +71,42 @@
     "derived": "Suma de la cuota real 1X2, sin margen.",
     "realOverUnder": "Cuota real de Over/Under 2,5, sin margen; si falta, estimación.",
     "estimated": "Estimación: Poisson ajustado a las cuotas de 1X2 y Over/Under 2,5."
-  }
+  },
+  "leadShort": "Como mucho una por partido: la que el modelo ve más probable que el mercado.",
+  "kicker": "{{league}} · {{period}}",
+  "hero": {
+    "marketSub": "El mercado esperaba {{pct}}",
+    "wonLostSub": "Selecciones con resultado"
+  },
+  "next": {
+    "title": "Próximas selecciones",
+    "legend": "Raya: lo que esperaba el mercado. Barra: la probabilidad del modelo.",
+    "aria": "{{home}} contra {{away}}. Ver la ficha"
+  },
+  "played": {
+    "note_one": "La más reciente",
+    "note_many": "Las {{count}} más recientes, de la última a la primera",
+    "note_other": "Las {{count}} más recientes, de la última a la primera",
+    "won": "Acertadas <bold>{{won}} de {{total}}</bold>",
+    "noMatchday": "Sin jornada"
+  },
+  "breakdown": {
+    "league": {
+      "title": "Por liga",
+      "note": "Cada liga por separado"
+    },
+    "market": {
+      "title": "Por mercado",
+      "note": "De dónde sale «el mercado esperaba», debajo de cada uno"
+    },
+    "team": {
+      "title": "Por equipo",
+      "note": "Pulsa un equipo para ver sus mercados, y su número para ver las acertadas"
+    },
+    "rate": "Acierto · Mercado esperaba",
+    "sortTitle": "Ordenar por margen",
+    "legend": "Barra: el acierto; raya: lo que esperaba el mercado. Verde si lo supera; rojo si no."
+  },
+  "marginLegend": "Raya: cero, lo mismo que el mercado. Cuadro: el margen; franja: su intervalo al 95 %. Si la franja cruza el cero, ese margen no se distingue del azar.",
+  "allLeagues": "Todas las ligas"
 }

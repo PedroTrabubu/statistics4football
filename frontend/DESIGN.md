@@ -260,7 +260,16 @@ fina encima. Las (i) de las tarjetas usan la ficha `.pop` (cabecera con título 
 `PopCard` en `components/s4f/InfoCard.tsx`. Resumen: tablas de acierto con barra y raya de la liga, y la
 predecibilidad en un gráfico de ventaja con su intervalo (eje común, raya en 0).
 
-**Alta probabilidad, Rachas, Mis apuestas, Aciertos, Glosario:** según sus tableros del lienzo, con la cabecera común,
+**Alta probabilidad** (`/football/high-probability`): cabecera común con «Cómo elige las selecciones» desplegable
+(sin las píldoras de reglas) y tres cifras del histórico (acierto con su córner, margen sobre el mercado con su IC,
+acertadas / falladas); antetítulo «Liga · 25/26–26/27» (o «Todas las ligas»), que es lo que abarca el histórico.
+«Aún sin validar…» a la derecha de la fila de ligas. Próximas: Día con botones y tarjetas en 3 columnas (córner de
+la probabilidad del modelo, barra con la raya del mercado, ventaja, medidor de muestra). Jornadas jugadas agrupadas
+por jornada y temporada (con la liga si son todas), con cuadritos y «Acertadas x de y». Resumen: cuatro cifras y
+desgloses por liga y mercado; Tabla: por equipo con sus mercados y sus acertadas. Abajo, siempre, el margen liga a
+liga (antes y ahora con su intervalo).
+
+**Rachas, Mis apuestas, Aciertos, Glosario:** según sus tableros del lienzo, con la cabecera común,
 filtros finos y el sistema de líneas. Mis apuestas: importar fuera de la cabecera (franja debajo); con apuestas, la
 cabecera enseña **sus** cifras; sin apuestas, las del ejemplo. Glosario: añadir Tarjetas y Puntos de tarjeta.
 

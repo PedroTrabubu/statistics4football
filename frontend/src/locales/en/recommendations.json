@@ -70,5 +70,41 @@
     "derived": "Sum of the real 1X2 odds, margin removed.",
     "realOverUnder": "Real Over/Under 2.5 odds, margin removed; estimated when missing.",
     "estimated": "Estimate: Poisson fitted to the 1X2 and Over/Under 2.5 odds."
-  }
+  },
+  "leadShort": "At most one per match: the one the model sees as more likely than the market does.",
+  "kicker": "{{league}} · {{period}}",
+  "hero": {
+    "marketSub": "The market expected {{pct}}",
+    "wonLostSub": "Selections with a result"
+  },
+  "next": {
+    "title": "Upcoming selections",
+    "legend": "Tick: what the market expected. Bar: the model’s probability.",
+    "aria": "{{home}} v {{away}}. See the match page"
+  },
+  "played": {
+    "note_one": "The most recent one",
+    "note_other": "The {{count}} most recent, newest first",
+    "won": "Won <bold>{{won}} of {{total}}</bold>",
+    "noMatchday": "No matchday"
+  },
+  "breakdown": {
+    "league": {
+      "title": "By league",
+      "note": "Each league on its own"
+    },
+    "market": {
+      "title": "By market",
+      "note": "Where “the market expected” comes from, under each one"
+    },
+    "team": {
+      "title": "By team",
+      "note": "Tap a team to see its markets, and its number to see the winners"
+    },
+    "rate": "Hit rate · Market expected",
+    "sortTitle": "Sort by margin",
+    "legend": "Bar: the hit rate; tick: what the market expected. Green if it beats it; red if not."
+  },
+  "marginLegend": "Line: zero, the same as the market. Square: the margin; band: its 95% interval. If the band crosses zero, that margin can’t be told apart from chance.",
+  "allLeagues": "All leagues"
 }
