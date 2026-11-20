@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, Outlet, useMatch } from "react-router-dom";
 import { LeagueBarSlot } from "../lib/leagueBar";
@@ -34,9 +34,22 @@ export function Layout() {
   const [leagueSlot, setLeagueSlot] = useState<HTMLDivElement | null>(null);
   const currentMarket = findMarket(marketFromUrl(useMatch(ROUTE_PATTERNS.stat)?.params.stat));
   const inStats = useMatch(`${ROUTES.stats}/*`) !== null;
+  // Los filtros de Porcentajes van fijos justo debajo del submenú: su altura
+  // (cambia al partirse en dos líneas) va en --sbh.
+  const [submenu, setSubmenu] = useState<HTMLElement | null>(null);
+  const [submenuHeight, setSubmenuHeight] = useState(0);
+  useEffect(() => {
+    if (!submenu) return;
+    const observer = new ResizeObserver(() => setSubmenuHeight(submenu.offsetHeight));
+    observer.observe(submenu);
+    return () => observer.disconnect();
+  }, [submenu]);
 
   return (
-    <div className="s4f">
+    <div
+      className="s4f"
+      style={inStats && submenuHeight ? ({ "--sbh": `${submenuHeight}px` } as CSSProperties) : undefined}
+    >
       {/* index.html lleva el título de la web; React 19 sube este a <head>. */}
       <title>Stats4Football</title>
       <header className="s4f-head">
@@ -64,7 +77,7 @@ export function Layout() {
       <div className="lgslot" ref={setLeagueSlot} />
 
       {inStats && (
-        <nav className="sbm" aria-label={t("nav:percentages")}>
+        <nav className="sbm" ref={setSubmenu} aria-label={t("nav:percentages")}>
           <div className="sbm-in">
             <div className="sbm-w">
               {MARKET_GROUPS.map((group) => (

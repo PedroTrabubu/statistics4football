@@ -1,0 +1,96 @@
+/* Porcentajes (frontend/DESIGN.md §5): reglas propias del tablero del mockup y sus estilos en línea pasados a clases. */
+.s4f [id^="eq-"]{scroll-margin-top:120px}
+.s4f .fl-g{display:inline-flex;align-items:center;gap:8px}
+.s4f .fl-g.fl-x{margin-right:12px}
+.s4f .fl-l{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.s4f .hn:has(.hn-tl) .hn-t{flex:0 1 auto}
+@media (min-width:1180px){.s4f .hn:has(.hn-tl) .hn-t{flex:0 0 420px}}
+.s4f .hn-tl{flex:1 1 420px;min-width:0;display:flex;align-items:center;gap:16px;margin-left:18px;padding-left:22px;border-left:1px solid var(--rule)}
+.s4f .hn-tl > svg{flex:none}
+.s4f .tl-b{min-width:0}
+.s4f .tl-c{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.s4f .tl-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:2px}
+.s4f .tl-h > b{font-size:46px;line-height:.9;white-space:nowrap}
+.s4f .tl-h > b > small{font-size:.55em;font-weight:700}
+.s4f .tl-n{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-size:18px;font-weight:700;text-decoration:none}
+.s4f .tl-n:hover span{text-decoration:underline;text-underline-offset:3px}
+.s4f .tl-n img{width:24px;height:24px;object-fit:contain}
+.s4f .tl-s{margin-top:6px;font-size:14px;line-height:1.45;color:var(--ink2)}
+.s4f .tl-s > span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media (max-width:1179px){.s4f .hn:has(.hn-tl){flex-wrap:wrap}.s4f .hn-tl{flex-basis:100%;margin-left:0;padding:12px 0 0;border-left:0;border-top:1px solid var(--rule)}}
+@media (min-width:960px){
+.s4f .vbar .vtab{min-height:36px;font-size:18px}
+.s4f .vbar .vtab.on::after{bottom:-9px;height:2px}
+.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .dseg button{min-height:34px;padding-top:2px;padding-bottom:2px}
+.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .jbtn{min-height:34px;padding:4px 12px 0}
+.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .jbtn > .cond{font-size:21px !important}
+.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .stp{min-height:32px;min-width:34px}
+.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .fld{min-height:34px}
+.s4f .gl-fb .gl-q input{min-height:36px}
+.s4f .fb .mchip{min-height:32px}
+}
+
+/* Barra de filtros fija bajo el submenú (--sbh la pone el Layout). */
+.s4f .fbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.s4f .pt-step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:4px}
+.s4f .pt-step-v{min-width:54px;text-align:center;font-size:22px;line-height:1}
+.s4f .pt-search{position:relative;flex:1 1 140px;min-width:120px;display:flex}
+.s4f .pt-search > svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.s4f .pt-search > input{width:100%;padding-left:34px}
+/* Lista */
+.s4f .pt-list{margin-top:28px}
+.s4f .pt-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin-bottom:12px}
+.s4f .pt-count{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:14px;color:var(--muted)}
+.s4f .pt-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.s4f .pt-legend{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin-bottom:14px;font-size:13px;color:var(--muted)}
+.s4f .pt-leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.s4f .pt-leg > span{display:inline-flex;align-items:center;gap:8px}
+.s4f .pt-cols{display:flex;flex-wrap:wrap;gap:12px 24px;padding:0 6px 8px;border-bottom:1px solid var(--ink);font-size:13px;font-weight:600;color:var(--muted)}
+.s4f .pt-team{border-bottom:1px solid var(--rule)}
+.s4f .pt-c1{display:flex;align-items:center;gap:12px}
+.s4f .pt-pct{font-size:26px;line-height:1}
+.s4f .pt-pct > span{font-size:.6em}
+.s4f .pt-c2{flex:1 1 260px;min-width:0;display:flex;align-items:center;gap:12px}
+.s4f .pt-who{display:flex;flex-direction:column;gap:7px;min-width:0}
+.s4f .pt-name{font-size:17px;font-weight:600}
+.s4f .pt-form{display:flex;gap:2px}
+.s4f .pt-avg{font-size:13px;color:var(--muted)}
+.s4f .pt-avg strong{color:var(--ink)}
+.s4f .pt-c3{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.s4f .pt-tot{display:grid;grid-template-columns:minmax(0,1fr) 52px;align-items:center;gap:12px}
+.s4f .pt-ratio{text-align:right;font-size:18px;font-weight:700}
+.s4f .pt-lv{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--muted)}
+.s4f .pt-lv strong{color:var(--ink)}
+.s4f .pt-c4{flex:0 0 20px;display:flex;justify-content:flex-end}
+.s4f .pt-none{font-size:14px;color:var(--muted)}
+/* Desplegada */
+.s4f .pt-open{padding:6px 6px 26px;display:flex;flex-wrap:wrap;gap:24px 40px}
+.s4f .pt-col{min-width:0}
+.s4f .pt-colh{display:grid;grid-template-columns:74px minmax(0,1fr) 40px;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--ink);font-size:14px;font-weight:700}
+.s4f .pt-colh-all{display:flex;justify-content:space-between}
+.s4f .pt-colh-all .num,.s4f .pt-colr{text-align:right;font-weight:600}
+.s4f .pt-date{color:var(--muted)}
+.s4f .pt-mh{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;text-align:right}
+.s4f .pt-ma{display:flex;align-items:center;gap:8px;min-width:0}
+.s4f .pt-mn{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}
+.s4f .pt-score{text-align:center;color:inherit;text-decoration:none}
+.s4f .pt-score:hover{text-decoration:underline;text-underline-offset:3px}
+.s4f .pt-empty{padding:10px 0;font-size:13px;color:var(--muted)}
+.s4f .pt-cmp{flex-basis:100%;display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:600}
+.s4f .pt-cmp input{width:18px;height:18px}
+.s4f .pt-notes{margin-top:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.5;color:var(--muted)}
+/* Champions: el mismo mercado en la liga del equipo */
+.s4f .pt-dom{flex-basis:100%;padding-top:10px;border-top:1px solid var(--rule)}
+.s4f .pt-dom summary{display:flex;align-items:center;min-height:36px;font-size:14px;font-weight:700;cursor:pointer}
+.s4f .pt-dom-note{font-size:13px;color:var(--muted)}
+.s4f .pt-dom-total{display:grid;grid-template-columns:auto minmax(0,320px) auto;align-items:center;gap:12px;margin:8px 0;font-size:14px;font-weight:600}
+.s4f .pt-open-in{padding:6px 0 0}
+/* Comparar partido de la jornada (menú) */
+.s4f .kmenu .km-item{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:0 8px;background:none;border:0;border-radius:3px;color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.s4f .kmenu .km-item:hover{background:var(--hover)}
+.s4f .kmenu .km-item.on{background:var(--ink);color:var(--bg)}
+.s4f .kmenu .km-item:disabled{opacity:.45;cursor:default}
+.s4f .km-teams{display:flex;align-items:center;gap:8px;min-width:0}
+.s4f .km-when{flex:none;font-size:12px;font-weight:500;opacity:.75}
+.s4f .km-title{padding:6px 8px 8px;font-size:13px;font-weight:700;color:var(--muted)}
+.s4f .km-note{padding:8px;font-size:13px;color:var(--muted)}

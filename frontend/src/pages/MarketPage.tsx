@@ -1,13 +1,15 @@
-import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { QUERY, marketFromUrl, matchPath, statPath } from "../lib/routes";
 import { getLeagueContextResults, getLeagueResults, getLeagueSeasons, getLeagues } from "../api/client";
 import { LeagueSwitch } from "../components/LeagueSwitch";
-import { NextMatchdayPanel, NextMatchdayToggle } from "../components/NextMatchdayCompare";
+import { NextMatchdayMenu } from "../components/NextMatchdayCompare";
 import { PageHero } from "../components/PageHero";
+import { Corner } from "../components/s4f/Corner";
+import { Crest } from "../components/s4f/Crest";
+import { HitBar } from "../components/s4f/HitBar";
 import { EmptyView, ErrorView, LoadingView } from "../components/StatusView";
-import { TeamCrest, TeamName } from "../components/TeamCrest";
 import { formatFixed, formatSeason, formatShortDate, withPercent } from "../lib/format";
 import {
   MARKETS,
@@ -29,12 +31,13 @@ import { CHAMPIONS_LEAGUE_CODE, defaultLeagueCode, leagueName, useSelectedLeague
 import { wilsonLower, wilsonUpper } from "../lib/patterns";
 import { matchesSearch } from "../lib/teamSearch";
 import { useApi } from "../lib/useApi";
+import "../styles/s4f-porcentajes.css";
 
 type Mode = "team" | "referee";
 type ViewMode = "split" | "all";
 type SortMode = "pct" | "name";
 
-/** Por debajo de esto el porcentaje es poco fiable: se muestra atenuado. */
+/** Por debajo de esto el porcentaje es poco fiable: el córner va rayado. */
 const LOW_SAMPLE = 5;
 
 /** Valor del selector de temporada para "todas" (solo por árbitro). */
@@ -51,15 +54,15 @@ const REFEREE_MARKETS = MARKETS.filter((m) => m.matchLevel);
  * partido" a "cada equipo" se mantiene la linea si existe en la variante). */
 const optionMemoryKey = (market: MarketDef) => market.family?.key ?? market.slug;
 
-/** Filas de botones; `label`: clave de su rotulo en markets:page. */
-const OPTION_ROWS: { row: MarketOption["row"]; label: string | null }[] = [
-  { row: undefined, label: null },
-  { row: "over", label: "over" },
-  { row: "under", label: "under" },
-];
 const DEFAULT_REFEREE_MARKET = "tarjetas";
 
-/** /football/stats/:stat: un mercado, una tarjeta por equipo. */
+/** Ancho de la columna del córner y el % (filas y cabecera de columnas). */
+const COL_W = "104px";
+
+/** % entero de una tasa (null sin partidos con datos). */
+const pctOf = (rate: HitRate) => (rate.pct === null ? null : Math.round(rate.pct * 100));
+
+/** /football/stats/:stat: un mercado, una fila por equipo. */
 export function MarketPage() {
   const { stat: urlSlug } = useParams();
   const market = findMarket(marketFromUrl(urlSlug));
@@ -70,16 +73,16 @@ export function MarketPage() {
 }
 
 /** /football/stats/referees: mercados de partido (tarjetas, corners, goles...), una
- * tarjeta por arbitro. */
+ * fila por arbitro. */
 export function RefereePage() {
   const [slug, setSlug] = useState(DEFAULT_REFEREE_MARKET);
   const market = REFEREE_MARKETS.find((m) => m.slug === slug) ?? REFEREE_MARKETS[0];
   return <MarketView mode="referee" market={market} onMarketChange={setSlug} />;
 }
 
-// El mismo componente se reutiliza al cambiar de mercado en el sidebar
-// (misma ruta, otro :stat), asi que liga/temporada/vista se conservan al
-// saltar entre mercados. La opcion elegida se guarda por mercado.
+// El mismo componente se reutiliza al cambiar de mercado en el submenú
+// (misma ruta, otro :stat), asi que liga/temporada/vista/búsqueda se
+// conservan al saltar entre mercados. La opcion elegida se guarda por mercado.
 function MarketView({
   mode,
   market,
@@ -99,23 +102,23 @@ function MarketView({
   // ?referee=Nombre (enlace desde la ficha de un partido): ya filtrado.
   const [params] = useSearchParams();
   const [query, setQuery] = useState(params.get(QUERY.referee) ?? "");
-  // Comparar: dos tarjetas marcadas se quedan solas, una al lado de la otra.
+  // Comparar: dos filas marcadas se quedan solas, una debajo de la otra.
   const [picked, setPicked] = useState<string[]>([]);
   const toggle = (key: string) =>
     setPicked((now) => (now.includes(key) ? now.filter((k) => k !== key) : [...now, key].slice(-2)));
-  // Siguiente jornada: un partido compara a sus dos equipos de un toque.
-  const [nextOpen, setNextOpen] = useState(false);
-  const nextPanelId = useId();
-  const compareNote = useRef<HTMLParagraphElement>(null);
+  // Filas desplegadas; null = la de inicio (la primera de la lista).
+  const [openKeys, setOpenKeys] = useState<string[] | null>(null);
+  const listTop = useRef<HTMLDivElement>(null);
   const compareMatch = (keys: string[]) => {
     setPicked(keys);
     if (keys.length === 0) return;
+    setOpenKeys((now) => [...new Set([...(now ?? []), ...keys])]);
     // Si la comparación queda fuera de la pantalla, se baja hasta ella.
     requestAnimationFrame(() => {
-      const note = compareNote.current;
-      if (!note || note.getBoundingClientRect().top < window.innerHeight * 0.7) return;
+      const top = listTop.current;
+      if (!top || top.getBoundingClientRect().top < window.innerHeight * 0.7) return;
       const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      note.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      top.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
     });
   };
 
@@ -152,16 +155,15 @@ function MarketView({
     return Promise.all((seasons ?? []).map((s) => getLeagueResults(leagueId, s))).then((lists) => lists.flat());
   }, [leagueId, effectiveSeason, allSeasons, seasons?.join()]);
 
-  // Champions: cada equipo, tambien en su liga. Se pide la primera vez que
-  // se abre el bloque de un equipo.
+  // Champions: cada equipo, tambien en su liga. La primera fila sale
+  // desplegada, así que se pide de entrada.
   const withDomestic = mode === "team" && leagueCode === CHAMPIONS_LEAGUE_CODE;
-  const [domesticWanted, setDomesticWanted] = useState(false);
   const domesticApi = useApi(
     () =>
-      withDomestic && domesticWanted && leagueId !== undefined && effectiveSeason !== undefined
+      withDomestic && leagueId !== undefined && effectiveSeason !== undefined
         ? getLeagueContextResults(leagueId, effectiveSeason)
         : Promise.resolve(null),
-    [withDomestic, domesticWanted, leagueId, effectiveSeason],
+    [withDomestic, leagueId, effectiveSeason],
   );
   const domesticByTeam = useMemo(
     () => (domesticApi.data ? new Map(groupByTeam(domesticApi.data).map((g) => [g.teamId, g])) : null),
@@ -174,6 +176,7 @@ function MarketView({
     market.options.find((o) => o.key === remembered) ??
     market.options.find((o) => o.key === market.defaultOption) ??
     market.options[0];
+  const chooseOption = (o: MarketOption) => setOptionBySlug((prev) => ({ ...prev, [optionMemoryKey(market)]: o.key }));
   const variants = familyVariants(market);
   // Por arbitro no hay local/visitante: cada partido entra una sola vez.
   const view: ViewMode = mode === "referee" ? "all" : viewMode;
@@ -199,6 +202,10 @@ function MarketView({
   // mismo mire desde el equipo que se mire (ver MarketDef.matchLevel).
   const leagueViews = results && lastN === null ? groupByTeam(results).flatMap((t) => t.home) : null;
   const leagueRate = market.matchLevel && leagueViews ? hitRate(leagueViews, option) : null;
+  // Para el titular: la media de la liga, o la de todos los equipos juntos
+  // (mercados de equipo o con los últimos N partidos).
+  const pooledRate = hitRate(rows.flatMap((r) => take(r.group.all)), option);
+  const leaguePct = pctOf(leagueRate ?? pooledRate);
 
   const seasonLabel =
     allSeasons && seasons?.length
@@ -209,8 +216,49 @@ function MarketView({
   // Partidos jugados sin arbitro en ninguna fuente: no cuentan para nadie.
   const withoutReferee = mode === "referee" && results ? results.filter((r) => !r.referee).length : 0;
   const hasMissing = rows.some((r) => r.overall.missing > 0);
-  const leagueAverage =
-    market.average && leagueViews ? average(leagueViews, market.average.value) : null;
+  const leagueAverage = market.average && leagueViews ? average(leagueViews, market.average.value) : null;
+
+  // Abiertas: las elegidas o, de inicio, la primera de la lista.
+  const firstKey = visible[0]?.group.key;
+  const isOpen = (key: string) => (openKeys ? openKeys.includes(key) : key === firstKey);
+  const allOpen = visible.length > 0 && visible.every((r) => isOpen(r.group.key));
+  const openRow = (key: string) => setOpenKeys((now) => [...new Set([...(now ?? (firstKey ? [firstKey] : [])), key])]);
+  const toggleRow = (key: string) =>
+    setOpenKeys((now) => {
+      const base = now ?? (firstKey ? [firstKey] : []);
+      return base.includes(key) ? base.filter((k) => k !== key) : [...base, key];
+    });
+
+  // Opciones: las sueltas (Sí/No, 1X2...) y las de línea (Más de / Menos de).
+  const plainOptions = market.options.filter((o) => o.row === undefined);
+  const overOptions = market.options.filter((o) => o.row === "over");
+  const underOptions = market.options.filter((o) => o.row === "under");
+  const direction = option.row ?? (overOptions.length ? "over" : "under");
+  const lineOptions = direction === "over" ? overOptions : underOptions;
+  const lineIndex = Math.max(0, lineOptions.findIndex((o) => o.key === option.key));
+  const shownLine = lineOptions[option.row ? lineIndex : Math.min(lineIndex, lineOptions.length - 1)];
+  const switchDirection = (to: "over" | "under") => {
+    const list = to === "over" ? overOptions : underOptions;
+    chooseOption(list.find((o) => o.short === option.short) ?? list[0]);
+  };
+
+  // Leyenda y titular dicen lo elegido.
+  const opposite =
+    option.row === "over"
+      ? underOptions.find((o) => o.short === option.short)
+      : option.row === "under"
+        ? overOptions.find((o) => o.short === option.short)
+        : plainOptions.length === 2
+          ? plainOptions.find((o) => o.key !== option.key)
+          : undefined;
+  const legHit = option.label;
+  const legMiss = opposite ? opposite.label : t("markets:page.notMet");
+  const title =
+    mode === "team" ? t("markets:page.titleOption", { market: market.label, option: option.label }) : t("nav:referees");
+
+  const leader = rows
+    .filter((r) => r.overall.pct !== null && r.overall.total >= LOW_SAMPLE)
+    .sort((a, b) => (b.overall.pct ?? 0) - (a.overall.pct ?? 0) || b.overall.total - a.overall.total)[0];
 
   return (
     <div>
@@ -218,216 +266,309 @@ function MarketView({
         eyebrow={[mode === "team" ? marketGroupLabel(market.group) : null, leagueName(leagueCode), seasonLabel]
           .filter(Boolean)
           .join(" · ")}
-        title={mode === "team" ? market.title : t("nav:referees")}
-        accentWords={mode === "team" ? 1 : 0}
-        lead={<p>{mode === "team" ? market.description : t("markets:page.refereesLead")}</p>}
+        title={title}
+        lead={mode === "team" ? market.description : t("markets:page.refereesLead")}
+        bare
         aside={
-          <MarketHeroCard
-            loading={loading}
-            error={error}
-            rows={rows}
-            option={option}
-            league={leagueCode}
-            leagueRate={leagueRate}
-            seasonLabel={seasonLabel}
-            leagueAverage={
-              leagueAverage !== null ? { value: formatFixed(leagueAverage, 1), label: market.average?.label ?? "" } : null
-            }
-          />
+          !loading && !error && leader ? (
+            <Titular
+              mode={mode}
+              group={leader.group}
+              rate={leader.overall}
+              option={option}
+              league={leagueCode}
+              leaguePct={leaguePct}
+              lastN={lastN}
+              onOpen={() => openRow(leader.group.key)}
+            />
+          ) : undefined
         }
       />
 
-      <LeagueSwitch leagues={leagues} value={leagueCode} onChange={(code) => code && setLeagueCode(code)} />
-
-      <div className="filters">
-        <input
-          type="search"
-          className="market-search"
-          aria-label={t(`markets:page.search.${mode}`)}
-          placeholder={t(`markets:page.searchPlaceholder.${mode}`)}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-
-        {mode === "referee" && (
-          <select aria-label={t("markets:page.market")} value={market.slug} onChange={(e) => onMarketChange?.(e.target.value)}>
-            {REFEREE_MARKETS.map((m) => (
-              <option key={m.slug} value={m.slug}>
-                {m.title}
+      <LeagueSwitch
+        leagues={leagues}
+        value={leagueCode}
+        onChange={(code) => code && setLeagueCode(code)}
+        aside={
+          <select
+            className="fld"
+            aria-label={t("markets:page.season")}
+            value={effectiveSeason ?? ""}
+            onChange={(e) => setSeason(e.target.value)}
+          >
+            {seasons?.map((s) => (
+              <option key={s} value={s}>
+                {formatSeason(s)}
               </option>
             ))}
+            {mode === "referee" && seasons && seasons.length > 1 && (
+              <option value={ALL_SEASONS}>{t("markets:page.allSeasons")}</option>
+            )}
           </select>
+        }
+      />
+
+      <div className="fbar">
+        {mode === "referee" && (
+          <span className="fl-g fl-x">
+            <span className="fl-l">{t("markets:page.market")}</span>
+            <select
+              className="fld"
+              aria-label={t("markets:page.market")}
+              value={market.slug}
+              onChange={(e) => onMarketChange?.(e.target.value)}
+            >
+              {REFEREE_MARKETS.map((m) => (
+                <option key={m.slug} value={m.slug}>
+                  {m.title}
+                </option>
+              ))}
+            </select>
+          </span>
         )}
-
-
-        <select aria-label={t("markets:page.season")} value={effectiveSeason ?? ""} onChange={(e) => setSeason(e.target.value)}>
-          {seasons?.map((s) => (
-            <option key={s} value={s}>
-              {formatSeason(s)}
-            </option>
-          ))}
-          {mode === "referee" && seasons && seasons.length > 1 && (
-            <option value={ALL_SEASONS}>{t("markets:page.allSeasons")}</option>
-          )}
-        </select>
-
-        <select
-          aria-label={t("markets:page.matches")}
-          value={lastN ?? ""}
-          onChange={(e) => setLastN(e.target.value ? Number(e.target.value) : null)}
-        >
-          {LAST_N_OPTIONS.map((n) => (
-            <option key={n ?? "season"} value={n ?? ""}>
-              {n === null ? t("markets:page.wholeSeason") : t("markets:page.lastN", { n })}
-            </option>
-          ))}
-        </select>
-
-        <select aria-label={t("markets:page.sort")} value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
-          <option value="pct">{t("markets:page.sortPct")}</option>
-          <option value="name">{t("markets:page.sortName")}</option>
-        </select>
-      </div>
-
-      {mode === "team" && variants.length > 1 && (
-        <div className="filters">
-          <label className="market-variant">
-            <span className="small muted">{t("markets:page.statistic")}</span>
-            <select value={market.slug} onChange={(e) => navigate(statPath(e.target.value))}>
+        {mode === "team" && variants.length > 1 && (
+          <span className="fl-g fl-x">
+            <span className="fl-l">{market.family?.label ?? t("markets:page.statistic")}</span>
+            <select
+              className="fld"
+              aria-label={t("markets:page.statistic")}
+              value={market.slug}
+              onChange={(e) => navigate(statPath(e.target.value))}
+            >
               {variants.map((m) => (
                 <option key={m.slug} value={m.slug}>
                   {m.family?.variant ?? m.title}
                 </option>
               ))}
             </select>
-          </label>
-        </div>
-      )}
-
-      {market.options.length > 1 &&
-        OPTION_ROWS.map(({ row, label }) => {
-          const rowOptions = market.options.filter((o) => o.row === row);
-          if (rowOptions.length === 0) return null;
-          return (
-            <div key={row ?? "options"} className="market-option-row">
-              {label && <span className="market-option-label">{t(`markets:page.row.${label}`)}</span>}
-              <div
-                className="tab-group market-options"
-                role="group"
-                aria-label={label ? t(`markets:page.row.${label}`) : t("markets:page.option")}
-              >
-                {rowOptions.map((o) => (
+          </span>
+        )}
+        {plainOptions.length > 1 && (
+          <span className="fl-g fl-x">
+            <span className="fl-l">{t("markets:page.option")}</span>
+            <div className="seg" role="group" aria-label={t("markets:page.option")}>
+              {plainOptions.map((o) => (
+                <button
+                  key={o.key}
+                  type="button"
+                  className={o.key === option.key ? "on" : undefined}
+                  aria-pressed={o.key === option.key}
+                  onClick={() => chooseOption(o)}
+                >
+                  {o.short ?? o.label}
+                </button>
+              ))}
+            </div>
+          </span>
+        )}
+        {lineOptions.length > 0 && shownLine && (
+          <span className="fl-g fl-x">
+            <span className="fl-l">{t("markets:page.line")}</span>
+            {overOptions.length > 0 && underOptions.length > 0 && (
+              <div className="seg" role="group" aria-label={t("markets:page.lineDirection")}>
+                {(["over", "under"] as const).map((d) => (
                   <button
-                    key={o.key}
+                    key={d}
                     type="button"
-                    className={o.key === option.key ? "tab-button tab-button-active" : "tab-button"}
-                    onClick={() => setOptionBySlug((prev) => ({ ...prev, [optionMemoryKey(market)]: o.key }))}
+                    className={option.row === d ? "on" : undefined}
+                    aria-pressed={option.row === d}
+                    onClick={() => switchDirection(d)}
                   >
-                    {o.short ?? o.label}
+                    {t(`markets:page.row.${d}`)}
                   </button>
                 ))}
               </div>
+            )}
+            <div role="group" aria-label={t("markets:page.line")} className="pt-step">
+              <button
+                className="stp"
+                type="button"
+                aria-label={t("markets:page.lineDown")}
+                disabled={lineIndex <= 0 && option.row !== undefined}
+                onClick={() => chooseOption(lineOptions[Math.max(0, option.row ? lineIndex - 1 : lineIndex)])}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <span className="num cond pt-step-v" aria-live="polite">
+                {shownLine.short ?? shownLine.label}
+              </span>
+              <button
+                className="stp"
+                type="button"
+                aria-label={t("markets:page.lineUp")}
+                disabled={lineIndex >= lineOptions.length - 1 && option.row !== undefined}
+                onClick={() =>
+                  chooseOption(lineOptions[Math.min(lineOptions.length - 1, option.row ? lineIndex + 1 : lineIndex)])
+                }
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
             </div>
-          );
-        })}
-
-      <div className="filters">
-        {mode === "team" && (
-          <div className="tab-group" role="group" aria-label={t("markets:page.view")}>
-            <button
-              type="button"
-              className={viewMode === "split" ? "tab-button tab-button-active" : "tab-button"}
-              onClick={() => setViewMode("split")}
-            >
-              {t("markets:page.viewSplit")}
-            </button>
-            <button
-              type="button"
-              className={viewMode === "all" ? "tab-button tab-button-active" : "tab-button"}
-              onClick={() => setViewMode("all")}
-            >
-              {t("markets:page.viewAll")}
-            </button>
+          </span>
+        )}
+        <span className="fl-g fl-x">
+          <span className="fl-l">{t("markets:page.matches")}</span>
+          <div className="seg" role="group" aria-label={t("markets:page.matches")}>
+            {LAST_N_OPTIONS.map((n) => (
+              <button
+                key={n ?? "season"}
+                type="button"
+                className={lastN === n ? "on" : undefined}
+                aria-pressed={lastN === n}
+                onClick={() => setLastN(n)}
+              >
+                {n === null ? t("markets:page.season") : t("markets:page.lastN", { n })}
+              </button>
+            ))}
           </div>
-        )}
-        {mode === "team" && (
-          <NextMatchdayToggle open={nextOpen} panelId={nextPanelId} onToggle={() => setNextOpen((v) => !v)} />
-        )}
+        </span>
+        <span className="pt-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            className="fld"
+            type="search"
+            aria-label={t(`markets:page.search.${mode}`)}
+            placeholder={t(`markets:page.searchPlaceholder.${mode}`)}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </span>
       </div>
 
-      {mode === "team" && nextOpen && (
-        <NextMatchdayPanel
-          id={nextPanelId}
-          leagueId={leagueId}
-          leagueCode={leagueCode}
-          available={new Set(rows.map((r) => r.group.key))}
-          picked={comparing}
-          onCompare={compareMatch}
-        />
-      )}
+      <div className="pt-list" ref={listTop}>
+        <div className="pt-tools">
+          <span className="pt-count">
+            <span>
+              {t(`markets:page.count.${mode}`, { count: visible.length })} · {t("markets:page.sortedBy")}
+            </span>
+            <select
+              className="fld fld-s"
+              aria-label={t("markets:page.sort")}
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SortMode)}
+            >
+              <option value="pct">%</option>
+              <option value="name">{t("markets:page.sortNameShort")}</option>
+            </select>
+          </span>
+          <span className="pt-acts">
+            {mode === "team" && (
+              <NextMatchdayMenu
+                leagueId={leagueId}
+                leagueCode={leagueCode}
+                available={new Set(rows.map((r) => r.group.key))}
+                picked={comparing}
+                onCompare={compareMatch}
+              />
+            )}
+            {mode === "team" && (
+              <>
+                <span className="fl-l">{t("markets:page.see")}</span>
+                <div className="seg" role="group" aria-label={t("markets:page.view")}>
+                  <button
+                    type="button"
+                    className={viewMode === "split" ? "on" : undefined}
+                    aria-pressed={viewMode === "split"}
+                    onClick={() => setViewMode("split")}
+                  >
+                    {t("markets:page.viewSplit")}
+                  </button>
+                  <button
+                    type="button"
+                    className={viewMode === "all" ? "on" : undefined}
+                    aria-pressed={viewMode === "all"}
+                    onClick={() => setViewMode("all")}
+                  >
+                    {t("markets:page.viewAllShort")}
+                  </button>
+                </div>
+              </>
+            )}
+            <button
+              type="button"
+              className="ghost"
+              aria-expanded={allOpen}
+              onClick={() => setOpenKeys(allOpen ? [] : visible.map((r) => r.group.key))}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {allOpen ? <path d="m7 15 5-5 5 5" /> : <path d="m7 9 5 5 5-5" />}
+                {allOpen ? <path d="m7 20 5-5 5 5" /> : <path d="m7 4 5 5 5-5" />}
+              </svg>
+              {allOpen ? t("markets:page.collapseAll") : t("markets:page.expandAll")}
+            </button>
+          </span>
+        </div>
 
-      {leagueRate && leagueRate.pct !== null && (
-        <p className="small muted market-league-rate">
-          <Trans
-            i18nKey={leagueAverage !== null ? "markets:page.leagueRateAverage" : "markets:page.leagueRate"}
-            values={{
-              season: seasonLabel,
-              pct: withPercent(String(Math.round(leagueRate.pct * 100))),
-              hits: leagueRate.hits,
-              total: leagueRate.total,
-              average: leagueAverage !== null ? formatFixed(leagueAverage, 1) : "",
-              label: market.average?.label ?? "",
-            }}
-            components={{ bold: <strong /> }}
+        <div className="pt-legend">
+          <span className="pt-leg">
+            <span>
+              <span className="sq sq-m hit" />
+              {legHit}
+            </span>
+            <span>
+              <span className="sq sq-m miss" />
+              {legMiss}
+            </span>
+            <span>
+              <Corner pct={75} size={16} low />
+              {t("markets:page.lowSampleShort", { n: LOW_SAMPLE })}
+            </span>
+          </span>
+          {comparing.length > 0 && (
+            <span className="cmpchip">
+              {comparing.length === 2
+                ? t("markets:page.comparingShort", {
+                    first: rows.find((r) => r.group.key === comparing[0])!.group.name,
+                    second: rows.find((r) => r.group.key === comparing[1])!.group.name,
+                  })
+                : t(`markets:page.pickAnother.${mode}`, {
+                    name: rows.find((r) => r.group.key === comparing[0])!.group.name,
+                  })}
+              <button type="button" aria-label={t("markets:page.clear")} onClick={() => setPicked([])}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </span>
+          )}
+        </div>
+
+        <div className="pt-cols" aria-hidden="true">
+          <span style={{ flex: `0 0 ${COL_W}` }}>%</span>
+          <span style={{ flex: "1 1 260px" }}>{t(`markets:page.column.${mode}`)}</span>
+          <span style={{ flex: "1 1 340px" }}>{mode === "team" ? t("markets:page.column.total") : t("markets:page.column.totalOnly")}</span>
+          <span style={{ flex: "0 0 20px" }} />
+        </div>
+
+        {loading && <LoadingView label={t("common:loading.matches")} />}
+        {error && <ErrorView message={t("common:error.api", { error })} />}
+        {!loading && !error && rows.length === 0 && (
+          <EmptyView
+            message={
+              mode === "referee" && results && results.length > 0
+                ? t("markets:page.noRefereeData", { season: seasonLabel })
+                : t("markets:page.noMatches")
+            }
           />
-        </p>
-      )}
+        )}
+        {!loading && !error && rows.length > 0 && visible.length === 0 && (
+          <EmptyView message={t(`markets:page.noSearchMatch.${mode}`, { query: query.trim() })} />
+        )}
 
-      {market.note && <p className="small muted intro-note">{market.note}</p>}
-
-      {!loading && !error && rows.length > 0 && withoutReferee > 0 && (
-        <p className="small muted intro-note">
-          {t("markets:page.withoutReferee", { count: withoutReferee, season: seasonLabel })}
-        </p>
-      )}
-
-      {loading && <LoadingView label={t("common:loading.matches")} />}
-      {error && <ErrorView message={t("common:error.api", { error })} />}
-      {!loading && !error && rows.length === 0 && (
-        <EmptyView
-          message={
-            mode === "referee" && results && results.length > 0
-              ? t("markets:page.noRefereeData", { season: seasonLabel })
-              : t("markets:page.noMatches")
-          }
-        />
-      )}
-
-      {!loading && !error && rows.length > 0 && visible.length === 0 && (
-        <EmptyView message={t(`markets:page.noSearchMatch.${mode}`, { query: query.trim() })} />
-      )}
-
-      {comparing.length > 0 && (
-        <p className="small market-compare-note" ref={compareNote}>
-          {comparing.length === 2
-            ? t("markets:page.comparing", {
-                first: rows.find((r) => r.group.key === comparing[0])!.group.name,
-                second: rows.find((r) => r.group.key === comparing[1])!.group.name,
-              })
-            : t(`markets:page.pickAnother.${mode}`, {
-                name: rows.find((r) => r.group.key === comparing[0])!.group.name,
-              })}{" "}
-          <button type="button" className="link-button" onClick={() => setPicked([])}>
-            {t("markets:page.clear")}
-          </button>
-        </p>
-      )}
-
-      {!loading && !error && visible.length > 0 && (
-        <div className="market-teams">
-          {visible.map(({ group, overall }) => (
-            <GroupCard
+        {!loading &&
+          !error &&
+          visible.map(({ group, overall }, i) => (
+            <GroupRow
               key={group.key}
+              index={i}
+              mode={mode}
               group={group}
               overall={overall}
               market={market}
@@ -435,133 +576,126 @@ function MarketView({
               view={view}
               take={take}
               league={leagueCode}
-              interval={mode === "referee" ? { leaguePct: leagueRate?.pct ?? null } : undefined}
+              leaguePct={leagueRate?.pct ?? null}
+              open={isOpen(group.key)}
+              onToggle={() => toggleRow(group.key)}
               checked={picked.includes(group.key)}
-              onToggle={() => toggle(group.key)}
+              onCompare={() => toggle(group.key)}
               domestic={
                 withDomestic
                   ? {
                       group: domesticByTeam?.get(group.teamId!) ?? null,
-                      loading: domesticWanted && (domesticApi.loading || !domesticByTeam) && !domesticApi.error,
+                      loading: (domesticApi.loading || !domesticByTeam) && !domesticApi.error,
                       error: domesticApi.error,
-                      onOpen: () => setDomesticWanted(true),
                     }
                   : undefined
               }
             />
           ))}
-        </div>
-      )}
 
-      {!loading && !error && visible.length > 0 && (
-        <p className="muted small">
-          {[
-            t("markets:page.legend.hit", { option: option.label }),
-            market.detail ? t("markets:page.legend.detail", { detail: market.detail.inlineLabel }) : null,
-            hasMissing ? t("markets:page.legend.missing") : null,
-            t(`markets:page.legend.lowSample.${mode}`, { n: LOW_SAMPLE }),
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        </p>
-      )}
+        {!loading && !error && rows.length > 0 && (
+          <div className="pt-notes">
+            {leagueRate && leagueRate.pct !== null && (
+              <p>
+                <Trans
+                  i18nKey={leagueAverage !== null ? "markets:page.leagueRateAverage" : "markets:page.leagueRate"}
+                  values={{
+                    season: seasonLabel,
+                    pct: withPercent(String(Math.round(leagueRate.pct * 100))),
+                    hits: leagueRate.hits,
+                    total: leagueRate.total,
+                    average: leagueAverage !== null ? formatFixed(leagueAverage, 1) : "",
+                    label: market.average?.label ?? "",
+                  }}
+                  components={{ bold: <strong /> }}
+                />
+              </p>
+            )}
+            {market.detail && <p>{t("markets:page.legend.detail", { detail: market.detail.inlineLabel })}</p>}
+            {hasMissing && <p>{t("markets:page.legend.missing")}</p>}
+            {market.note && <p>{market.note}</p>}
+            {withoutReferee > 0 && <p>{t("markets:page.withoutReferee", { count: withoutReferee, season: seasonLabel })}</p>}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
-/** Tarjeta del hero de Mercados: la media de la liga en un anillo y los tres
- * mejores (equipos o árbitros) con la opción elegida, que llevan a su
- * tarjeta más abajo. Así el dato principal se ve sin bajar. */
-function MarketHeroCard({
-  loading,
-  error,
-  rows,
+/** Cabecera, a la derecha: el que más veces cumple lo elegido (con 5 partidos
+ * o más), con su córner, su %, y dos frases fijas. Al pulsarlo, baja a su
+ * fila y la despliega. */
+function Titular({
+  mode,
+  group,
+  rate,
   option,
   league,
-  leagueRate,
-  seasonLabel,
-  leagueAverage,
+  leaguePct,
+  lastN,
+  onOpen,
 }: {
-  loading: boolean;
-  error: string | null;
-  rows: { group: MatchGroup; overall: HitRate }[];
+  mode: Mode;
+  group: MatchGroup;
+  rate: HitRate;
   option: MarketOption;
   league: string;
-  leagueRate: HitRate | null;
-  seasonLabel: string;
-  leagueAverage: { value: string; label: string } | null;
+  leaguePct: number | null;
+  lastN: number | null;
+  onOpen: () => void;
 }) {
   const { t } = useTranslation();
-  if (error) return null;
-  if (loading) {
-    return (
-      <div className="hero-card side-card" aria-hidden="true">
-        <span className="sk" style={{ width: "50%", height: 14 }} />
-        <span className="sk" style={{ height: 88, borderRadius: 14 }} />
-        <span className="sk" style={{ height: 44, borderRadius: 12 }} />
-        <span className="sk" style={{ height: 44, borderRadius: 12 }} />
-        <span className="sk" style={{ height: 44, borderRadius: 12 }} />
-      </div>
-    );
-  }
-  const top = rows
-    .filter((r) => r.overall.pct !== null && r.overall.total >= LOW_SAMPLE)
-    .sort((a, b) => (b.overall.pct ?? 0) - (a.overall.pct ?? 0) || b.overall.total - a.overall.total)
-    .slice(0, 3);
-  if (top.length === 0 && !leagueRate) return null;
-  const leaguePct = leagueRate?.pct != null ? Math.round(leagueRate.pct * 100) : null;
-
+  const pct = pctOf(rate) ?? 0;
+  const diff = leaguePct === null ? null : pct - leaguePct;
   return (
-    <div className="hero-card side-card">
-      <span className="hero-card-kicker">
-        {t("markets:page.option")}: {option.label}
-      </span>
-      {leaguePct !== null && leagueRate && (
-        <div className="side-card-league">
-          <span className="market-ring side-card-ring" style={{ "--pct": leaguePct } as CSSProperties} aria-hidden="true">
-            <strong>{withPercent(String(leaguePct))}</strong>
-          </span>
-          <p className="small">
-            <Trans
-              i18nKey={leagueAverage !== null ? "markets:page.leagueRateAverage" : "markets:page.leagueRate"}
-              values={{
-                season: seasonLabel,
-                pct: withPercent(String(leaguePct)),
-                hits: leagueRate.hits,
-                total: leagueRate.total,
-                average: leagueAverage?.value ?? "",
-                label: leagueAverage?.label ?? "",
-              }}
-              components={{ bold: <strong /> }}
-            />
-          </p>
-        </div>
-      )}
-      {top.map(({ group, overall }) => {
-        const pct = Math.round((overall.pct ?? 0) * 100);
-        return (
-          <a key={group.key} href={`#grupo-${group.key}`} className="side-card-row side-card-top">
-            <span className="side-card-row-teams">
-              {group.teamId !== null && <TeamCrest team={group.name} league={league} />}
-              <span>{group.name}</span>
-            </span>
-            <span className="side-card-top-figures">
-              <span className="num side-card-row-date">
-                {overall.hits}/{overall.total}
-              </span>
-              <strong>{withPercent(String(pct))}</strong>
-            </span>
-            <span className="side-card-top-bar" aria-hidden="true">
-              <span style={{ width: `${pct}%` }} />
-            </span>
+    <div className="hn-tl">
+      <Corner pct={pct} size={64} />
+      <div className="tl-b">
+        <p className="tl-c">{t(`markets:page.titular.cap.${mode}`, { option: option.label })}</p>
+        <p className="tl-h">
+          <b className="cond num">
+            {pct}
+            <small> %</small>
+          </b>
+          <a className="tl-n" href={`#eq-${group.key}`} onClick={onOpen}>
+            {group.teamId !== null && <Crest team={group.name} league={league} size={24} />}
+            <span>{group.name}</span>
           </a>
-        );
-      })}
+        </p>
+        <p className="tl-s">
+          <span>
+            {t(lastN === null ? "markets:page.titular.met" : "markets:page.titular.metLast", {
+              hits: rate.hits,
+              count: rate.total,
+            })}
+          </span>
+          {diff !== null && leaguePct !== null && (
+            <span>
+              {t(
+                diff > 0 ? "markets:page.titular.above" : diff < 0 ? "markets:page.titular.below" : "markets:page.titular.same",
+                { count: Math.abs(diff), avg: withPercent(String(leaguePct)) },
+              )}
+            </span>
+          )}
+        </p>
+      </div>
     </div>
   );
 }
 
-function GroupCard({
+interface DomesticState {
+  /** Los partidos del equipo en su liga; null si no hay (o aun no se han pedido). */
+  group: MatchGroup | null;
+  loading: boolean;
+  error: string | null;
+}
+
+/** Una fila por equipo (o árbitro): córner y %, escudo, nombre y últimos
+ * partidos, barra del total con local y visitante; al desplegarla, sus
+ * partidos (frontend/DESIGN.md §4, «Fila de equipo en Porcentajes»). */
+function GroupRow({
+  index,
+  mode,
   group,
   overall,
   market,
@@ -569,11 +703,15 @@ function GroupCard({
   view,
   take,
   league,
-  interval,
-  checked,
+  leaguePct,
+  open,
   onToggle,
+  checked,
+  onCompare,
   domestic,
 }: {
+  index: number;
+  mode: Mode;
   group: MatchGroup;
   overall: HitRate;
   market: MarketDef;
@@ -581,51 +719,101 @@ function GroupCard({
   view: ViewMode;
   take: (views: TeamMatchView[]) => TeamMatchView[];
   league: string;
-  /** Por árbitro: el intervalo del 95 % y si se separa de la liga. */
-  interval?: { leaguePct: number | null };
-  checked: boolean;
+  leaguePct: number | null;
+  open: boolean;
   onToggle: () => void;
+  checked: boolean;
+  onCompare: () => void;
   domestic?: DomesticState;
 }) {
   const { t } = useTranslation();
   const all = take(group.all);
   const avg = market.average ? average(all, market.average.value) : null;
+  const pct = pctOf(overall);
+  const home = hitRate(take(group.home), option);
+  const away = hitRate(take(group.away), option);
+  const recent = all.slice(0, 12).reverse();
+  const formHits = recent.filter((v) => option.hit(v) === true).length;
+  const formMiss = recent.filter((v) => option.hit(v) === false).length;
+  const delay = (base: number) => `${(base + index * 0.04).toFixed(2)}s`;
 
   return (
-    <section className="market-team" id={`grupo-${group.key}`}>
-      <header className="market-team-header">
-        <div className="market-team-title">
-          {/* Anillo con el % de acierto alrededor del escudo (o vacio, por arbitro). */}
-          <span
-            className={overall.total < LOW_SAMPLE ? "market-ring is-low" : "market-ring"}
-            style={{ "--pct": Math.round((overall.pct ?? 0) * 100) } as CSSProperties}
-            aria-hidden="true"
-          >
-            {group.teamId !== null && <TeamCrest team={group.name} league={league} size="sm" />}
-          </span>
-          <div>
-            <h2>{group.name}</h2>
-            <div className="market-team-meta">
-              <FormStrip views={all} option={option} />
-              <label className="market-compare small">
-                <input type="checkbox" checked={checked} onChange={onToggle} /> {t("markets:page.compare")}
-              </label>
-            </div>
-            {avg !== null && market.average && (
-              <p className="small muted market-average">
-                {t("markets:page.average", { value: formatFixed(avg, 1), label: market.average.label })}
-              </p>
+    <div id={`eq-${group.key}`} className="pt-team">
+      <button className="trow" type="button" aria-expanded={open} onClick={onToggle}>
+        <span className="pt-c1" style={{ flex: `0 0 ${COL_W}` }}>
+          {pct !== null ? (
+            <>
+              <Corner pct={pct} size={44} low={overall.total < LOW_SAMPLE} delay={delay(0.15)} />
+              <span className="num cond pt-pct">
+                {pct}
+                <span> %</span>
+              </span>
+            </>
+          ) : (
+            <span className="pt-none">—</span>
+          )}
+        </span>
+        <span className="pt-c2">
+          {group.teamId !== null && <Crest team={group.name} league={league} size={32} />}
+          <span className="pt-who">
+            <span className="pt-name">{group.name}</span>
+            {recent.length > 0 && (
+              <span
+                className="pt-form"
+                role="img"
+                aria-label={t("markets:page.formLabel", { count: recent.length, hits: formHits, misses: formMiss })}
+              >
+                {recent.map((v) => {
+                  const hit = option.hit(v);
+                  return <span key={v.match.id} className={hit === null ? "sq sq-u" : hit ? "sq hit" : "sq miss"} />;
+                })}
+              </span>
             )}
-            {interval && overall.total > 0 && <IntervalNote rate={overall} leaguePct={interval.leaguePct} />}
-          </div>
+            {avg !== null && market.average && (
+              <span className="num pt-avg">{t("markets:page.average", { value: formatFixed(avg, 1), label: market.average.label })}</span>
+            )}
+            {mode === "referee" && overall.total > 0 && <IntervalNote rate={overall} leaguePct={leaguePct} />}
+          </span>
+        </span>
+        <span className="pt-c3">
+          {pct !== null ? (
+            <span className="pt-tot">
+              <HitBar pct={pct} size="big" height={24} delay={delay(0.35)} />
+              <span className="num pt-ratio">
+                {overall.hits}/{overall.total}
+              </span>
+            </span>
+          ) : (
+            <span className="pt-none">{overall.missing > 0 ? t("markets:page.noData") : t("markets:page.noMatchesShort")}</span>
+          )}
+          {mode === "team" && (
+            <span className="num pt-lv">
+              <span>
+                {t("markets:page.home")} <strong>{pctOf(home) !== null ? withPercent(String(pctOf(home))) : "—"}</strong> · {home.hits}/{home.total}
+              </span>
+              <span>
+                {t("markets:page.away")} <strong>{pctOf(away) !== null ? withPercent(String(pctOf(away))) : "—"}</strong> · {away.hits}/{away.total}
+              </span>
+            </span>
+          )}
+        </span>
+        <span className="pt-c4">
+          <svg className="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
+      </button>
+
+      {open && (
+        <div className="pt-open">
+          <GroupMatches group={group} market={market} option={option} view={view} take={take} />
+          {domestic && <DomesticMatches state={domestic} market={market} option={option} view={view} take={take} />}
+          <label className="pt-cmp">
+            <input type="checkbox" checked={checked} onChange={onCompare} /> {t("markets:page.compare")}
+          </label>
         </div>
-        <RateBar rate={overall} />
-      </header>
-
-      <GroupMatches group={group} market={market} option={option} view={view} take={take} />
-
-      {domestic && <DomesticMatches state={domestic} market={market} option={option} view={view} take={take} />}
-    </section>
+      )}
+    </div>
   );
 }
 
@@ -640,34 +828,19 @@ function IntervalNote({ rate, leaguePct }: { rate: HitRate; leaguePct: number | 
   const pct = (x: number) => withPercent(String(Math.round(x * 100)));
   const side = leaguePct === null ? null : low > leaguePct ? "above" : high < leaguePct ? "below" : null;
   return (
-    <p className="small muted market-interval">
+    <span className="pt-avg">
       {t("markets:page.interval", { low: pct(low), high: pct(high) })}
       {side && (
-        <span className={side === "above" ? "edge-up" : "edge-down"}>
+        <>
           {" · "}
-          {t(`markets:page.vsLeague.${side}`, { pct: pct(leaguePct!) })}
-        </span>
+          <strong>{t(`markets:page.vsLeague.${side}`, { pct: pct(leaguePct!) })}</strong>
+        </>
       )}
-    </p>
-  );
-}
-
-/** Racha de la tarjeta: un cuadrito por partido, del mas antiguo al mas
- * reciente (como mucho los ultimos 12), verde si se cumplio y rojo si no. */
-function FormStrip({ views, option }: { views: TeamMatchView[]; option: MarketOption }) {
-  const recent = views.slice(0, 12).reverse();
-  if (recent.length === 0) return null;
-  return (
-    <span className="market-form" aria-hidden="true">
-      {recent.map((v) => {
-        const hit = option.hit(v);
-        return <span key={v.match.id} className={hit === null ? "is-unknown" : hit ? "is-hit" : "is-miss"} />;
-      })}
     </span>
   );
 }
 
-/** Los partidos de una tarjeta: local y visitante, o todos juntos. */
+/** Los partidos de una fila: local y visitante, o todos juntos. */
 function GroupMatches({
   group,
   market,
@@ -682,27 +855,31 @@ function GroupMatches({
   take: (views: TeamMatchView[]) => TeamMatchView[];
 }) {
   const { t } = useTranslation();
+  const basis = market.detail ? "480px" : "340px";
   if (view === "all") {
-    return <MatchList views={take(group.all)} market={market} option={option} teamId={group.teamId} />;
+    const views = take(group.all);
+    const rate = hitRate(views, option);
+    return (
+      <div className="pt-col" style={{ flex: "1 1 100%" }}>
+        <h3 className="pt-colh pt-colh-all">
+          <span>{t("markets:page.viewAll")}</span>
+          <span className="num">
+            {rate.hits}/{rate.total}
+          </span>
+        </h3>
+        <MatchList views={views} market={market} option={option} teamId={group.teamId} />
+      </div>
+    );
   }
   return (
-    <div className="market-team-split">
-      <MatchColumn title={t("markets:page.home")} views={take(group.home)} market={market} option={option} teamId={group.teamId} />
-      <MatchColumn title={t("markets:page.away")} views={take(group.away)} market={market} option={option} teamId={group.teamId} />
-    </div>
+    <>
+      <MatchColumn title={t("markets:page.home")} views={take(group.home)} market={market} option={option} teamId={group.teamId} basis={basis} />
+      <MatchColumn title={t("markets:page.away")} views={take(group.away)} market={market} option={option} teamId={group.teamId} basis={basis} />
+    </>
   );
 }
 
-interface DomesticState {
-  /** Los partidos del equipo en su liga; null si no hay (o aun no se han pedido). */
-  group: MatchGroup | null;
-  loading: boolean;
-  error: string | null;
-  onOpen: () => void;
-}
-
-/** Champions: el mismo mercado en la liga del equipo, plegado al principio,
- * con sus porcentajes y sus partidos como en la tarjeta. */
+/** Champions: el mismo mercado en la liga del equipo, plegado al principio. */
 function DomesticMatches({
   state,
   market,
@@ -720,31 +897,38 @@ function DomesticMatches({
   const { group } = state;
   const league = group?.all[0]?.match.league_code;
   const avg = group && market.average ? average(take(group.all), market.average.value) : null;
+  const rate = group ? hitRate(take(group.all), option) : null;
+  const pct = rate ? pctOf(rate) : null;
   return (
-    <details className="market-domestic" onToggle={(e) => e.currentTarget.open && state.onOpen()}>
+    <details className="pt-dom">
       <summary>
         {league ? t("markets:page.domestic.titleLeague", { league: leagueName(league) }) : t("markets:page.domestic.title")}
       </summary>
       {state.error ? (
-        <p className="small muted">{t("markets:page.domestic.error", { error: state.error })}</p>
+        <p className="pt-dom-note">{t("markets:page.domestic.error", { error: state.error })}</p>
       ) : state.loading ? (
-        <p className="small muted">{t("markets:page.domestic.loading")}</p>
+        <p className="pt-dom-note">{t("markets:page.domestic.loading")}</p>
       ) : !group ? (
-        <p className="small muted">{t("markets:page.domestic.none")}</p>
+        <p className="pt-dom-note">{t("markets:page.domestic.none")}</p>
       ) : (
         <>
-          <div className="market-domestic-total">
-            <div>
-              <h3>{t("markets:page.domestic.total", { league: leagueName(league!) })}</h3>
-              {avg !== null && market.average && (
-                <p className="small muted market-average">
-                  {t("markets:page.average", { value: formatFixed(avg, 1), label: market.average.label })}
-                </p>
-              )}
-            </div>
-            <RateBar rate={hitRate(take(group.all), option)} />
+          <div className="pt-dom-total">
+            <span>{t("markets:page.domestic.total", { league: leagueName(league!) })}</span>
+            {pct !== null && rate && (
+              <span className="pt-tot">
+                <HitBar pct={pct} size="small" height={16} />
+                <span className="num pt-ratio">
+                  {rate.hits}/{rate.total}
+                </span>
+              </span>
+            )}
+            {avg !== null && market.average && (
+              <span className="num pt-avg">{t("markets:page.average", { value: formatFixed(avg, 1), label: market.average.label })}</span>
+            )}
           </div>
-          <GroupMatches group={group} market={market} option={option} view={view} take={take} />
+          <div className="pt-open pt-open-in">
+            <GroupMatches group={group} market={market} option={option} view={view} take={take} />
+          </div>
         </>
       )}
     </details>
@@ -757,55 +941,37 @@ function MatchColumn({
   market,
   option,
   teamId,
+  basis,
 }: {
   title: string;
   views: TeamMatchView[];
   market: MarketDef;
   option: MarketOption;
   teamId: number | null;
+  basis: string;
 }) {
+  const rate = hitRate(views, option);
+  const pct = pctOf(rate);
   return (
-    <div className="market-column">
-      <div className="market-column-header">
-        <h3>{title}</h3>
-        <RateBar rate={hitRate(views, option)} />
-      </div>
+    <div className="pt-col" style={{ flex: `1 1 ${basis}` }}>
+      <h3 className="pt-colh">
+        <span>{title}</span>
+        {pct !== null ? <HitBar pct={pct} size="small" height={16} /> : <span />}
+        <span className="num pt-colr">
+          {rate.hits}/{rate.total}
+        </span>
+      </h3>
       <MatchList views={views} market={market} option={option} teamId={teamId} />
     </div>
   );
 }
 
-function RateBar({ rate }: { rate: HitRate }) {
-  const { t } = useTranslation();
-  if (rate.pct === null) {
-    return (
-      <div className="rate-bar rate-bar-empty">{rate.missing > 0 ? t("markets:page.noData") : t("markets:page.noMatchesShort")}</div>
-    );
-  }
+const MINE: CSSProperties = { color: "var(--muted)", fontWeight: 500 };
+const OTHER: CSSProperties = { fontWeight: 600 };
 
-  const yes = Math.round(rate.pct * 100);
-  const low = rate.total < LOW_SAMPLE;
-  const summary =
-    rate.missing > 0
-      ? t("markets:page.rateSummaryMissing", { hits: rate.hits, count: rate.total, missing: rate.missing })
-      : t("markets:page.rateSummary", { hits: rate.hits, count: rate.total });
-  return (
-    <div className={low ? "rate rate-low" : "rate"} title={summary}>
-      <div className="rate-bar" aria-label={t("markets:page.rateLabel", { pct: withPercent(String(yes)), summary })}>
-        <div className="rate-bar-yes" style={{ width: `${yes}%` }}>
-          {yes >= 15 && withPercent(String(yes))}
-        </div>
-        <div className="rate-bar-no" style={{ width: `${100 - yes}%` }}>
-          {100 - yes >= 15 && withPercent(String(100 - yes))}
-        </div>
-      </div>
-      <span className="rate-count">
-        {rate.hits}/{rate.total}
-      </span>
-    </div>
-  );
-}
-
+/** Partidos uno a uno: fondo verde/rojo suave y «Sí/No» según se cumplió lo
+ * elegido; el propio equipo, atenuado. Con cifra propia del mercado (córners,
+ * tarjetas...), su total grande y el reparto local–visitante. */
 function MatchList({
   views,
   market,
@@ -819,42 +985,66 @@ function MatchList({
 }) {
   const { t } = useTranslation();
   if (views.length === 0) {
-    return <p className="small muted market-empty">{t("markets:page.noMatchesList")}</p>;
+    return <p className="pt-empty">{t("markets:page.noMatchesList")}</p>;
   }
-
   return (
-    <table className="market-matches">
-      <tbody>
-        {views.map((v) => {
-          const { match } = v;
-          const hit = option.hit(v);
-          const rowClass = hit === null ? "market-unknown" : hit ? "market-hit" : "market-miss";
-          const detail = market.detail?.value(match);
-          return (
-            <tr key={match.id} className={rowClass}>
-              <td className="market-date">{formatShortDate(match.date)}</td>
-              <td className={match.home_team_id === teamId ? "market-home market-self" : "market-home"}>
-                <TeamName team={match.home_team} league={match.league_code} reverse />
-              </td>
-              <td className="market-score">
-                <Link to={matchPath(match.id)}>
-                  {match.home_goals} - {match.away_goals}
-                </Link>
-              </td>
-              <td className={match.away_team_id === teamId ? "market-away market-self" : "market-away"}>
-                <TeamName team={match.away_team} league={match.league_code} />
-              </td>
-              {market.detail && (
-                <td className="market-detail" title={market.detail.label}>
-                  {detail ? <Detail value={detail} /> : "—"}
-                </td>
-              )}
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+    <>
+      {views.map((v) => {
+        const { match } = v;
+        const hit = option.hit(v);
+        const detail = market.detail?.value(match) ?? null;
+        const total = detail ? detailTotal(detail) : null;
+        const cls = ["mrow", market.detail ? "mrow-c" : "", hit === null ? "" : hit ? "y" : "n"].filter(Boolean).join(" ");
+        return (
+          <div key={match.id} className={cls}>
+            <span className={hit === null ? "sq sq-m sq-u" : hit ? "sq sq-m hit" : "sq sq-m miss"} />
+            <span className="num pt-date">{formatShortDate(match.date)}</span>
+            <span className="pt-mh">
+              <span className="pt-mn" style={match.home_team_id === teamId ? MINE : OTHER}>
+                {match.home_team}
+              </span>
+              <Crest team={match.home_team} league={match.league_code} size={20} />
+            </span>
+            <Link to={matchPath(match.id)} className={market.detail ? "num sc-small pt-score" : "num sc-big pt-score"}>
+              {match.home_goals}–{match.away_goals}
+            </Link>
+            <span className="pt-ma">
+              <Crest team={match.away_team} league={match.league_code} size={20} />
+              <span className="pt-mn" style={match.away_team_id === teamId ? MINE : OTHER}>
+                {match.away_team}
+              </span>
+            </span>
+            {market.detail && (
+              <span className="num cc" title={market.detail.label}>
+                {detail ? (
+                  <>
+                    {total !== null && (
+                      <span className="cond" style={{ fontSize: 20 }}>
+                        {total}
+                      </span>
+                    )}
+                    <span style={{ fontSize: 12, color: "var(--muted)" }}>
+                      <Detail value={detail} />
+                    </span>
+                  </>
+                ) : (
+                  "—"
+                )}
+              </span>
+            )}
+            <span className="yn">{hit === null ? "—" : hit ? t("markets:page.yes") : t("markets:page.no")}</span>
+          </div>
+        );
+      })}
+    </>
   );
+}
+
+/** Total de la cifra de un partido (local + visitante), si las dos son números. */
+function detailTotal(value: DetailValue): number | null {
+  const home = Number(value.home);
+  const away = Number(value.away);
+  return Number.isFinite(home) && Number.isFinite(away) && value.home !== "" && value.away !== "" ? home + away : null;
 }
 
 function RedCards({ count }: { count?: number }) {
@@ -871,7 +1061,7 @@ function Detail({ value }: { value: DetailValue }) {
   return (
     <>
       {value.home}
-      <RedCards count={value.homeRed} /> - {value.away}
+      <RedCards count={value.homeRed} />–{value.away}
       <RedCards count={value.awayRed} />
     </>
   );

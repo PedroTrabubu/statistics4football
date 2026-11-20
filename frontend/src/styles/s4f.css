@@ -118,6 +118,8 @@ body{margin:0}
 .s4f .chev.up{transform:rotate(180deg)}
 .s4f .lgc.lgc-s{min-height:40px;padding:0 11px 0 5px;font-size:13.5px}
 .s4f .fld.fld-s{min-height:36px;padding:0 8px;font-size:14px}
+.s4f .cmpchip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 4px 0 12px;background:var(--ink);color:var(--bg);border-radius:4px;font-size:13px;font-weight:600}
+.s4f .cmpchip button{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:0;background:transparent;color:inherit;cursor:pointer}
 .s4f .cg.cg-fill rect{fill:var(--miss)}
 .s4f .bar-lab .bar-g{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden}
 .s4f .bar-lab .bl,.s4f .bar-lab .br{font-size:12px;font-weight:700;color:#FFFFFF;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -302,6 +304,9 @@ body{margin:0}
    los ve el navegador en el mockup. Se quita al borrar las hojas antiguas. */
 .s4f h1,.s4f h2,.s4f h3,.s4f h4{font-family:inherit;font-size:revert;font-weight:revert;letter-spacing:normal;text-wrap:revert;color:inherit}
 .s4f .num{font-family:inherit}
+.s4f .crest-x{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;background:var(--rule);color:var(--muted);font-weight:700}
+.s4f .stp:disabled{opacity:.35;cursor:default}
+.s4f .sq-u{background:var(--line)}
 /* Esqueleto (Layout): valores de los estilos en línea del mockup. */
 .s4f-head{border-bottom:1px solid var(--rule)}
 .s4f-brandbar{max-width:1264px;margin:0 auto;padding:0 clamp(16px,4vw,32px);min-height:72px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}

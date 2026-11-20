@@ -9,6 +9,7 @@ export function PageHero({
   title,
   lead,
   aside,
+  bare = false,
   children,
 }: {
   eyebrow?: ReactNode;
@@ -17,6 +18,8 @@ export function PageHero({
   accentWords?: number;
   lead?: ReactNode;
   aside?: ReactNode;
+  /** `aside` tal cual, sin la columna .hn-px (p. ej. el titular de Porcentajes). */
+  bare?: boolean;
   /** Bajo el texto (ej. un enlace). */
   children?: ReactNode;
 }) {
@@ -28,7 +31,7 @@ export function PageHero({
         {lead && <div className="hn-d">{lead}</div>}
         {children}
       </div>
-      {aside && <div className="hn-px">{aside}</div>}
+      {aside && (bare ? aside : <div className="hn-px">{aside}</div>)}
     </header>
   );
 }

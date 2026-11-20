@@ -300,13 +300,14 @@
     },
     "compare": "Comparar",
     "nextCompare": {
-      "button": "Compara partidos de la siguiente jornada",
+      "button": "Comparar partido de la jornada",
       "loading": "Buscando la siguiente jornada...",
       "empty": "No hay partidos pendientes en esta liga.",
       "error": "No se pudieron cargar los partidos de la jornada: {{error}}",
       "hint": "Elige un partido para comparar a sus dos equipos.",
       "card": "Comparar {{home}} y {{away}}",
-      "noData": "Sin partidos en esta temporada: {{team}}"
+      "noData": "Sin partidos en esta temporada: {{team}}",
+      "pick": "elige un partido"
     },
     "average": "{{value}} {{label}}",
     "home": "Local",
@@ -337,6 +338,58 @@
     "vsLeague": {
       "above": "por encima de la liga ({{pct}})",
       "below": "por debajo de la liga ({{pct}})"
-    }
+    },
+    "titleOption": "{{market}}: {{option}}",
+    "notMet": "No se cumplió",
+    "line": "Línea",
+    "lineDirection": "Sentido de la línea",
+    "lineDown": "Bajar la línea",
+    "lineUp": "Subir la línea",
+    "sortedBy": "ordenados por",
+    "sortNameShort": "nombre",
+    "see": "Ver",
+    "viewAllShort": "Todos",
+    "collapseAll": "Plegar todos",
+    "expandAll": "Desplegar todos",
+    "lowSampleShort": "Menos de {{n}} partidos",
+    "comparingShort": "Comparando {{first}} y {{second}}",
+    "yes": "Sí",
+    "no": "No",
+    "column": {
+      "team": "Equipo",
+      "referee": "Árbitro",
+      "total": "Total · local y visitante",
+      "totalOnly": "Total"
+    },
+    "count": {
+      "team_one": "{{count}} equipo",
+      "team_many": "{{count}} equipos",
+      "team_other": "{{count}} equipos",
+      "referee_one": "{{count}} árbitro",
+      "referee_many": "{{count}} árbitros",
+      "referee_other": "{{count}} árbitros"
+    },
+    "titular": {
+      "cap": {
+        "team": "El que más veces «{{option}}»",
+        "referee": "El árbitro que más veces «{{option}}»"
+      },
+      "same": "Lo mismo que la media de la liga ({{avg}}).",
+      "met_one": "Se cumplió en {{hits}} de su único partido.",
+      "met_many": "Se cumplió en {{hits}} de sus {{count}} partidos.",
+      "met_other": "Se cumplió en {{hits}} de sus {{count}} partidos.",
+      "metLast_one": "Se cumplió en {{hits}} de su último partido.",
+      "metLast_many": "Se cumplió en {{hits}} de sus últimos {{count}} partidos.",
+      "metLast_other": "Se cumplió en {{hits}} de sus últimos {{count}} partidos.",
+      "above_one": "{{count}} punto más que la media de la liga ({{avg}}).",
+      "above_many": "{{count}} puntos más que la media de la liga ({{avg}}).",
+      "above_other": "{{count}} puntos más que la media de la liga ({{avg}}).",
+      "below_one": "{{count}} punto menos que la media de la liga ({{avg}}).",
+      "below_many": "{{count}} puntos menos que la media de la liga ({{avg}}).",
+      "below_other": "{{count}} puntos menos que la media de la liga ({{avg}})."
+    },
+    "formLabel_one": "Último partido: {{hits}} sí, {{misses}} no",
+    "formLabel_many": "Últimos {{count}} partidos: {{hits}} sí, {{misses}} no",
+    "formLabel_other": "Últimos {{count}} partidos: {{hits}} sí, {{misses}} no"
   }
 }

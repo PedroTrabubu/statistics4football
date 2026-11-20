@@ -300,13 +300,14 @@
     },
     "compare": "Comparer",
     "nextCompare": {
-      "button": "Comparer les matchs de la prochaine journée",
+      "button": "Comparer un match de la journée",
       "loading": "Recherche de la prochaine journée...",
       "empty": "Aucun match à venir dans ce championnat.",
       "error": "Impossible de charger les matchs de la journée : {{error}}",
       "hint": "Choisissez un match pour comparer ses deux équipes.",
       "card": "Comparer {{home}} et {{away}}",
-      "noData": "Aucun match cette saison : {{team}}"
+      "noData": "Aucun match cette saison : {{team}}",
+      "pick": "choisissez un match"
     },
     "average": "{{value}} {{label}}",
     "home": "Domicile",
@@ -337,6 +338,58 @@
     "vsLeague": {
       "above": "au-dessus du championnat ({{pct}})",
       "below": "en dessous du championnat ({{pct}})"
-    }
+    },
+    "titleOption": "{{market}} : {{option}}",
+    "notMet": "Non réalisé",
+    "line": "Ligne",
+    "lineDirection": "Sens de la ligne",
+    "lineDown": "Baisser la ligne",
+    "lineUp": "Monter la ligne",
+    "sortedBy": "triées par",
+    "sortNameShort": "nom",
+    "see": "Voir",
+    "viewAllShort": "Tous",
+    "collapseAll": "Tout replier",
+    "expandAll": "Tout déplier",
+    "lowSampleShort": "Moins de {{n}} matchs",
+    "comparingShort": "Comparaison {{first}} et {{second}}",
+    "yes": "Oui",
+    "no": "Non",
+    "column": {
+      "team": "Équipe",
+      "referee": "Arbitre",
+      "total": "Total · domicile et extérieur",
+      "totalOnly": "Total"
+    },
+    "count": {
+      "team_one": "{{count}} équipe",
+      "team_many": "{{count}} équipes",
+      "team_other": "{{count}} équipes",
+      "referee_one": "{{count}} arbitre",
+      "referee_many": "{{count}} arbitres",
+      "referee_other": "{{count}} arbitres"
+    },
+    "titular": {
+      "cap": {
+        "team": "Le plus souvent «{{option}}»",
+        "referee": "L’arbitre le plus souvent «{{option}}»"
+      },
+      "same": "Égal à la moyenne de la ligue ({{avg}}).",
+      "met_one": "Réalisé dans {{hits}} de son seul match.",
+      "met_many": "Réalisé dans {{hits}} de ses {{count}} matchs.",
+      "met_other": "Réalisé dans {{hits}} de ses {{count}} matchs.",
+      "metLast_one": "Réalisé dans {{hits}} de son dernier match.",
+      "metLast_many": "Réalisé dans {{hits}} de ses {{count}} derniers matchs.",
+      "metLast_other": "Réalisé dans {{hits}} de ses {{count}} derniers matchs.",
+      "above_one": "{{count}} point au-dessus de la moyenne de la ligue ({{avg}}).",
+      "above_many": "{{count}} points au-dessus de la moyenne de la ligue ({{avg}}).",
+      "above_other": "{{count}} points au-dessus de la moyenne de la ligue ({{avg}}).",
+      "below_one": "{{count}} point en dessous de la moyenne de la ligue ({{avg}}).",
+      "below_many": "{{count}} points en dessous de la moyenne de la ligue ({{avg}}).",
+      "below_other": "{{count}} points en dessous de la moyenne de la ligue ({{avg}})."
+    },
+    "formLabel_one": "Dernier match : {{hits}} oui, {{misses}} non",
+    "formLabel_many": "{{count}} derniers matchs : {{hits}} oui, {{misses}} non",
+    "formLabel_other": "{{count}} derniers matchs : {{hits}} oui, {{misses}} non"
   }
 }

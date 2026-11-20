@@ -299,13 +299,14 @@
     },
     "compare": "Compare",
     "nextCompare": {
-      "button": "Compare next matchday's matches",
+      "button": "Compare a matchday fixture",
       "loading": "Looking for the next matchday...",
       "empty": "No matches left to play in this league.",
       "error": "Couldn't load the matchday's matches: {{error}}",
       "hint": "Pick a match to compare its two teams.",
       "card": "Compare {{home}} and {{away}}",
-      "noData": "No matches this season: {{team}}"
+      "noData": "No matches this season: {{team}}",
+      "pick": "pick a match"
     },
     "average": "{{value}} {{label}}",
     "home": "Home",
@@ -333,6 +334,51 @@
     "vsLeague": {
       "above": "above the league ({{pct}})",
       "below": "below the league ({{pct}})"
-    }
+    },
+    "titleOption": "{{market}}: {{option}}",
+    "notMet": "Not met",
+    "line": "Line",
+    "lineDirection": "Line direction",
+    "lineDown": "Lower the line",
+    "lineUp": "Raise the line",
+    "sortedBy": "sorted by",
+    "sortNameShort": "name",
+    "see": "View",
+    "viewAllShort": "All",
+    "collapseAll": "Collapse all",
+    "expandAll": "Expand all",
+    "lowSampleShort": "Fewer than {{n}} matches",
+    "comparingShort": "Comparing {{first}} and {{second}}",
+    "yes": "Yes",
+    "no": "No",
+    "column": {
+      "team": "Team",
+      "referee": "Referee",
+      "total": "Total · home and away",
+      "totalOnly": "Total"
+    },
+    "count": {
+      "team_one": "{{count}} team",
+      "team_other": "{{count}} teams",
+      "referee_one": "{{count}} referee",
+      "referee_other": "{{count}} referees"
+    },
+    "titular": {
+      "cap": {
+        "team": "Most often «{{option}}»",
+        "referee": "Referee most often «{{option}}»"
+      },
+      "same": "Same as the league average ({{avg}}).",
+      "met_one": "Met in {{hits}} of its only match.",
+      "met_other": "Met in {{hits}} of its {{count}} matches.",
+      "metLast_one": "Met in {{hits}} of its last match.",
+      "metLast_other": "Met in {{hits}} of its last {{count}} matches.",
+      "above_one": "{{count}} point above the league average ({{avg}}).",
+      "above_other": "{{count}} points above the league average ({{avg}}).",
+      "below_one": "{{count}} point below the league average ({{avg}}).",
+      "below_other": "{{count}} points below the league average ({{avg}})."
+    },
+    "formLabel_one": "Last match: {{hits}} yes, {{misses}} no",
+    "formLabel_other": "Last {{count}} matches: {{hits}} yes, {{misses}} no"
   }
 }
