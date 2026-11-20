@@ -4,7 +4,7 @@ import type { TeamSeasonStats } from "../api/types";
 import { formatFixed, formatPct, formatSeason } from "../lib/format";
 import { leagueParam } from "../lib/leagues";
 import { QUERY, ROUTES, withQuery } from "../lib/routes";
-import { TeamName } from "./TeamCrest";
+import { Crest } from "./s4f/Crest";
 
 /** Una cifra de temporada de los dos equipos: valor y barra de cada uno
  * (local en negro, visitante en gris), sobre `max` (100 en porcentajes). */
@@ -23,24 +23,23 @@ function Tile({
 }) {
   const width = (v: number | null | undefined) => (v == null || max <= 0 ? 0 : Math.min(100, (v / max) * 100));
   return (
-    <div className="season-tile">
-      <span className="season-tile-label">{label}</span>
-      <span className="season-tile-row">
-        <span className="num">{home}</span>
-        <span className="season-tile-bar is-home" aria-hidden="true">
-          <span style={{ width: `${width(values[0])}%` }} />
+    <div className="f-tile">
+      <p style={{ fontSize: 14, fontWeight: 700 }}>{label}</p>
+      {[home, away].map((text, i) => (
+        <span key={i} className="f-srow">
+          <b className="num">{text}</b>
+          <span className="f-track" aria-hidden="true">
+            <span className={i ? "f-fill k-a" : "f-fill ink"} style={{ width: `${width(values[i])}%` }} />
+          </span>
         </span>
-      </span>
-      <span className="season-tile-row">
-        <span className="num">{away}</span>
-        <span className="season-tile-bar is-away" aria-hidden="true">
-          <span style={{ width: `${width(values[1])}%` }} />
-        </span>
-      </span>
+      ))}
     </div>
   );
 }
 
+/** 07 · Temporada de la ficha (frontend/DESIGN.md §5): las cifras de la
+ * temporada de los dos equipos, con su barra (local en tinta, visitante en
+ * gris oscuro). */
 export function SeasonStatsSummary({
   homeStats,
   awayStats,
@@ -56,7 +55,7 @@ export function SeasonStatsSummary({
 }) {
   const { t } = useTranslation();
   if (homeStats === null && awayStats === null) {
-    return <p className="muted">{t("matches:seasonSummary.noData")}</p>;
+    return <p className="f-note">{t("matches:seasonSummary.noData")}</p>;
   }
 
   const season = homeStats?.season ?? awayStats?.season;
@@ -64,17 +63,23 @@ export function SeasonStatsSummary({
   const away = awayStats?.overall;
 
   return (
-    <div>
-      <p className="muted small">{t("matches:seasonSummary.season", { season: season ? formatSeason(season) : "" })}</p>
-      <div className="season-legend">
-        <span className="season-legend-item is-home">
-          <TeamName team={homeTeam} league={league} />
-        </span>
-        <span className="season-legend-item is-away">
-          <TeamName team={awayTeam} league={league} />
-        </span>
-      </div>
-      <div className="season-tiles">
+    <>
+      <p className="f-note" style={{ marginTop: 8 }}>
+        {t("matches:seasonSummary.season", { season: season ? formatSeason(season) : "" })}
+      </p>
+      <p style={{ display: "flex", flexWrap: "wrap", gap: "8px 20px", marginTop: 12, fontSize: 14, fontWeight: 600 }}>
+        {[
+          [homeTeam, "sl"],
+          [awayTeam, "sv"],
+        ].map(([team, cls]) => (
+          <span key={cls} className="f-team">
+            <span className={`sw ${cls}`} style={{ width: 18, height: 6 }} />
+            <Crest team={team} league={league} size={20} />
+            {team}
+          </span>
+        ))}
+      </p>
+      <div className="f-tiles" style={{ marginTop: 12, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
         <Tile
           label={t("matches:seasonSummary.played")}
           home={home ? String(home.matches_played) : "—"}
@@ -94,9 +99,11 @@ export function SeasonStatsSummary({
         <Tile label={t("matches:seasonSummary.btts")} home={formatPct(home?.btts_pct ?? null)} away={formatPct(away?.btts_pct ?? null)} values={[home?.btts_pct, away?.btts_pct]} max={100} />
         <Tile label={t("matches:seasonSummary.cleanSheet")} home={formatPct(home?.clean_sheet_pct ?? null)} away={formatPct(away?.clean_sheet_pct ?? null)} values={[home?.clean_sheet_pct, away?.clean_sheet_pct]} max={100} />
       </div>
-      <Link to={withQuery(ROUTES.standings, { [QUERY.league]: leagueParam({ code: league }) })} className="small">
-        {t("matches:seasonSummary.fullTable")}
-      </Link>
-    </div>
+      <p style={{ marginTop: 12 }}>
+        <Link className="f-link" to={withQuery(ROUTES.standings, { [QUERY.league]: leagueParam({ code: league }) })}>
+          {t("matches:seasonSummary.fullTable")}
+        </Link>
+      </p>
+    </>
   );
 }
