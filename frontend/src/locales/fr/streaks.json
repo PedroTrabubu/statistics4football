@@ -36,9 +36,22 @@
       "league": "Championnat",
       "streak": "Série",
       "nextMatch": "Prochain match",
-      "date": "Date"
+      "date": "Date",
+      "inRow": "D’affilée",
+      "rarity": "Rareté"
     },
-    "more": "Voir plus ({{n}})"
+    "more": "Voir plus ({{n}})",
+    "leadShort": "Les équipes qui jouent cette semaine et enchaînent plusieurs matchs en répétant la même chose.",
+    "kicker": "{{league}} · Saison {{season}}",
+    "allLeagues": "Tous les championnats",
+    "activeTitle": "Séries en cours",
+    "contextShort": {
+      "any": "Tous",
+      "all": "Tous les matchs",
+      "home": "À domicile",
+      "away": "À l’extérieur"
+    },
+    "rarityLegend": "Rareté : plus la barre est longue, plus la série est rare (échelle logarithmique, de 1 sur 20 à 1 sur 10 000)."
   },
   "chance": {
     "lessThan": "moins de 1 sur {{n}}",
@@ -56,7 +69,7 @@
     "example2": "9 fois de suite quelque chose qui arrive 90 % du temps : 0,90<sup>9</sup> ≈ 1 sur 3. C'est normal, donc elle n'apparaît pas dans le tableau.",
     "example3": "6 fois de suite quelque chose qui arrive une fois sur deux : 0,50<sup>6</sup> ≈ 1 sur 64. Elle est plus courte que la précédente, mais beaucoup plus rare : c'est pourquoi elle passe devant.",
     "order": "C'est pourquoi « Les plus rares d'abord » ne trie pas par longueur : ainsi, les longues séries de choses qui arrivent presque toujours ne remontent pas en haut.",
-    "notSay": "<bold>Ce qu'elle ne dit pas :</bold> ce n'est pas la probabilité que la série continue. Elle suppose que l'équipe est moyenne et que chaque match est indépendant, ce qui n'est pas toujours le cas : une équipe qui tire beaucoup le fait presque toujours, et sa série peut paraître très rare sans être une surprise. Pour savoir si les séries se prolongent, consultez « Les séries se prolongent-elles ? » en bas de la page. <anchor>Plus d'infos dans le glossaire →</anchor>"
+    "notSay": "<bold>Ce qu'elle ne dit pas :</bold> ce n'est pas la probabilité que la série continue. Elle suppose que l'équipe est moyenne et que chaque match est indépendant, ce qui n'est pas toujours le cas : une équipe qui tire beaucoup le fait presque toujours, et sa série peut paraître très rare sans être une surprise. Pour savoir si les séries se prolongent, consultez « Les séries se prolongent-elles ? » dans le Résumé. <anchor>Plus d'infos dans le glossaire →</anchor>"
   },
   "row": {
     "normal": {
@@ -73,7 +86,10 @@
     "skipped_other": "{{count}} matchs sans donnée ne comptent pas",
     "referee": "Arbitre : {{name}}",
     "home": "Domicile",
-    "away": "Extérieur"
+    "away": "Extérieur",
+    "inRow_one": "{{count}} match d’affilée",
+    "inRow_many": "{{count}} matchs d’affilée",
+    "inRow_other": "{{count}} matchs d’affilée"
   },
   "study": {
     "title": "Les séries se prolongent-elles ?",
@@ -92,7 +108,9 @@
     "byMarket": "Par marché",
     "byLength": "Par longueur de série, face au championnat",
     "vsLeague": "Face au taux habituel du championnat",
-    "vsOwn": "Face au taux habituel de l'équipe"
+    "vsOwn": "Face au taux habituel de l'équipe",
+    "sub": "Séries de {{min}} matchs ou plus, avant chaque match joué",
+    "legend": "Barre : combien ont continué ; trait : l’habituel. Dessous, l’écart en points avec son intervalle à 95 % ; en gris s’il n’y a pas d’écart net."
   },
   "amount": {
     "goals": {
@@ -276,7 +294,15 @@
     },
     "continued": "✓ Continuée",
     "broke": "✗ Interrompue",
-    "empty": "Pas encore de séries dans les matchs joués cette saison."
+    "empty": "Pas encore de séries dans les matchs joués cette saison.",
+    "summaryShort": "<bold>{{hits}} sur {{count}}</bold> ont continué",
+    "menuHead": "Journées jouées · {{season}}",
+    "cellTitle": "Journée {{n}} : {{hits}} sur {{count}} ont continué",
+    "expandAll": "Tout déplier",
+    "collapseAll": "Tout replier",
+    "continuedShort": "Continuée",
+    "brokeShort": "Interrompue",
+    "seeMatch": "Voir la fiche du match →"
   },
   "teams": {
     "note": "Chaque ligne : les séries de l'équipe que le tableau aurait affichées avant chaque match et combien ont continué. « Peu de données » : moins de {{n}} séries.",
@@ -289,7 +315,11 @@
       "own": "Taux habituel de l'équipe"
     },
     "lowSample": "peu de données",
-    "empty": "Pas de séries d'équipes pour le mesurer."
+    "empty": "Pas de séries d'équipes pour le mesurer.",
+    "count_one": "{{count}} équipe",
+    "count_many": "{{count}} équipes",
+    "count_other": "{{count}} équipes",
+    "legend": "Barre : combien ont continué ; trait : l’habituel du championnat. Hachuré : moins de {{n}} séries."
   },
   "search": {
     "label": "Rechercher une équipe ou un arbitre",
@@ -299,5 +329,15 @@
     "empty": "Aucune série pour « {{query}} » avec ces filtres.",
     "emptyPlayed": "Aucune série pour « {{query}} » dans les matchs joués cette saison.",
     "emptyTeams": "Aucune équipe ne correspond à « {{query}} »."
+  },
+  "hero": {
+    "count": "Séries peu probables par hasard",
+    "squares": "{{min}} ou plus d’affilée",
+    "countTitle": "Chaque série : {{min}} matchs d’affilée ou plus avec la même chose.",
+    "countSub_one": "Sur {{count}} match des {{days}} prochains jours",
+    "countSub_many": "Sur {{count}} matchs des {{days}} prochains jours",
+    "countSub_other": "Sur {{count}} matchs des {{days}} prochains jours",
+    "cont": "Ont continué au match suivant",
+    "contSub": "Habituel dans le championnat : {{pct}}"
   }
 }

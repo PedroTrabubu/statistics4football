@@ -33,9 +33,22 @@
       "league": "League",
       "streak": "Streak",
       "nextMatch": "Next match",
-      "date": "Date"
+      "date": "Date",
+      "inRow": "In a row",
+      "rarity": "Rarity"
     },
-    "more": "See more ({{n}})"
+    "more": "See more ({{n}})",
+    "leadShort": "Teams playing this week that have done the same thing several matches in a row.",
+    "kicker": "{{league}} · Season {{season}}",
+    "allLeagues": "All leagues",
+    "activeTitle": "Active streaks",
+    "contextShort": {
+      "any": "Any",
+      "all": "All matches",
+      "home": "At home",
+      "away": "Away"
+    },
+    "rarityLegend": "Rarity: the longer the bar, the rarer the streak (log scale, from 1 in 20 to 1 in 10,000)."
   },
   "chance": {
     "lessThan": "less than 1 in {{n}}",
@@ -53,7 +66,7 @@
     "example2": "9 in a row of something that happens 90% of the time: 0.90<sup>9</sup> ≈ 1 in 3. That's normal, so it doesn't appear in the table.",
     "example3": "6 in a row of something that happens half the time: 0.50<sup>6</sup> ≈ 1 in 64. It's shorter than the previous one but much rarer: that's why it comes first.",
     "order": "That's why ‘Rarest first’ doesn't sort by length: that way, long streaks of things that almost always happen don't rise to the top.",
-    "notSay": "<bold>What it doesn't say:</bold> it isn't the probability of the streak continuing. It assumes the team is an average one and that each match is independent, which isn't always the case: a team that shoots a lot almost always does, and its streak can come out extremely rare without being any surprise. If you want to know whether streaks continue, see ‘Do streaks continue?’ at the bottom of the page. <anchor>More in the glossary →</anchor>"
+    "notSay": "<bold>What it doesn't say:</bold> it isn't the probability of the streak continuing. It assumes the team is an average one and that each match is independent, which isn't always the case: a team that shoots a lot almost always does, and its streak can come out extremely rare without being any surprise. If you want to know whether streaks continue, see ‘Do streaks continue?’ in the Summary. <anchor>More in the glossary →</anchor>"
   },
   "row": {
     "normal": {
@@ -69,7 +82,9 @@
     "skipped_other": "{{count}} matches without data don't count",
     "referee": "Referee: {{name}}",
     "home": "Home",
-    "away": "Away"
+    "away": "Away",
+    "inRow_one": "{{count}} match in a row",
+    "inRow_other": "{{count}} matches in a row"
   },
   "study": {
     "title": "Do streaks continue?",
@@ -88,7 +103,9 @@
     "byMarket": "By market",
     "byLength": "By streak length, against the league",
     "vsLeague": "Against the league's usual rate",
-    "vsOwn": "Against the team's own usual rate"
+    "vsOwn": "Against the team's own usual rate",
+    "sub": "Streaks of {{min}} or more matches, before each match played",
+    "legend": "Bar: how many carried on; tick: the usual rate. Below, the difference in points with its 95% interval; in grey if there is no clear difference."
   },
   "amount": {
     "goals": {
@@ -271,7 +288,15 @@
     },
     "continued": "✓ Carried on",
     "broke": "✗ Broken",
-    "empty": "No streaks in matches played this season yet."
+    "empty": "No streaks in matches played this season yet.",
+    "summaryShort": "<bold>{{hits}} of {{count}}</bold> carried on",
+    "menuHead": "Matchdays played · {{season}}",
+    "cellTitle": "Matchday {{n}}: {{hits}} of {{count}} carried on",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "continuedShort": "Carried on",
+    "brokeShort": "Broken",
+    "seeMatch": "See the match page →"
   },
   "teams": {
     "note": "Each row: the team's streaks that the table would have shown before each match and how many carried on. “Little data”: fewer than {{n}} streaks.",
@@ -284,7 +309,10 @@
       "own": "Team's usual rate"
     },
     "lowSample": "little data",
-    "empty": "There are no team streaks to measure it."
+    "empty": "There are no team streaks to measure it.",
+    "count_one": "{{count}} team",
+    "count_other": "{{count}} teams",
+    "legend": "Bar: how many carried on; tick: the league’s usual rate. Hatched: fewer than {{n}} streaks."
   },
   "search": {
     "label": "Search team or referee",
@@ -294,5 +322,14 @@
     "empty": "No streaks for “{{query}}” with these filters.",
     "emptyPlayed": "No streaks for “{{query}}” in the matches played this season.",
     "emptyTeams": "No team matches “{{query}}”."
+  },
+  "hero": {
+    "count": "Streaks unlikely by chance",
+    "squares": "{{min}} or more in a row",
+    "countTitle": "Each streak: {{min}} or more matches in a row doing the same thing.",
+    "countSub_one": "In {{count}} match over the next {{days}} days",
+    "countSub_other": "In {{count}} matches over the next {{days}} days",
+    "cont": "Carried on into the next match",
+    "contSub": "League’s usual rate: {{pct}}"
   }
 }

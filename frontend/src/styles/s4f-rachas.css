@@ -1,0 +1,70 @@
+/* Rachas (frontend/DESIGN.md §5): reglas del tablero de Rachas. Generada, no editar a mano. */
+.s4f .cf{display:flex;flex-wrap:wrap;gap:4px 2px}
+.s4f .cf button{display:inline-flex;align-items:baseline;gap:5px;min-height:34px;padding:4px 9px;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.s4f .cf button > span{font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.s4f .cf button:hover{background:var(--hover)}
+.s4f .cf button.on{border-bottom-color:var(--ink);font-weight:800}
+.s4f .cf button.on > span{color:var(--ink)}
+.s4f .cf button.off{color:var(--muted);opacity:.5;cursor:default}
+.s4f .cf button.off:hover{background:transparent}
+.s4f .srch{min-width:240px;min-height:40px;padding:0 12px;background:var(--bg);border:1px solid var(--line);border-radius:4px;color:var(--ink);font:inherit;font-size:14px}
+.s4f .srch:focus{outline:2px solid var(--ink);outline-offset:1px}
+.s4f .sk{margin-top:14px}
+.s4f .sk-r{display:grid;grid-template-columns:28px minmax(0,1fr) 150px 120px 210px 120px;align-items:center;gap:8px 18px;min-height:64px;padding:10px 4px;border-bottom:1px solid var(--rule)}
+.s4f .sk-h{min-height:0;padding:0 4px 8px;border-bottom:2px solid var(--ink);font-size:12px;font-weight:700;color:var(--muted)}
+.s4f .sk-r > img{width:26px;height:26px;object-fit:contain}
+.s4f .sk-t b{display:block;font-size:15px;font-weight:600;line-height:1.35}
+.s4f .sk-t > span{display:block;margin-top:4px;font-size:12px;line-height:1.45;color:var(--muted)}
+.s4f .skq{display:flex;flex-wrap:wrap;align-items:center;gap:2px;max-width:150px}
+.s4f .skq i{display:block;width:8px;height:8px;border-radius:1px;background:var(--hit);animation:s4-pop .3s cubic-bezier(.2,.7,.2,1) both}
+.s4f .skq > b{margin-left:4px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.s4f .rr{display:flex;flex-direction:column;gap:5px}
+.s4f .rr > b{font-stretch:66%;font-weight:800;font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.s4f .rr > b small{font-size:13px;font-weight:600;font-stretch:100%;color:var(--muted)}
+.s4f .rr .mbar{height:5px}
+.s4f .nm{display:flex;align-items:center;gap:7px;min-width:0;color:var(--ink);font-size:14px;font-weight:600;text-decoration:none}
+.s4f .nm img{width:22px;height:22px;object-fit:contain;flex:none}
+.s4f .nm > i{font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}
+.s4f .nm:hover .f-ell{text-decoration:underline}
+.s4f .sk-d{font-size:13px;color:var(--ink2);text-align:right}
+.s4f .more{display:block;margin:18px auto 0;min-height:42px;padding:0 20px;background:var(--bg);border:1px solid var(--ink);border-radius:4px;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.s4f .more:hover{background:var(--hover)}
+.s4f .notes{display:grid;gap:10px;max-width:900px;margin-top:36px;padding-top:16px;border-top:1px solid var(--rule);font-size:13px;line-height:1.55;color:var(--muted)}
+.s4f .notes b{color:var(--ink)}
+.s4f .rx{max-width:900px;padding:6px 6px 16px;font-size:14px;line-height:1.6;color:var(--ink2)}
+.s4f .rx p + p,.s4f .rx ul + p{margin-top:10px}
+.s4f .rx ul{display:grid;gap:6px;margin:10px 0 0;padding-left:20px}
+.s4f .tag{display:inline-block;margin-right:6px;padding-left:8px;border-left:3px solid var(--ink);font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.s4f .pmx{border-bottom:1px solid var(--rule)}
+.s4f .pmx-h{display:grid;grid-template-columns:22px minmax(0,1fr) 230px;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 6px;background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.s4f .pmx-h:hover{background:var(--hover)}
+.s4f .pmx-h svg{transition:transform .2s ease}
+.s4f .pmx-h[aria-expanded="true"] svg{transform:rotate(90deg)}
+.s4f .pmx-s{display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:13px}
+.s4f .px{display:grid;grid-template-columns:22px 26px minmax(0,1fr) 110px;align-items:center;gap:8px 12px;padding:8px 6px 8px 40px;border-top:1px solid var(--rule);font-size:14px}
+.s4f .px.is-y{background:var(--hit-bg)}
+.s4f .px.is-n{background:var(--miss-bg)}
+.s4f .px > img{width:22px;height:22px;object-fit:contain}
+.s4f .px > span:last-child{font-size:13px;font-weight:700;text-align:right}
+.s4f .stt{margin-top:14px}
+.s4f .st-r{display:grid;grid-template-columns:minmax(160px,1fr) repeat(var(--nc),minmax(0,1.4fr));align-items:center;gap:8px 22px;min-height:66px;padding:8px 4px;border-bottom:1px solid var(--rule)}
+.s4f .st-r.tot{border-bottom:2px solid var(--ink);font-weight:700}
+.s4f .st-h{min-height:0;padding:0 4px 8px;border-bottom:2px solid var(--ink);font-size:12px;font-weight:700;color:var(--muted)}
+.s4f .stc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 10px;font-variant-numeric:tabular-nums}
+.s4f .stc > b{font-stretch:66%;font-weight:800;font-size:22px;line-height:1}
+.s4f .stc > span{font-size:12px;color:var(--muted);text-align:right}
+.s4f .stc .mbar{grid-column:1 / -1;height:5px}
+.s4f .stc .dd{grid-column:1 / -1;font-size:12px;font-weight:700;color:var(--ink)}
+.s4f .stc .dd.unc{font-weight:500;color:var(--muted)}
+.s4f .tt-r{display:grid;grid-template-columns:minmax(180px,1.3fr) 120px minmax(200px,1.6fr) 120px 120px;align-items:center;gap:8px 18px;min-height:54px;padding:6px 4px;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.s4f .tt-r > span:nth-child(n+2){text-align:right}
+.s4f .tt-r.small .mbar > span{background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 4px)}
+.s4f .ts{display:inline-flex;align-items:center;gap:4px;padding:0;background:none;border:0;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+.s4f .ts.on,.s4f .ts:hover{color:var(--ink)}
+.s4f .tt-rate{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:12px}
+.s4f .tt-rate > span:last-child{text-align:right}
+.s4f .jnav.off{opacity:.35;cursor:default}
+.s4f .jnav:not(.off):hover{background:var(--hover)}
+/* Ajustes del código */
+/* .sk también es el esqueleto de carga de redesign.css (fondo gris animado): fuera hasta borrar esa hoja. */
+.s4f .sk{border-radius:0;background:none;animation:none}

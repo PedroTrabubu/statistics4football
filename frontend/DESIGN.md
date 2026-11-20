@@ -269,7 +269,15 @@ por jornada y temporada (con la liga si son todas), con cuadritos y «Acertadas 
 desgloses por liga y mercado; Tabla: por equipo con sus mercados y sus acertadas. Abajo, siempre, el margen liga a
 liga (antes y ahora con su intervalo).
 
-**Rachas, Mis apuestas, Aciertos, Glosario:** según sus tableros del lienzo, con la cabecera común,
+**Rachas** (`/football/streaks`): cabecera común con dos cifras: rachas poco probables por azar en los próximos días
+(con sus cuadritos) y cuántas siguieron al partido siguiente (córner, del estudio, que se calcula por trozos en
+segundo plano al abrir la página). Próxima jornada: Día con botones; Mercado como texto con su número y raya bajo el
+elegido (sin píldoras); buscador, Contexto y Orden con botones; «¿Qué es la rareza?» desplegable; tabla con liga,
+frase (lo normal en la liga, la rareza punteada, desde cuándo), cuadritos de los seguidos, barra de rareza
+logarítmica, próximo partido y fecha. Jornadas jugadas: jornada con flechas y rejilla, y las rachas de cada partido
+plegadas por partido (el primero abierto). Resumen y Tabla con barras y raya de lo habitual.
+
+**Mis apuestas, Aciertos, Glosario:** según sus tableros del lienzo, con la cabecera común,
 filtros finos y el sistema de líneas. Mis apuestas: importar fuera de la cabecera (franja debajo); con apuestas, la
 cabecera enseña **sus** cifras; sin apuestas, las del ejemplo. Glosario: añadir Tarjetas y Puntos de tarjeta.
 
