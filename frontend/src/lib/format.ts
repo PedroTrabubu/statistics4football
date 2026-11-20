@@ -113,6 +113,11 @@ export function formatDate(iso: string): string {
   });
 }
 
+/** 2 nov 2026: la fecha de cada partido en las listas del rediseño. */
+export function formatMatchDate(iso: string): string {
+  return parseApiDate(iso).toLocaleDateString(currentLocale(), { day: "numeric", month: "short", year: "numeric" });
+}
+
 /** 21/09/26: para listas densas de partidos. */
 export function formatShortDate(iso: string): string {
   return parseApiDate(iso).toLocaleDateString(currentLocale(), { day: "2-digit", month: "2-digit", year: "2-digit" });

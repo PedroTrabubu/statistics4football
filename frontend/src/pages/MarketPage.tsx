@@ -10,7 +10,8 @@ import { Corner } from "../components/s4f/Corner";
 import { Crest } from "../components/s4f/Crest";
 import { HitBar } from "../components/s4f/HitBar";
 import { EmptyView, ErrorView, LoadingView } from "../components/StatusView";
-import { formatFixed, formatSeason, formatShortDate, withPercent } from "../lib/format";
+import { formatFixed, formatMatchDate, formatSeason, withPercent } from "../lib/format";
+import { optionPhrases } from "../lib/marketPhrases";
 import {
   MARKETS,
   average,
@@ -251,8 +252,7 @@ function MarketView({
         : plainOptions.length === 2
           ? plainOptions.find((o) => o.key !== option.key)
           : undefined;
-  const legHit = option.label;
-  const legMiss = opposite ? opposite.label : t("markets:page.notMet");
+  const phrases = optionPhrases(market, option, opposite);
   const title =
     mode === "team" ? t("markets:page.titleOption", { market: market.label, option: option.label }) : t("nav:referees");
 
@@ -276,6 +276,7 @@ function MarketView({
               group={leader.group}
               rate={leader.overall}
               option={option}
+              what={phrases.what}
               league={leagueCode}
               leaguePct={leaguePct}
               lastN={lastN}
@@ -510,11 +511,11 @@ function MarketView({
           <span className="pt-leg">
             <span>
               <span className="sq sq-m hit" />
-              {legHit}
+              {phrases.hit}
             </span>
             <span>
               <span className="sq sq-m miss" />
-              {legMiss}
+              {phrases.miss}
             </span>
             <span>
               <Corner pct={75} size={16} low />
@@ -630,6 +631,7 @@ function Titular({
   group,
   rate,
   option,
+  what,
   league,
   leaguePct,
   lastN,
@@ -639,6 +641,8 @@ function Titular({
   group: MatchGroup;
   rate: HitRate;
   option: MarketOption;
+  /** Lo que pasó, en corto («Marcaron los dos»). */
+  what: string;
   league: string;
   leaguePct: number | null;
   lastN: number | null;
@@ -664,10 +668,7 @@ function Titular({
         </p>
         <p className="tl-s">
           <span>
-            {t(lastN === null ? "markets:page.titular.met" : "markets:page.titular.metLast", {
-              hits: rate.hits,
-              count: rate.total,
-            })}
+            {t(lastN === null ? "markets:phrase.met" : "markets:phrase.metLast", { what, hits: rate.hits, count: rate.total })}
           </span>
           {diff !== null && leaguePct !== null && (
             <span>
@@ -998,7 +999,7 @@ function MatchList({
         return (
           <div key={match.id} className={cls}>
             <span className={hit === null ? "sq sq-m sq-u" : hit ? "sq sq-m hit" : "sq sq-m miss"} />
-            <span className="num pt-date">{formatShortDate(match.date)}</span>
+            <span className="num pt-date">{formatMatchDate(match.date)}</span>
             <span className="pt-mh">
               <span className="pt-mn" style={match.home_team_id === teamId ? MINE : OTHER}>
                 {match.home_team}

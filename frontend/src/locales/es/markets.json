@@ -375,12 +375,6 @@
         "referee": "El árbitro que más veces «{{option}}»"
       },
       "same": "Lo mismo que la media de la liga ({{avg}}).",
-      "met_one": "Se cumplió en {{hits}} de su único partido.",
-      "met_many": "Se cumplió en {{hits}} de sus {{count}} partidos.",
-      "met_other": "Se cumplió en {{hits}} de sus {{count}} partidos.",
-      "metLast_one": "Se cumplió en {{hits}} de su último partido.",
-      "metLast_many": "Se cumplió en {{hits}} de sus últimos {{count}} partidos.",
-      "metLast_other": "Se cumplió en {{hits}} de sus últimos {{count}} partidos.",
       "above_one": "{{count}} punto más que la media de la liga ({{avg}}).",
       "above_many": "{{count}} puntos más que la media de la liga ({{avg}}).",
       "above_other": "{{count}} puntos más que la media de la liga ({{avg}}).",
@@ -391,5 +385,244 @@
     "formLabel_one": "Último partido: {{hits}} sí, {{misses}} no",
     "formLabel_many": "Últimos {{count}} partidos: {{hits}} sí, {{misses}} no",
     "formLabel_other": "Últimos {{count}} partidos: {{hits}} sí, {{misses}} no"
+  },
+  "phrase": {
+    "dir": {
+      "over": "más de",
+      "under": "menos de"
+    },
+    "scope": {
+      "match": "Hubo {{dir}} {{line}} {{noun}}",
+      "team": "{{Verb}} {{dir}} {{line}} {{noun}}",
+      "rival": "Su rival {{verb}} {{dir}} {{line}} {{noun}}",
+      "each": "Los dos {{verbPl}} {{dir}} {{line}} {{noun}}"
+    },
+    "each": {
+      "hit": "Los dos, {{dir}} {{line}}",
+      "miss": "Alguno, no"
+    },
+    "stat": {
+      "goles": {
+        "noun": "goles",
+        "verb": "marcó",
+        "Verb": "Marcó",
+        "verbPl": "marcaron"
+      },
+      "corners": {
+        "noun": "córners",
+        "verb": "sacó",
+        "Verb": "Sacó",
+        "verbPl": "sacaron"
+      },
+      "tarjetas": {
+        "noun": "tarjetas",
+        "verb": "vio",
+        "Verb": "Vio",
+        "verbPl": "vieron"
+      },
+      "puntos-tarjeta": {
+        "noun": "puntos de tarjeta",
+        "verb": "sumó",
+        "Verb": "Sumó",
+        "verbPl": "sumaron"
+      },
+      "tiros": {
+        "noun": "tiros",
+        "verb": "hizo",
+        "Verb": "Hizo",
+        "verbPl": "hicieron"
+      },
+      "tiros-puerta": {
+        "noun": "tiros a puerta",
+        "verb": "hizo",
+        "Verb": "Hizo",
+        "verbPl": "hicieron"
+      },
+      "faltas": {
+        "noun": "faltas",
+        "verb": "cometió",
+        "Verb": "Cometió",
+        "verbPl": "cometieron"
+      }
+    },
+    "handicap": {
+      "more_one": "Sacó al menos {{count}} córner más que su rival",
+      "more_many": "Sacó al menos {{count}} córners más que su rival",
+      "more_other": "Sacó al menos {{count}} córners más que su rival",
+      "equal": "Sacó tantos córners o más que su rival",
+      "less_one": "Sacó como mucho {{count}} córner menos que su rival",
+      "less_many": "Sacó como mucho {{count}} córners menos que su rival",
+      "less_other": "Sacó como mucho {{count}} córners menos que su rival",
+      "hit": "Cumple el {{h}}",
+      "miss": "No lo cumple"
+    },
+    "fallback": "«{{option}}»",
+    "met_one": "{{what}} en {{hits}} de su único partido.",
+    "met_many": "{{what}} en {{hits}} de sus {{count}} partidos.",
+    "met_other": "{{what}} en {{hits}} de sus {{count}} partidos.",
+    "metLast_one": "{{what}} en {{hits}} de su último partido.",
+    "metLast_many": "{{what}} en {{hits}} de sus últimos {{count}} partidos.",
+    "metLast_other": "{{what}} en {{hits}} de sus últimos {{count}} partidos.",
+    "option": {
+      "ambos-marcan": {
+        "si": {
+          "hit": "Marcaron los dos",
+          "miss": "Alguno no marcó",
+          "what": "Marcaron los dos"
+        },
+        "no": {
+          "hit": "Alguno no marcó",
+          "miss": "Marcaron los dos",
+          "what": "Alguno se quedó sin marcar"
+        }
+      },
+      "ambos-marcan-resultado": {
+        "gana": {
+          "hit": "Marcaron los dos y ganó",
+          "miss": "No se dio",
+          "what": "Marcaron los dos y ganó"
+        },
+        "empata": {
+          "hit": "Marcaron los dos y empató",
+          "miss": "No se dio",
+          "what": "Marcaron los dos y empató"
+        },
+        "pierde": {
+          "hit": "Marcaron los dos y perdió",
+          "miss": "No se dio",
+          "what": "Marcaron los dos y perdió"
+        }
+      },
+      "goles-por-parte": {
+        "gol-1p": {
+          "hit": "Gol en la 1ª parte",
+          "miss": "Sin gol en la 1ª",
+          "what": "Hubo gol en la 1ª parte"
+        },
+        "over-1_5-1p": {
+          "hit": "Más de 1,5 en la 1ª",
+          "miss": "1 gol o ninguno en la 1ª",
+          "what": "Hubo más de 1,5 goles en la 1ª parte"
+        },
+        "gol-2p": {
+          "hit": "Gol en la 2ª parte",
+          "miss": "Sin gol en la 2ª",
+          "what": "Hubo gol en la 2ª parte"
+        },
+        "over-1_5-2p": {
+          "hit": "Más de 1,5 en la 2ª",
+          "miss": "1 gol o ninguno en la 2ª",
+          "what": "Hubo más de 1,5 goles en la 2ª parte"
+        },
+        "mas-2p": {
+          "hit": "Más goles en la 2ª",
+          "miss": "No más en la 2ª",
+          "what": "Hubo más goles en la 2ª parte"
+        },
+        "marca-ambas": {
+          "hit": "Marcó en las dos partes",
+          "miss": "No marcó en las dos",
+          "what": "Marcó en las dos partes"
+        }
+      },
+      "resultado": {
+        "gana": {
+          "hit": "Ganó",
+          "miss": "No ganó",
+          "what": "Ganó"
+        },
+        "empata": {
+          "hit": "Empató",
+          "miss": "No empató",
+          "what": "Empató"
+        },
+        "pierde": {
+          "hit": "Perdió",
+          "miss": "No perdió",
+          "what": "Perdió"
+        },
+        "no-pierde": {
+          "hit": "Ganó o empató",
+          "miss": "Perdió",
+          "what": "No perdió"
+        }
+      },
+      "descanso-final": {
+        "gg": {
+          "hit": "Ganaba y ganó",
+          "miss": "Otro resultado",
+          "what": "Ganaba al descanso y ganó"
+        },
+        "ge": {
+          "hit": "Ganaba y empató",
+          "miss": "Otro resultado",
+          "what": "Ganaba al descanso y empató"
+        },
+        "gp": {
+          "hit": "Ganaba y perdió",
+          "miss": "Otro resultado",
+          "what": "Ganaba al descanso y perdió"
+        },
+        "eg": {
+          "hit": "Empataba y ganó",
+          "miss": "Otro resultado",
+          "what": "Empataba al descanso y ganó"
+        },
+        "ee": {
+          "hit": "Empataba y empató",
+          "miss": "Otro resultado",
+          "what": "Empataba al descanso y empató"
+        },
+        "ep": {
+          "hit": "Empataba y perdió",
+          "miss": "Otro resultado",
+          "what": "Empataba al descanso y perdió"
+        },
+        "pg": {
+          "hit": "Perdía y ganó",
+          "miss": "Otro resultado",
+          "what": "Perdía al descanso y ganó"
+        },
+        "pe": {
+          "hit": "Perdía y empató",
+          "miss": "Otro resultado",
+          "what": "Perdía al descanso y empató"
+        },
+        "pp": {
+          "hit": "Perdía y perdió",
+          "miss": "Otro resultado",
+          "what": "Perdía al descanso y perdió"
+        }
+      },
+      "porteria-a-cero": {
+        "si": {
+          "hit": "Portería a cero",
+          "miss": "Encajó",
+          "what": "Dejó la portería a cero"
+        },
+        "no": {
+          "hit": "Encajó",
+          "miss": "Portería a cero",
+          "what": "Encajó"
+        }
+      },
+      "expulsiones": {
+        "si": {
+          "hit": "Alguna roja",
+          "miss": "Ninguna roja",
+          "what": "Hubo alguna expulsión"
+        },
+        "no": {
+          "hit": "Ninguna roja",
+          "miss": "Alguna roja",
+          "what": "No hubo expulsiones"
+        },
+        "dos": {
+          "hit": "2 rojas o más",
+          "miss": "Menos de 2",
+          "what": "Hubo 2 expulsiones o más"
+        }
+      }
+    }
   }
 }

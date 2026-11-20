@@ -94,3 +94,7 @@
 .s4f .km-when{flex:none;font-size:12px;font-weight:500;opacity:.75}
 .s4f .km-title{padding:6px 8px 8px;font-size:13px;font-weight:700;color:var(--muted)}
 .s4f .km-note{padding:8px;font-size:13px;color:var(--muted)}
+/* Fecha «2 nov 2026» (con año): columna de 88 px en vez de 64 y en una línea. */
+.s4f .pt-col .mrow{grid-template-columns:12px 88px minmax(0,1fr) 52px minmax(0,1fr) 28px}
+.s4f .pt-col .mrow-c{grid-template-columns:12px 88px minmax(0,1fr) 40px minmax(0,1fr) 72px 28px}
+.s4f .pt-date{white-space:nowrap}

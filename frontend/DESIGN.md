@@ -171,6 +171,9 @@ tinta encima de la rejilla.
   los tres % y el ✓/✗ del favorito.
 - Toda la tarjeta enlaza a la Ficha; hover = nombre subrayado.
 
+### Fecha de los partidos
+En las listas, «2 nov 2026» (`formatMatchDate`), en una línea.
+
 ### Hora y marcador
 Hora en recuadro con borde de 1,5 px tinta, radio 4 px, cifras estrechas. Marcador en bloque negro (texto blanco).
 
@@ -231,7 +234,10 @@ Favorito n/10»); leyenda del modelo; **tarjetas de partido**. Fuera «Programad
 **Porcentajes** (`/football/stats/:stat`): cabecera = **titular**: el equipo que más veces cumple lo elegido (córner
 64 px, %, escudo y nombre) + dos frases fijas («Marcaron los dos en 9 de sus 12 partidos.» / «20 puntos más que la
 media de la liga (55 %).»); sigue a los filtros; bloque del título de 420 px fijo para que no salte. Filtros con nombre;
-el título dice lo elegido («Ambos marcan: No», «Menos de 8,5 córners»). Córners: Local y Visitante lado a lado.
+el título dice lo elegido («Ambos marcan: No», «Córners: Más de 9,5»). La leyenda y la primera frase del titular
+usan frases cortas propias de cada estadística (`lib/marketPhrases.ts`): «Marcaron los dos / Alguno no marcó»,
+«Hubo más de 9,5 córners en 10 de sus 12 partidos.», «Sacó más de 4,5 córners», «Su rival marcó…», «Los dos vieron…».
+Córners: Local y Visitante lado a lado.
 
 **Picks probables** (`/football/probable-picks`): cabecera «Cómo van esta temporada»; vistas en pestañas de texto;
 tarjetas por partido en 2 columnas; Pick del partido con escudo; jugadas con fondo verde/rojo suave + ✓/✗. El recuadro
@@ -310,5 +316,7 @@ Inventario de partida; se completa página a página antes de tocarla.
 
 - **Móvil:** submenú de Porcentajes en desplegable, controles a 44 px, tarjetas apiladas; revisar Partidos y Ficha.
 - Página «Cómo funciona» (lo básico del Glosario + resumen de Aciertos + textos de la antigua portada).
+- Nombres de equipo bonitos («Athletic Club» en vez de «Ath Bilbao»): hace falta una tabla de nombres por liga;
+  se hará más adelante.
 - Idea de backend: un «pick de la jornada» salido de un modelo y medido en Aciertos.
 - Ideas de Opta aún no hechas: tabla prevista (probabilidad de título/Europa/descenso), portada de liga tipo panel.

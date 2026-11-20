@@ -375,12 +375,6 @@
         "referee": "L’arbitre le plus souvent «{{option}}»"
       },
       "same": "Égal à la moyenne de la ligue ({{avg}}).",
-      "met_one": "Réalisé dans {{hits}} de son seul match.",
-      "met_many": "Réalisé dans {{hits}} de ses {{count}} matchs.",
-      "met_other": "Réalisé dans {{hits}} de ses {{count}} matchs.",
-      "metLast_one": "Réalisé dans {{hits}} de son dernier match.",
-      "metLast_many": "Réalisé dans {{hits}} de ses {{count}} derniers matchs.",
-      "metLast_other": "Réalisé dans {{hits}} de ses {{count}} derniers matchs.",
       "above_one": "{{count}} point au-dessus de la moyenne de la ligue ({{avg}}).",
       "above_many": "{{count}} points au-dessus de la moyenne de la ligue ({{avg}}).",
       "above_other": "{{count}} points au-dessus de la moyenne de la ligue ({{avg}}).",
@@ -391,5 +385,244 @@
     "formLabel_one": "Dernier match : {{hits}} oui, {{misses}} non",
     "formLabel_many": "{{count}} derniers matchs : {{hits}} oui, {{misses}} non",
     "formLabel_other": "{{count}} derniers matchs : {{hits}} oui, {{misses}} non"
+  },
+  "phrase": {
+    "dir": {
+      "over": "plus de",
+      "under": "moins de"
+    },
+    "scope": {
+      "match": "Il y a eu {{dir}} {{line}} {{noun}}",
+      "team": "{{Verb}} {{dir}} {{line}} {{noun}}",
+      "rival": "Son adversaire {{verb}} {{dir}} {{line}} {{noun}}",
+      "each": "Les deux {{verbPl}} {{dir}} {{line}} {{noun}}"
+    },
+    "each": {
+      "hit": "Les deux, {{dir}} {{line}}",
+      "miss": "L’un, non"
+    },
+    "stat": {
+      "goles": {
+        "noun": "buts",
+        "verb": "a marqué",
+        "Verb": "A marqué",
+        "verbPl": "ont marqué"
+      },
+      "corners": {
+        "noun": "corners",
+        "verb": "a obtenu",
+        "Verb": "A obtenu",
+        "verbPl": "ont obtenu"
+      },
+      "tarjetas": {
+        "noun": "cartons",
+        "verb": "a reçu",
+        "Verb": "A reçu",
+        "verbPl": "ont reçu"
+      },
+      "puntos-tarjeta": {
+        "noun": "points de carton",
+        "verb": "a cumulé",
+        "Verb": "A cumulé",
+        "verbPl": "ont cumulé"
+      },
+      "tiros": {
+        "noun": "tirs",
+        "verb": "a tenté",
+        "Verb": "A tenté",
+        "verbPl": "ont tenté"
+      },
+      "tiros-puerta": {
+        "noun": "tirs cadrés",
+        "verb": "a tenté",
+        "Verb": "A tenté",
+        "verbPl": "ont tenté"
+      },
+      "faltas": {
+        "noun": "fautes",
+        "verb": "a commis",
+        "Verb": "A commis",
+        "verbPl": "ont commis"
+      }
+    },
+    "handicap": {
+      "more_one": "A obtenu au moins {{count}} corner de plus que son adversaire",
+      "more_many": "A obtenu au moins {{count}} corners de plus que son adversaire",
+      "more_other": "A obtenu au moins {{count}} corners de plus que son adversaire",
+      "equal": "A obtenu autant de corners que son adversaire, ou plus",
+      "less_one": "A obtenu au plus {{count}} corner de moins que son adversaire",
+      "less_many": "A obtenu au plus {{count}} corners de moins que son adversaire",
+      "less_other": "A obtenu au plus {{count}} corners de moins que son adversaire",
+      "hit": "Couvre {{h}}",
+      "miss": "Ne le couvre pas"
+    },
+    "fallback": "«{{option}}»",
+    "met_one": "{{what}} dans {{hits}} de son seul match.",
+    "met_many": "{{what}} dans {{hits}} de ses {{count}} matchs.",
+    "met_other": "{{what}} dans {{hits}} de ses {{count}} matchs.",
+    "metLast_one": "{{what}} dans {{hits}} de son dernier match.",
+    "metLast_many": "{{what}} dans {{hits}} de ses {{count}} derniers matchs.",
+    "metLast_other": "{{what}} dans {{hits}} de ses {{count}} derniers matchs.",
+    "option": {
+      "ambos-marcan": {
+        "si": {
+          "hit": "Les deux ont marqué",
+          "miss": "L’un n’a pas marqué",
+          "what": "Les deux ont marqué"
+        },
+        "no": {
+          "hit": "L’un n’a pas marqué",
+          "miss": "Les deux ont marqué",
+          "what": "L’un est resté muet"
+        }
+      },
+      "ambos-marcan-resultado": {
+        "gana": {
+          "hit": "Les deux ont marqué et il a gagné",
+          "miss": "Pas réalisé",
+          "what": "Les deux ont marqué et il a gagné"
+        },
+        "empata": {
+          "hit": "Les deux ont marqué et il a fait nul",
+          "miss": "Pas réalisé",
+          "what": "Les deux ont marqué et il a fait nul"
+        },
+        "pierde": {
+          "hit": "Les deux ont marqué et il a perdu",
+          "miss": "Pas réalisé",
+          "what": "Les deux ont marqué et il a perdu"
+        }
+      },
+      "goles-por-parte": {
+        "gol-1p": {
+          "hit": "But en 1re période",
+          "miss": "Pas de but en 1re",
+          "what": "Il y a eu un but en 1re période"
+        },
+        "over-1_5-1p": {
+          "hit": "Plus de 1,5 en 1re",
+          "miss": "1 but ou aucun en 1re",
+          "what": "Il y a eu plus de 1,5 but en 1re période"
+        },
+        "gol-2p": {
+          "hit": "But en 2e période",
+          "miss": "Pas de but en 2e",
+          "what": "Il y a eu un but en 2e période"
+        },
+        "over-1_5-2p": {
+          "hit": "Plus de 1,5 en 2e",
+          "miss": "1 but ou aucun en 2e",
+          "what": "Il y a eu plus de 1,5 but en 2e période"
+        },
+        "mas-2p": {
+          "hit": "Plus de buts en 2e",
+          "miss": "Pas plus en 2e",
+          "what": "Il y a eu plus de buts en 2e période"
+        },
+        "marca-ambas": {
+          "hit": "A marqué dans les deux périodes",
+          "miss": "Pas dans les deux",
+          "what": "A marqué dans les deux périodes"
+        }
+      },
+      "resultado": {
+        "gana": {
+          "hit": "A gagné",
+          "miss": "N’a pas gagné",
+          "what": "A gagné"
+        },
+        "empata": {
+          "hit": "A fait nul",
+          "miss": "N’a pas fait nul",
+          "what": "A fait nul"
+        },
+        "pierde": {
+          "hit": "A perdu",
+          "miss": "N’a pas perdu",
+          "what": "A perdu"
+        },
+        "no-pierde": {
+          "hit": "A gagné ou fait nul",
+          "miss": "A perdu",
+          "what": "N’a pas perdu"
+        }
+      },
+      "descanso-final": {
+        "gg": {
+          "hit": "Menait et a gagné",
+          "miss": "Autre résultat",
+          "what": "Menait à la pause et a gagné"
+        },
+        "ge": {
+          "hit": "Menait et a fait nul",
+          "miss": "Autre résultat",
+          "what": "Menait à la pause et a fait nul"
+        },
+        "gp": {
+          "hit": "Menait et a perdu",
+          "miss": "Autre résultat",
+          "what": "Menait à la pause et a perdu"
+        },
+        "eg": {
+          "hit": "À égalité et a gagné",
+          "miss": "Autre résultat",
+          "what": "À égalité à la pause et a gagné"
+        },
+        "ee": {
+          "hit": "À égalité et a fait nul",
+          "miss": "Autre résultat",
+          "what": "À égalité à la pause et a fait nul"
+        },
+        "ep": {
+          "hit": "À égalité et a perdu",
+          "miss": "Autre résultat",
+          "what": "À égalité à la pause et a perdu"
+        },
+        "pg": {
+          "hit": "Menée et a gagné",
+          "miss": "Autre résultat",
+          "what": "Menée à la pause et a gagné"
+        },
+        "pe": {
+          "hit": "Menée et a fait nul",
+          "miss": "Autre résultat",
+          "what": "Menée à la pause et a fait nul"
+        },
+        "pp": {
+          "hit": "Menée et a perdu",
+          "miss": "Autre résultat",
+          "what": "Menée à la pause et a perdu"
+        }
+      },
+      "porteria-a-cero": {
+        "si": {
+          "hit": "Clean sheet",
+          "miss": "A encaissé",
+          "what": "N’a pas encaissé de but"
+        },
+        "no": {
+          "hit": "A encaissé",
+          "miss": "Clean sheet",
+          "what": "A encaissé"
+        }
+      },
+      "expulsiones": {
+        "si": {
+          "hit": "Un carton rouge",
+          "miss": "Aucun rouge",
+          "what": "Il y a eu un carton rouge"
+        },
+        "no": {
+          "hit": "Aucun rouge",
+          "miss": "Un carton rouge",
+          "what": "Il n’y a eu aucun carton rouge"
+        },
+        "dos": {
+          "hit": "2 rouges ou plus",
+          "miss": "Moins de 2",
+          "what": "Il y a eu 2 cartons rouges ou plus"
+        }
+      }
+    }
   }
 }

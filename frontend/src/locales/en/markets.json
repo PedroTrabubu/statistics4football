@@ -369,10 +369,6 @@
         "referee": "Referee most often «{{option}}»"
       },
       "same": "Same as the league average ({{avg}}).",
-      "met_one": "Met in {{hits}} of its only match.",
-      "met_other": "Met in {{hits}} of its {{count}} matches.",
-      "metLast_one": "Met in {{hits}} of its last match.",
-      "metLast_other": "Met in {{hits}} of its last {{count}} matches.",
       "above_one": "{{count}} point above the league average ({{avg}}).",
       "above_other": "{{count}} points above the league average ({{avg}}).",
       "below_one": "{{count}} point below the league average ({{avg}}).",
@@ -380,5 +376,240 @@
     },
     "formLabel_one": "Last match: {{hits}} yes, {{misses}} no",
     "formLabel_other": "Last {{count}} matches: {{hits}} yes, {{misses}} no"
+  },
+  "phrase": {
+    "dir": {
+      "over": "over",
+      "under": "under"
+    },
+    "scope": {
+      "match": "There were {{dir}} {{line}} {{noun}}",
+      "team": "{{Verb}} {{dir}} {{line}} {{noun}}",
+      "rival": "Its opponent {{verb}} {{dir}} {{line}} {{noun}}",
+      "each": "Both {{verbPl}} {{dir}} {{line}} {{noun}}"
+    },
+    "each": {
+      "hit": "Both, {{dir}} {{line}}",
+      "miss": "One did not"
+    },
+    "stat": {
+      "goles": {
+        "noun": "goals",
+        "verb": "scored",
+        "Verb": "Scored",
+        "verbPl": "scored"
+      },
+      "corners": {
+        "noun": "corners",
+        "verb": "took",
+        "Verb": "Took",
+        "verbPl": "took"
+      },
+      "tarjetas": {
+        "noun": "cards",
+        "verb": "got",
+        "Verb": "Got",
+        "verbPl": "got"
+      },
+      "puntos-tarjeta": {
+        "noun": "booking points",
+        "verb": "got",
+        "Verb": "Got",
+        "verbPl": "got"
+      },
+      "tiros": {
+        "noun": "shots",
+        "verb": "had",
+        "Verb": "Had",
+        "verbPl": "had"
+      },
+      "tiros-puerta": {
+        "noun": "shots on target",
+        "verb": "had",
+        "Verb": "Had",
+        "verbPl": "had"
+      },
+      "faltas": {
+        "noun": "fouls",
+        "verb": "committed",
+        "Verb": "Committed",
+        "verbPl": "committed"
+      }
+    },
+    "handicap": {
+      "more_one": "Took at least {{count}} corner more than its opponent",
+      "more_other": "Took at least {{count}} corners more than its opponent",
+      "equal": "Took as many corners as its opponent or more",
+      "less_one": "Took at most {{count}} corner fewer than its opponent",
+      "less_other": "Took at most {{count}} corners fewer than its opponent",
+      "hit": "Covers {{h}}",
+      "miss": "Does not"
+    },
+    "fallback": "«{{option}}»",
+    "met_one": "{{what}} in {{hits}} of its only match.",
+    "met_other": "{{what}} in {{hits}} of its {{count}} matches.",
+    "metLast_one": "{{what}} in {{hits}} of its last match.",
+    "metLast_other": "{{what}} in {{hits}} of its last {{count}} matches.",
+    "option": {
+      "ambos-marcan": {
+        "si": {
+          "hit": "Both scored",
+          "miss": "One did not score",
+          "what": "Both scored"
+        },
+        "no": {
+          "hit": "One did not score",
+          "miss": "Both scored",
+          "what": "One failed to score"
+        }
+      },
+      "ambos-marcan-resultado": {
+        "gana": {
+          "hit": "Both scored and it won",
+          "miss": "Did not happen",
+          "what": "Both scored and it won"
+        },
+        "empata": {
+          "hit": "Both scored and it drew",
+          "miss": "Did not happen",
+          "what": "Both scored and it drew"
+        },
+        "pierde": {
+          "hit": "Both scored and it lost",
+          "miss": "Did not happen",
+          "what": "Both scored and it lost"
+        }
+      },
+      "goles-por-parte": {
+        "gol-1p": {
+          "hit": "Goal in the 1st half",
+          "miss": "No 1st-half goal",
+          "what": "There was a 1st-half goal"
+        },
+        "over-1_5-1p": {
+          "hit": "Over 1.5 in the 1st",
+          "miss": "1 goal or none in the 1st",
+          "what": "There were over 1.5 goals in the 1st half"
+        },
+        "gol-2p": {
+          "hit": "Goal in the 2nd half",
+          "miss": "No 2nd-half goal",
+          "what": "There was a 2nd-half goal"
+        },
+        "over-1_5-2p": {
+          "hit": "Over 1.5 in the 2nd",
+          "miss": "1 goal or none in the 2nd",
+          "what": "There were over 1.5 goals in the 2nd half"
+        },
+        "mas-2p": {
+          "hit": "More goals in the 2nd",
+          "miss": "Not more in the 2nd",
+          "what": "There were more goals in the 2nd half"
+        },
+        "marca-ambas": {
+          "hit": "Scored in both halves",
+          "miss": "Not in both halves",
+          "what": "Scored in both halves"
+        }
+      },
+      "resultado": {
+        "gana": {
+          "hit": "Won",
+          "miss": "Did not win",
+          "what": "Won"
+        },
+        "empata": {
+          "hit": "Drew",
+          "miss": "Did not draw",
+          "what": "Drew"
+        },
+        "pierde": {
+          "hit": "Lost",
+          "miss": "Did not lose",
+          "what": "Lost"
+        },
+        "no-pierde": {
+          "hit": "Won or drew",
+          "miss": "Lost",
+          "what": "Did not lose"
+        }
+      },
+      "descanso-final": {
+        "gg": {
+          "hit": "Led and won",
+          "miss": "Other result",
+          "what": "Led at half-time and won"
+        },
+        "ge": {
+          "hit": "Led and drew",
+          "miss": "Other result",
+          "what": "Led at half-time and drew"
+        },
+        "gp": {
+          "hit": "Led and lost",
+          "miss": "Other result",
+          "what": "Led at half-time and lost"
+        },
+        "eg": {
+          "hit": "Level and won",
+          "miss": "Other result",
+          "what": "Level at half-time and won"
+        },
+        "ee": {
+          "hit": "Level and drew",
+          "miss": "Other result",
+          "what": "Level at half-time and drew"
+        },
+        "ep": {
+          "hit": "Level and lost",
+          "miss": "Other result",
+          "what": "Level at half-time and lost"
+        },
+        "pg": {
+          "hit": "Trailed and won",
+          "miss": "Other result",
+          "what": "Trailed at half-time and won"
+        },
+        "pe": {
+          "hit": "Trailed and drew",
+          "miss": "Other result",
+          "what": "Trailed at half-time and drew"
+        },
+        "pp": {
+          "hit": "Trailed and lost",
+          "miss": "Other result",
+          "what": "Trailed at half-time and lost"
+        }
+      },
+      "porteria-a-cero": {
+        "si": {
+          "hit": "Clean sheet",
+          "miss": "Conceded",
+          "what": "Kept a clean sheet"
+        },
+        "no": {
+          "hit": "Conceded",
+          "miss": "Clean sheet",
+          "what": "Conceded"
+        }
+      },
+      "expulsiones": {
+        "si": {
+          "hit": "A red card",
+          "miss": "No red card",
+          "what": "There was a red card"
+        },
+        "no": {
+          "hit": "No red card",
+          "miss": "A red card",
+          "what": "There were no red cards"
+        },
+        "dos": {
+          "hit": "2 red cards or more",
+          "miss": "Fewer than 2",
+          "what": "There were 2 red cards or more"
+        }
+      }
+    }
   }
 }
