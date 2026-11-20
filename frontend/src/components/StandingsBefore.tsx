@@ -74,6 +74,7 @@ function Ladder({
   const pos = (i: number) => (rows[i].played > 0 ? i + 1 : null);
   const zone = (i: number) => (pos(i) === null ? null : zoneOf(league, i + 1, teams));
   const zones = leagueZones(league, teams);
+  const grid = { "--teams": teams } as CSSProperties;
   const iHome = rows.findIndex((r) => r.id === match.home_team_id);
   const iAway = rows.findIndex((r) => r.id === match.away_team_id);
   const home = rows[iHome];
@@ -96,6 +97,7 @@ function Ladder({
     <>
       <div
         className="lad"
+        style={grid}
         role="img"
         aria-label={t("matches:standings.ladderAria", {
           count: teams,
@@ -131,7 +133,7 @@ function Ladder({
           );
         })}
       </div>
-      <div className="lad-axis" aria-hidden="true">
+      <div className="lad-axis" style={grid} aria-hidden="true">
         {rows.map((r, i) => {
           const z = zone(i);
           return (
@@ -141,7 +143,7 @@ function Ladder({
           );
         })}
       </div>
-      <div className="lad-zones" aria-hidden="true">
+      <div className="lad-zones" style={grid} aria-hidden="true">
         {rows.map((r, i) => {
           const z = zone(i);
           return <span key={r.id} className={z ? `lad-z z-${z}` : "lad-z"} />;

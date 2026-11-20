@@ -523,3 +523,5 @@
 /* En oscuro, la regla del chip relleno (.f-out.ok/.ko: texto casi negro) pisaba la del chip de texto. */
 :root[data-theme="dark"] .s4f .f-chip.f-out.ok{color:var(--hit-ink)}
 :root[data-theme="dark"] .s4f .f-chip.f-out.ko{color:var(--miss-ink)}
+/* La escalera, con tantas columnas como equipos tenga la liga (Segunda: 22; Bundesliga y Ligue 1: 18). */
+.s4f .lad,.s4f .lad-axis,.s4f .lad-zones{grid-template-columns:repeat(var(--teams,20),minmax(0,1fr))}
