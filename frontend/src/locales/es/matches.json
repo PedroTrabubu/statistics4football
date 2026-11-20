@@ -197,7 +197,9 @@
     "historySeasonTitle": "Acierto en {{league}} · temporada {{season}}",
     "historyLoading": "Cargando el acierto de la temporada…",
     "historyError": "No se ha podido cargar el acierto de la temporada.",
-    "historyEmpty": "Todavía no hay partidos jugados con porcentajes en esta temporada."
+    "historyEmpty": "Todavía no hay partidos jugados con porcentajes en esta temporada.",
+    "highConfidenceLegend": "80 %: alta confianza",
+    "panelsLabel": "Más sobre los porcentajes"
   },
   "standings": {
     "title": "Clasificación",

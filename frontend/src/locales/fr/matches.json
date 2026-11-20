@@ -197,7 +197,9 @@
     "historySeasonTitle": "Réussite en {{league}} · saison {{season}}",
     "historyLoading": "Chargement de la réussite de la saison…",
     "historyError": "La réussite de la saison n'a pas pu être chargée.",
-    "historyEmpty": "Aucun match avec pourcentages n'a encore été joué cette saison."
+    "historyEmpty": "Aucun match avec pourcentages n'a encore été joué cette saison.",
+    "highConfidenceLegend": "80 % : forte confiance",
+    "panelsLabel": "Plus sur les pourcentages"
   },
   "standings": {
     "title": "Classement",

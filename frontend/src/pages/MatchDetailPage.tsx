@@ -122,8 +122,9 @@ export function MatchDetailPage() {
     const target = hash.slice(1);
     if (!target) return;
     setOpen((now) => (now.includes(target) ? now : [...now, target]));
-    requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: "start" }));
-  }, [hash, id]);
+    // Tras pintar la sección abierta (cuando ya ha llegado el partido).
+    requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: "start" })));
+  }, [hash, id, loadingMatch]);
 
   if (loadingMatch) return <LoadingView label={t("matches:detail.loading")} />;
   if (matchError || !match) return <ErrorView message={t("matches:detail.error", { error: matchError })} />;

@@ -190,7 +190,9 @@
     "historySeasonTitle": "Accuracy in {{league}} · season {{season}}",
     "historyLoading": "Loading the season's accuracy…",
     "historyError": "The season's accuracy could not be loaded.",
-    "historyEmpty": "No matches with percentages have been played this season yet."
+    "historyEmpty": "No matches with percentages have been played this season yet.",
+    "highConfidenceLegend": "80%: high confidence",
+    "panelsLabel": "More about the percentages"
   },
   "standings": {
     "title": "Standings",
