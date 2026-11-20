@@ -1,0 +1,314 @@
+# Stats4Football · Sistema de diseño
+
+Guía para pasar el rediseño al código **tal cual está decidido**. La referencia visual es el lienzo del mockup
+(«Stats4Football rediseño» en claude.ai); este documento recoge sus valores y reglas para no tener que adivinarlos.
+
+Versión de escritorio cerrada el 2026-11-20. El móvil **no está diseñado**: se hace después (ver «Pendiente»).
+
+---
+
+## 1. Principios
+
+1. **Identidad propia, nada de «hecho con IA».** Fuera Inter, Instrument Serif, píldoras, tarjetas muy redondeadas,
+   degradados y bloques grises. Una sola familia, Archivo.
+2. **Fondo blanco limpio** (`#FFFFFF`) y tinta casi negra. Ningún bloque con fondo gris: los grupos se separan con
+   líneas, no con fondos.
+3. **Verde y rojo solo significan «se cumplió» / «no se cumplió».** Todo lo demás va en tinta y grises.
+   Excepciones decididas: los colores de **zona** de la clasificación (Champions, Europa League, Conference, descenso)
+   y **V/E/D** (cuadritos, letras y barra de forma: verde/gris/rojo).
+4. **Sin píldoras.** Ni para estados, ni para fechas, ni para etiquetas. Texto con jerarquía (versalitas, negrita,
+   raya) en su lugar.
+5. **El córner es la firma.** El logo y el dato de porcentaje son la misma figura. Solo representa un porcentaje o una
+   probabilidad; no se usa para otra cosa (la predecibilidad, por ejemplo, va en una escala, no en córner).
+6. **Se llega antes al contenido.** Cabeceras bajas, filtros finos, nada que obligue a hacer scroll para empezar.
+7. **No se pierde ninguna función de localhost.** El rediseño cambia la presentación; la lógica, las llamadas a la
+   API, las rutas y los textos traducidos se conservan (ver §9).
+
+---
+
+## 2. Tokens
+
+Sustituyen a los de `src/styles/tokens.css` (que hoy cargan Inter, Inter Tight, Instrument Serif y JetBrains Mono).
+El tema se sigue fijando con `<html data-theme="light|dark">` y `src/lib/theme.ts` (Sistema / Claro / Oscuro).
+
+### Color · tema claro
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--bg` | `#FFFFFF` | Fondo de página y de paneles (`--panel` igual) |
+| `--ink` | `#121212` | Texto principal, filetes, barra del local |
+| `--ink2` | `#3A3A38` | Texto secundario (frases, descripciones) |
+| `--muted` | `#5F5F5B` | Etiquetas, notas, datos de apoyo |
+| `--rule` | `#E3E3DF` | Líneas finas grises entre filas |
+| `--line` | `#8C8C86` | Bordes de controles, gris de «empate» |
+| `--hover` | `rgba(17,17,17,.04)` | Fondo al pasar el ratón (solo hover, nunca fijo) |
+| `--biro` | `#1A44D6` | Hover de enlaces del menú |
+| `--hit` / `--hit-ink` / `--hit-bg` | `#177A3D` / `#146B35` / `rgba(23,122,61,.11)` | Se cumplió (relleno / texto / fondo suave) |
+| `--miss` / `--miss-ink` / `--miss-bg` | `#C0392B` / `#A32D21` / `rgba(192,57,43,.09)` | No se cumplió |
+| `--rest` | `rgba(192,57,43,.14)` | Resto de una barra (lo que no se cumplió) |
+| `--hatch` | `rgba(18,18,18,.28)` | Rayado de muestra pequeña |
+| `--c1`…`--c5` | `#A9D7B7` `#7BC293` `#4FA770` `#2B8A4F` `#177A3D` | Los 5 verdes del córner (de menos a más) |
+| `--g1`…`--g5` | `#CFE8D6` `#9ED3AE` `#5FB97D` `#2E9A55` `#177A3D` | Verdes de rellenos y escalas |
+| `--ucl` / `--uel` / `--uecl` | `#177A3D` / `#1A44D6` / `#2A7FBF` | Zonas (descenso usa `--miss`) |
+
+### Color · tema oscuro
+
+| Token | Valor | | Token | Valor |
+|---|---|---|---|---|
+| `--bg` | `#131311` | | `--hit` / `--hit-ink` | `#3DBA6C` / `#5FD08A` |
+| `--ink` | `#EEEBE3` | | `--miss` / `--miss-ink` | `#F2685C` / `#FF8A80` |
+| `--ink2` | `#CFCBC0` | | `--hit-bg` / `--miss-bg` | `rgba(61,186,108,.13)` / `rgba(242,104,92,.11)` |
+| `--muted` | `#A29E93` | | `--rest` | `rgba(242,104,92,.16)` |
+| `--rule` | `#2E2D29` | | `--c1`…`--c5` | `#2D5A3E` `#2E7A4E` `#33975C` `#39AE67` `#3DBA6C` |
+| `--line` | `#6E6A60` | | `--g1`…`--g5` | `#1F3A2A` `#24563A` `#2C7A4D` `#36A262` `#3DBA6C` |
+| `--hover` | `rgba(238,235,227,.05)` | | `--ucl` / `--uel` / `--uecl` | `#3DBA6C` / `#7D98FF` / `#6CC3F0` |
+| `--biro` | `#7D98FF` | | `--hatch` | `rgba(238,235,227,.3)` |
+
+### Tipografía
+
+- **Archivo** (Google Fonts, ejes `wdth 62..125`, `wght 100..900`):
+  `https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap`
+- Cuerpo: Archivo, `font-stretch: 100%`, 15 px, interlínea 1,5, `-webkit-font-smoothing: antialiased`.
+- **Estrecha** (titulares y cifras grandes, clase `.cond`): `font-stretch: 66%; font-weight: 800; letter-spacing: -0.005em`.
+- Cifras: `font-variant-numeric: tabular-nums` (clase `.num`).
+
+| Uso | Tamaño | Estilo |
+|---|---|---|
+| Título de página | 56 px (48 si es largo, > 22 caracteres) | estrecha, interlínea .92 |
+| Cifra grande de cabecera | 38–46 px | estrecha; el «%» al 55 % del tamaño |
+| Título de sección plegable (Ficha) | 26 px | estrecha |
+| Menú principal | 18 px | `font-stretch: 75%`, 700 |
+| Texto | 15 px (14 en controles) | 400 / 600 |
+| Notas, fila de ligas, submenú | 13 px | 500 |
+| Versalitas (antetítulos, nombres de filtros, cabeceras de columna) | 10,5–12 px | 700, mayúsculas, `letter-spacing .05–.08em`, `--muted` |
+
+### Medidas
+
+- Ancho máximo de contenido **1264 px**, margen lateral `clamp(16px, 4vw, 32px)`.
+- Radios: 4 px en controles, 2–3 px en barras y cuadritos. Nada de radios grandes.
+- Sin sombras salvo en los (i) desplegados.
+
+---
+
+## 3. Sistema de líneas
+
+Una sola jerarquía en toda la web («las barras gordas separan y heterogeneizan»):
+
+| Tipo | Valor | Dónde |
+|---|---|---|
+| **Gruesa** | 3 px `--ink` | **Solo una por página: arriba de la cabecera** («aquí empieza») |
+| **Fina de tinta** | 1 px `--ink` | Lo que abre algo que se lee hacia abajo: títulos de columna, de sección, de grupo, sección abierta |
+| **Fina gris** | 1 px `--rule` | Entre filas y debajo de las barras de filtros |
+| **Ninguna** | — | Encima de las barras de filtros; a los lados y debajo de la cabecera |
+
+Marcas que no separan (pestaña o liga activa, rayas de referencia de las gráficas, marca de fila seleccionada) quedan
+fuera de esta regla.
+
+---
+
+## 4. Componentes
+
+### Logo «Córner»
+SVG `viewBox="0 0 100 100"`: L verde + cuadro **rojo relleno** arriba a la derecha (dibujado, no superpuesto).
+```html
+<svg viewBox="0 0 100 100"><path d="M0 4A4 4 0 0 1 4 0H52V48H100V96A4 4 0 0 1 96 100H4A4 4 0 0 1 0 96Z" fill="var(--hit)"/>
+<rect x="64.5" y="3.5" width="32" height="32" rx="2" fill="var(--miss)"/></svg>
+```
+Junto al nombre «Stats4Football» en estrecha 30 px. El logo lleva a **Partidos** (no hay portada).
+
+### Córner de datos
+El dato de porcentaje de cada equipo/pick. El verde ocupa el % de la superficie y el cuadro rojo relleno de la esquina,
+el resto. Verde más intenso cuanto más alto (5 niveles); **rayado** si la muestra es pequeña (< 5 partidos).
+```ts
+const lv = (p: number) => p < 40 ? 1 : p < 55 ? 2 : p < 70 ? 3 : p < 85 ? 4 : 5; // --c1..--c5
+function corner(p: number) {               // p en 0..100 → path del verde y cuadro rojo
+  const n = 100 * Math.sqrt(1 - p / 100), s = n - 9;
+  if (s < 12) return { d: "M0 4A4 4 0 0 1 4 0H96A4 4 0 0 1 100 4V96A4 4 0 0 1 96 100H4A4 4 0 0 1 0 96Z", x: 0, w: 0 };
+  const e = (100 - n).toFixed(1), nn = n.toFixed(1);
+  const d = 100 - n > 8 ? `M0 4A4 4 0 0 1 4 0H${e}V${nn}H100V96A4 4 0 0 1 96 100H4A4 4 0 0 1 0 96Z` : `M0 0H${e}V${nn}H100V100H0Z`;
+  return { d, x: +(100 - s + 3.5).toFixed(1), w: Math.max(0, s - 7) };  // <rect x y=3.5 width=w height=w rx=2>
+}
+```
+El % va fuera, a la derecha; el escudo fuera, junto al nombre.
+
+### Navegación
+- **Fila 1:** logo + selector de idioma (ES/EN/FR) + tema. Sin línea entre filas salvo 1 px gris.
+- **Fila 2 (menú):** Partidos · Clasificación · Porcentajes · Picks probables · Alta probabilidad · Rachas ·
+  Mis apuestas · Glosario · Aciertos. 18 px estrecha 75 %, la activa con raya de 3 px debajo; hover en `--biro`.
+  La Ficha marca **Partidos**.
+- **Fila de ligas** (texto, sin logos): 13 px gris, la activa negra con raya de 2 px; temporada («26/27») a la
+  derecha. En todas las secciones **salvo** Mis apuestas, Glosario y Ficha.
+- **Submenú** (solo Porcentajes): grupos con nombre en versalitas y enlaces de 13 px, la activa con ■ delante. Va fijo
+  arriba junto con los filtros («A compacta», ~104 px). Al cambiar de estadística se conservan equipo, periodo,
+  búsqueda y posición.
+
+### Cabecera de página (una sola para toda la web)
+- Filete de 3 px arriba; **sin líneas a los lados ni debajo**; fondo blanco.
+- Izquierda: antetítulo 13 px gris («LaLiga · Temporada 26/27») · título 56/48 px · **una** frase de para qué sirve la
+  página (~60–80 caracteres, máx. 2 líneas).
+- Derecha: 2–3 cifras clave en una fila, separadas por línea gris vertical. La parte derecha no se recarga: solo lo
+  imprescindible de cada página.
+
+### Barra de filtros
+- Fina: controles de **34 px** en escritorio (44 px en móvil), sin filete arriba, línea gris debajo; fija arriba.
+- Cada grupo con su **nombre en versalitas** (OPCIÓN, CÓRNERS, LÍNEA, PARTIDOS, VER).
+- Segmentados (`.seg`): borde 1 px `--line`, radio 4 px; el elegido en tinta con texto blanco. Selects con el mismo
+  borde. Pestañas de vista: texto estrecho 18 px subrayado (no píldoras).
+
+### Barra 1X2
+Fina (6–8 px), a lo ancho de su bloque, tres tramos separados 3 px: **local `--ink`**, **empate ink al 30 %**,
+**visitante ink al 66 %**. Porcentajes encima (o en la línea de cada equipo en las tarjetas); el favorito en negrita.
+En jugados, ✓ verde / ✗ rojo junto al favorito.
+
+### Tarjeta de partido (Partidos y «Otros partidos» de la Ficha)
+Rejilla de **3 por fila** (2 < 960 px, 1 < 600 px), separación 32–36 px, línea gris debajo de cada tarjeta y fina de
+tinta encima de la rejilla.
+- Día en versalitas a la izquierda; hora (o «FINAL») en negrita a la derecha.
+- Dos líneas de equipo: escudo 24 px · nombre 16 px · puesto en gris pequeño («7.º») · **su %** a la derecha
+  (estrecha 24 px; el favorito en tinta, el resto gris).
+- Barra 1X2 fina con «Empate 27 %» al lado.
+- Jugado: marcador en lugar del % (ganador en tinta, perdedor gris; empate los dos en tinta), y debajo la barra con
+  los tres % y el ✓/✗ del favorito.
+- Toda la tarjeta enlaza a la Ficha; hover = nombre subrayado.
+
+### Hora y marcador
+Hora en recuadro con borde de 1,5 px tinta, radio 4 px, cifras estrechas. Marcador en bloque negro (texto blanco).
+
+### Fila de equipo en Porcentajes
+Córner + % | escudo, nombre, forma | total (n/N + barra de 24 px con % dentro) | local | visitante. El primero
+desplegado; «Desplegar todos» arriba. Al desplegar: barras local/visitante de 16 px con n/N y los partidos con fondo
+verde/rojo suave y «Sí/No»; el propio equipo atenuado. Leyenda explícita («Marcaron los dos / Alguno no marcó»).
+
+### Información (i)
+Botón redondo de 24 px con «i». Al abrir: **ficha blanca**, borde 1 px `--line`, **filete negro de 3 px arriba**,
+título en versalitas estrechas 16 px con línea gris debajo, párrafos de 13 px, sombra suave. Nunca bocadillos negros.
+
+### Medidor de fuerza y escala de predecibilidad
+Fuerza: 3 barritas de 6/10/14 px (llenas en tinta según alta/media/baja) + texto. Predecibilidad: escala de 3 bandas
+(Baja/Media/Alta) con marca de 4 px; nunca en córner.
+
+### Cuadritos
+10 × 10 px, radio 2 px: verde = se cumplió, rojo = no; en forma, V verde / E gris / D rojo. Indicar el sentido
+(«del más antiguo al más reciente →») cuando haya una tabla al lado que se lea al revés.
+
+### Secciones plegables (Ficha)
+Fila de 62 px: número (12 px gris) · título estrecho 26 px · su dato en una línea · chevron. Abierta: **sin fondo**,
+línea fina de tinta debajo. Barra 01–09 fija arriba, siempre visible, con un único «Desplegar todas / Plegar todas»;
+el enlace activo/hover se subraya. Al saltar a una sección, el título queda bajo la barra fija (margen de scroll).
+
+### Animaciones (recuperar)
+Barra que crece (`scaleX` 0→1, .6 s), córner que crece, conteo del %, cuadritos que aparecen (`pop` .35 s).
+Todas desactivadas con `prefers-reduced-motion`.
+
+---
+
+## 5. Páginas (escritorio)
+
+**Portada:** se elimina como entrada. `/` lleva a **Partidos**. Sus textos (qué es la web, que no es una casa de
+apuestas, juego responsable) van al pie y, más adelante, a una página «Cómo funciona». `LandingPage` se retira.
+
+**Partidos** (`/football/matches`): cabecera con «Próximo partido» (equipos, hora, barra 1X2) y «Acierto del 1X2»
+(córner + % + barra con raya del favorito del mercado); fila de ligas; barra fija con «‹ Jornada 13 · 20–23 nov ›»
+que abre una rejilla de 38 jornadas (raya = jugadas, punto = actual) y 10 cuadritos de progreso («x/10 jugados ·
+Favorito n/10»); leyenda del modelo; **tarjetas de partido**. Fuera «Programado/Jugado» y «vs».
+
+**Ficha del partido** (`/football/matches/:id`):
+- Cabecera común en una fila: escudo 64 · nombre (estrecha hasta 46 px) · hora/marcador · nombre · escudo; antetítulo
+  «LaLiga · Temporada 26/27 · Jornada 13 · fecha». Vuelta «← Partidos · Jornada 13».
+- **Resumen** en dos grupos (no es repetición de las secciones: uno resume, la otra es la sección):
+  Predicciones del modelo (01 Resultado + mejor doble oportunidad · 02 Picks: pick del partido + predecibilidad ·
+  03 Estadísticas previstas/del partido + duelo de córners) y Contexto (04 Clasificación con «7 / PUESTO» ·
+  05 Forma · 06 Enfrentamientos).
+- **Secciones plegadas con su dato**, un nombre por bloque igual en resumen, fila y barra: 01 Resultado ·
+  02 Picks · 03 Estadísticas · 04 Clasificación (escalera de puntos de los 20 con zonas) · 05 Forma (Comparativa ·
+  últimos 5 + Últimos 10 partidos) · 06 Enfrentamientos · 07 Temporada · 08 Árbitro (selectores con muestra, perfil,
+  «Con estos equipos» con córner y cuadritos, líneas como mapa de calor) · 09 Otros partidos (**desplegada** de
+  inicio, tarjetas 3 × 3).
+- «Alta confianza» en texto tinta + raya del umbral 80 % en las barras. Picks = ranking con córner.
+
+**Clasificación** (`/football/standings`): cabecera común; tabla propia (no la «tipo Opta»), zonas, racha al final.
+
+**Porcentajes** (`/football/stats/:stat`): cabecera = **titular**: el equipo que más veces cumple lo elegido (córner
+64 px, %, escudo y nombre) + dos frases fijas («Marcaron los dos en 9 de sus 12 partidos.» / «20 puntos más que la
+media de la liga (55 %).»); sigue a los filtros; bloque del título de 420 px fijo para que no salte. Filtros con nombre;
+el título dice lo elegido («Ambos marcan: No», «Menos de 8,5 córners»). Córners: Local y Visitante lado a lado.
+
+**Picks probables** (`/football/probable-picks`): cabecera «Cómo van esta temporada»; vistas en pestañas de texto;
+tarjetas por partido en 2 columnas; Pick del partido con escudo; jugadas con fondo verde/rojo suave + ✓/✗. El recuadro
+del «Pick del partido» **sin fondo gris ni raya negra gruesa** (corregir al implementar).
+
+**Alta probabilidad, Rachas, Mis apuestas, Aciertos, Glosario:** según sus tableros del lienzo, con la cabecera común,
+filtros finos y el sistema de líneas. Mis apuestas: importar fuera de la cabecera (franja debajo); con apuestas, la
+cabecera enseña **sus** cifras; sin apuestas, las del ejemplo. Glosario: añadir Tarjetas y Puntos de tarjeta.
+
+**Árbitros** (`/football/stats/referees`): **sin tablero en el mockup**. Aplicar el sistema (cabecera, filtros,
+líneas) con el formato del bloque Árbitro de la Ficha.
+
+**Picks (combinadas)** (`/football/picks`): oculta con `SHOW_BETTING=false`; fuera del rediseño por ahora.
+
+---
+
+## 6. Detalles a corregir al implementar (vistos en la revisión)
+
+- Fila de ligas igual en todas las páginas: «26/27» (no «Temporada 26/27 (actual)») y nombres cortos (Hypermotion,
+  Premier…), también en Alta probabilidad.
+- Aciertos: las marcas de «mejor de la columna» sin rayas negras gruesas (basta la flecha ▲).
+- Estados del menú definidos: normal, activo (raya) y hover (`--biro`).
+
+---
+
+## 7. Lo que NO se pasa del mockup
+
+- Las barras «Solo para comparar» y todos los conmutadores de variantes.
+- Datos y fechas de ejemplo (Athletic–Espanyol, jornada 13…); en código todo sale de la API.
+- Controles que en el mockup no hacen nada (p. ej. «Total del partido ▾» de Córners) se conectan a la lógica real.
+- Variantes descartadas que quedan en el código del mockup (cabecera grande, franja, 3 primeros, Jornada, fila densa,
+  lista + clasificación de Partidos, árbitro antiguo, modo sin plegar de la Ficha).
+
+---
+
+## 8. Implementación
+
+- Rama `feat/...` nueva; commits separados por tema; nada a `main` ni push sin pedirlo.
+- Orden: **base común** (tokens + Archivo + modo oscuro, navegación de 2 filas + ligas + submenú fijo, cabecera común,
+  barra de filtros con nombres, sistema de líneas, córner y barra 1X2 como componentes) → páginas decididas
+  (Porcentajes primero) → Ficha → Partidos → resto → móvil.
+- `src/styles/tokens.css` y `src/styles/redesign.css` (intento anterior: Inter, píldoras, radios grandes) se
+  sustituyen por los tokens de §2; `index.css` se limpia de lo que deje de usarse.
+- Los textos nuevos van a `src/locales/{es,en,fr}`; el mockup solo está en español.
+- Antes de rediseñar cada página, inventario de lo que hace en localhost (§9) y comprobación al terminar.
+
+---
+
+## 9. Funciones de localhost que hay que conservar
+
+Inventario de partida; se completa página a página antes de tocarla.
+
+- **Global:** rutas actuales y redirecciones de las antiguas (`LegacyRedirect`); liga elegida compartida entre páginas
+  y en la URL (`?league=`); idioma ES/EN/FR; tema Sistema/Claro/Oscuro; `SHOW_BETTING`; pie con juego responsable.
+- **Partidos:** liga (incluida **«Todas»**: un bloque por liga con su título), temporada, jornada anterior/siguiente y
+  selector, progreso jugados/total, aviso de jornada estimada, partidos agrupados por día, estados de carga/vacío/error.
+- **Ficha:** los 9 bloques con todas sus vistas (acierto histórico por temporada, tabla de aciertos ordenable,
+  calibración, tabla completa de clasificación, predictor/estadísticas jugadas con «ver lo previsto», Elo con (i),
+  últimos partidos Todos / Local-visitante, H2H Todos / en casa de, árbitro con enlace a su página y selectores,
+  método y aviso de los picks); sin clasificación ni predictor en Champions; sin «Otros partidos» si no hay jornada;
+  carga y error por bloque; enlaces `#seccion` abren su sección.
+- **Clasificación:** 3 vistas; Total / Local / Visitante / Últimos 5; mínimo de partidos; mapa de calor; racha; orden
+  por columna asc/desc; # = posición real; gris con < 5 PJ; aviso sin córners; vacío filtrado; leyenda y ocultos.
+- **Porcentajes:** las 18 estadísticas; opción, línea, periodo y búsqueda; orden; comparar partido de la jornada;
+  detalle Local/Visitante · Todos; desplegar todos.
+- **Picks probables:** las 4 vistas, días, fuerza, jornadas jugadas, resumen y tabla de aciertos ordenable.
+- **Alta probabilidad, Rachas, Aciertos, Glosario:** todas las vistas y filtros actuales (inventario detallado
+  pendiente).
+- **Mis apuestas:** importación (Winamax, bet365), copia de seguridad, filtros (año, casa, deporte, mes), dinero real,
+  promociones, hábitos, equipos. Los datos viven en el navegador del usuario: **nunca** se tocan ni se usan para
+  probar; para probar, «Ver con datos de ejemplo».
+
+---
+
+## 10. Pendiente
+
+- **Móvil:** submenú de Porcentajes en desplegable, controles a 44 px, tarjetas apiladas; revisar Partidos y Ficha.
+- Página «Cómo funciona» (lo básico del Glosario + resumen de Aciertos + textos de la antigua portada).
+- Idea de backend: un «pick de la jornada» salido de un modelo y medido en Aciertos.
+- Ideas de Opta aún no hechas: tabla prevista (probabilidad de título/Europa/descenso), portada de liga tipo panel.
