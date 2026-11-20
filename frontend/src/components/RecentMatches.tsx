@@ -3,7 +3,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { matchPath } from "../lib/routes";
 import type { Match, MatchRecent } from "../api/types";
-import { formatMatchDate, formatNumber, formatPercent, formatSeason, formatShortDate } from "../lib/format";
+import { formatMatchDate, formatNumber, formatPercent, formatSeason } from "../lib/format";
 import { leagueName } from "../lib/leagues";
 import { cards, type TeamMatchView } from "../lib/markets";
 import {
@@ -17,43 +17,12 @@ import {
 } from "../lib/recentMatches";
 import { LeagueLogo } from "./LeagueLogo";
 import { Crest } from "./s4f/Crest";
-import { TeamName } from "./TeamCrest";
 
 type Scope = "all" | "venue";
 
 /** "6-3"; "—" si falta alguna de las dos cifras. */
 function pair(a: number | null | undefined, b: number | null | undefined): string {
   return a == null || b == null ? "—" : `${a}-${b}`;
-}
-
-function ScopeTabs({
-  scope,
-  onChange,
-  venueLabel,
-  label,
-}: {
-  scope: Scope;
-  onChange: (scope: Scope) => void;
-  venueLabel: string;
-  label: string;
-}) {
-  const { t } = useTranslation();
-  const tab = (value: Scope, text: string) => (
-    <button
-      type="button"
-      className={scope === value ? "tab-button tab-button-active" : "tab-button"}
-      aria-pressed={scope === value}
-      onClick={() => onChange(value)}
-    >
-      {text}
-    </button>
-  );
-  return (
-    <div className="tab-group" role="group" aria-label={label}>
-      {tab("all", t("matches:recent.scopeAll"))}
-      {tab("venue", venueLabel)}
-    </div>
-  );
 }
 
 /** La competición, solo si no es la de la ficha (un recién ascendido, o la
@@ -237,18 +206,10 @@ export function RecentMatches({ match, recent }: { match: Match; recent: MatchRe
   );
 }
 
-function Tile({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="stat-tile">
-      <span className="stat-tile-value">{value}</span>
-      <span className="stat-tile-label">{label}</span>
-    </div>
-  );
-}
-
-/** Enfrentamientos directos previos, de todas las temporadas: el balance, lo
- * habitual en goles, corners y tarjetas, y cada partido. "En casa": solo los
- * jugados en el campo de este. */
+/** 06 · Enfrentamientos directos previos, de todas las temporadas
+ * (frontend/DESIGN.md §5): el balance en la barra 1X2, lo habitual en goles,
+ * córners y tarjetas, y cada partido. «En casa de…»: solo los jugados en el
+ * campo del local de este partido. */
 export function HeadToHead({ match, recent }: { match: Match; recent: MatchRecent }) {
   const { t } = useTranslation();
   const [scope, setScope] = useState<Scope>("all");
@@ -256,15 +217,24 @@ export function HeadToHead({ match, recent }: { match: Match; recent: MatchRecen
   const views = scope === "venue" ? all.filter((v) => v.venue === "home") : all;
   const summary = headToHeadSummary(views);
 
-  if (all.length === 0) {
-    return <p className="muted">{t("matches:h2h.none")}</p>;
-  }
+  if (all.length === 0) return <p className="f-note">{t("matches:h2h.none")}</p>;
+
+  const tiles = [
+    { v: String(summary.wins), l: t("matches:h2h.tile.wins", { team: match.home_team }) },
+    { v: String(summary.draws), l: t("matches:h2h.tile.draws") },
+    { v: String(summary.losses), l: t("matches:h2h.tile.wins", { team: match.away_team }) },
+    { v: formatNumber(summary.goalsPerMatch, 1), l: t("matches:h2h.tile.goalsPerMatch") },
+    { v: formatPercent(summary.over25, 0), l: t("matches:h2h.tile.over25") },
+    { v: formatPercent(summary.btts, 0), l: t("matches:h2h.tile.btts") },
+    { v: formatNumber(summary.cornersPerMatch, 1), l: t("matches:h2h.tile.cornersPerMatch") },
+    { v: formatNumber(summary.cardsPerMatch, 1), l: t("matches:h2h.tile.cardsPerMatch") },
+  ];
 
   return (
-    <div className="head-to-head">
-      <div className="recent-toolbar">
-        <p className="muted head-to-head-lead">{t("matches:h2h.lead", { count: all.length })}</p>
-        <ScopeTabs
+    <>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "10px 16px", marginTop: 10 }}>
+        <p className="f-lead">{t("matches:h2h.lead", { count: all.length })}</p>
+        <ScopeSeg
           scope={scope}
           onChange={setScope}
           venueLabel={t("matches:h2h.scopeVenue", { team: match.home_team })}
@@ -273,82 +243,99 @@ export function HeadToHead({ match, recent }: { match: Match; recent: MatchRecen
       </div>
 
       {views.length === 0 ? (
-        <p className="muted">{t("matches:h2h.noneAtHome", { team: match.home_team })}</p>
+        <p className="f-note" style={{ marginTop: 14 }}>
+          {t("matches:h2h.noneAtHome", { team: match.home_team })}
+        </p>
       ) : (
         <>
           {/* Balance: victorias del local, empates y del visitante. */}
-          <div className="h2h-balance" aria-hidden="true">
-            {summary.wins > 0 && <span className="is-home" style={{ flexGrow: summary.wins }} />}
-            {summary.draws > 0 && <span className="is-draw" style={{ flexGrow: summary.draws }} />}
-            {summary.losses > 0 && <span className="is-away" style={{ flexGrow: summary.losses }} />}
+          <div
+            className="pf-bar"
+            aria-hidden="true"
+            style={{ marginTop: 18, height: 10, gridTemplateColumns: [summary.wins, summary.draws, summary.losses].map((v) => `${v}fr`).join(" ") }}
+          >
+            <span className="sl" />
+            <span className="sd" />
+            <span className="sv" />
           </div>
-          <div className="stat-tiles head-to-head-tiles">
-            <Tile value={String(summary.wins)} label={t("matches:h2h.tile.wins", { team: match.home_team })} />
-            <Tile value={String(summary.draws)} label={t("matches:h2h.tile.draws")} />
-            <Tile value={String(summary.losses)} label={t("matches:h2h.tile.wins", { team: match.away_team })} />
-            <Tile value={formatNumber(summary.goalsPerMatch, 1)} label={t("matches:h2h.tile.goalsPerMatch")} />
-            <Tile value={formatPercent(summary.over25, 0)} label={t("matches:h2h.tile.over25")} />
-            <Tile value={formatPercent(summary.btts, 0)} label={t("matches:h2h.tile.btts")} />
-            <Tile value={formatNumber(summary.cornersPerMatch, 1)} label={t("matches:h2h.tile.cornersPerMatch")} />
-            <Tile value={formatNumber(summary.cardsPerMatch, 1)} label={t("matches:h2h.tile.cardsPerMatch")} />
+          <div className="f-tiles" style={{ marginTop: 14 }}>
+            {tiles.map((tile) => (
+              <div key={tile.l} className="f-tile">
+                <b className="num">{tile.v}</b>
+                <span>{tile.l}</span>
+              </div>
+            ))}
           </div>
 
-          <table className="recent-table head-to-head-table">
-            <thead>
-              <tr>
-                <th>{t("matches:recent.column.date")}</th>
-                <th className="recent-home">
-                  <span className="recent-team-head">{t("matches:h2h.column.home")}</span>
-                </th>
-                <th className="recent-num">
-                  <span className="visually-hidden">{t("matches:recent.column.result")}</span>
-                </th>
-                <th className="recent-away">
-                  <span className="recent-team-head">{t("matches:h2h.column.away")}</span>
-                </th>
-                <th className="recent-num">{t("matches:recent.column.corners")}</th>
-                <th className="recent-num">{t("matches:recent.column.cards")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {views.map((v) => {
-                const m = v.match;
-                const winner = m.home_goals! > m.away_goals! ? "home" : m.home_goals! < m.away_goals! ? "away" : null;
-                const ht = m.home_ht_goals !== null && m.away_ht_goals !== null;
-                return (
-                  <tr key={m.id}>
-                    <td className="recent-date">
-                      {formatShortDate(m.date)}
-                      <span className="recent-season">
-                        {m.league_code === match.league_code ? formatSeason(m.season) : leagueName(m.league_code)}
+          <div
+            className="gt"
+            role="table"
+            aria-label={t("matches:detail.section.h2h.label")}
+            style={{ "--cols": "92px minmax(0, 1fr) 70px minmax(0, 1fr) 60px 50px", marginTop: 16 } as CSSProperties}
+          >
+            <div className="gr gh" role="row">
+              <span role="columnheader">{t("matches:recent.column.date")}</span>
+              <span className="r" role="columnheader">
+                {t("matches:h2h.column.home")}
+              </span>
+              <span className="c" role="columnheader">
+                <span className="vh">{t("matches:recent.column.result")}</span>
+              </span>
+              <span role="columnheader">{t("matches:h2h.column.away")}</span>
+              <span className="r" role="columnheader">
+                {t("matches:recent.column.corners")}
+              </span>
+              <span className="r" role="columnheader">
+                {t("matches:recent.column.cards")}
+              </span>
+            </div>
+            {views.map((v) => {
+              const m = v.match;
+              const winner = m.home_goals! > m.away_goals! ? "home" : m.home_goals! < m.away_goals! ? "away" : null;
+              const ht = m.home_ht_goals !== null && m.away_ht_goals !== null;
+              return (
+                <div key={m.id} className="gr" role="row">
+                  <span className="num" role="cell" style={{ whiteSpace: "nowrap" }}>
+                    {formatMatchDate(m.date)}
+                    <span className="f-sub">{m.league_code === match.league_code ? formatSeason(m.season) : leagueName(m.league_code)}</span>
+                  </span>
+                  <span role="cell" style={{ display: "flex", justifyContent: "flex-end" }}>
+                    <span className="f-team" style={{ fontWeight: winner === "home" ? 700 : 500 }}>
+                      {m.home_team}
+                      <Crest team={m.home_team} league={m.league_code} size={20} />
+                    </span>
+                  </span>
+                  <span className="c" role="cell">
+                    <Link className="f-score" to={matchPath(m.id)} title={t("matches:recent.seeMatch")}>
+                      {m.home_goals}-{m.away_goals}
+                    </Link>
+                    {ht && (
+                      <span className="f-sub" title={t("matches:h2h.halfTime")}>
+                        ({m.home_ht_goals}-{m.away_ht_goals})
                       </span>
-                    </td>
-                    <td className={winner === "home" ? "recent-home recent-winner" : "recent-home"}>
-                      <TeamName team={m.home_team} league={m.league_code} reverse />
-                    </td>
-                    <td className="recent-num recent-score">
-                      <Link to={matchPath(m.id)} title={t("matches:recent.seeMatch")}>
-                        {m.home_goals}-{m.away_goals}
-                      </Link>
-                      {ht && (
-                        <span className="recent-ht" title={t("matches:h2h.halfTime")}>
-                          ({m.home_ht_goals}-{m.away_ht_goals})
-                        </span>
-                      )}
-                    </td>
-                    <td className={winner === "away" ? "recent-away recent-winner" : "recent-away"}>
-                      <TeamName team={m.away_team} league={m.league_code} />
-                    </td>
-                    <td className="recent-num">{pair(m.home_stats?.corners, m.away_stats?.corners)}</td>
-                    <td className="recent-num">{pair(cards(m.home_stats), cards(m.away_stats))}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          <p className="small muted">{t("matches:h2h.legend")}</p>
+                    )}
+                  </span>
+                  <span role="cell">
+                    <span className="f-team" style={{ fontWeight: winner === "away" ? 700 : 500 }}>
+                      <Crest team={m.away_team} league={m.league_code} size={20} />
+                      {m.away_team}
+                    </span>
+                  </span>
+                  <span className="r" role="cell">
+                    {pair(m.home_stats?.corners, m.away_stats?.corners)}
+                  </span>
+                  <span className="r" role="cell">
+                    {pair(cards(m.home_stats), cards(m.away_stats))}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <p className="f-note" style={{ marginTop: 10 }}>
+            {t("matches:h2h.legend")}
+          </p>
         </>
       )}
-    </div>
+    </>
   );
 }
