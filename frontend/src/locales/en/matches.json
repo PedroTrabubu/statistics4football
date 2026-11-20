@@ -96,7 +96,31 @@
       "matches_one": "{{count}} match",
       "matches_other": "{{count}} matches",
       "hit": "✓ Hit",
-      "miss": "✗ Missed"
+      "miss": "✗ Missed",
+      "picks_one": "{{count}} pick",
+      "picks_other": "{{count}} picks"
+    },
+    "summary": {
+      "label": "Match summary",
+      "context": "Context",
+      "bestDc": "Best double chance",
+      "pickOfMatch": "Match pick",
+      "modelLeague": "<bold>{{p}}</bold> model · {{base}} league",
+      "predictability": "Match predictability",
+      "duel": "{{home}} more {{hp}} · {{away}} more {{ap}}",
+      "position": "place",
+      "pts_one": "{{count}} pt",
+      "pts_other": "{{count}} pts",
+      "places_one": "{{count}} place apart",
+      "places_other": "{{count}} places apart",
+      "formDir": "Last {{n}} · oldest to most recent →",
+      "statPrev": "{{label}} · pred. {{v}}",
+      "stat": {
+        "shots": "Shots",
+        "shots_on_target": "Shots on target",
+        "corners": "Corners",
+        "fouls": "Fouls"
+      }
     }
   },
   "winProb": {

@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, useEffect, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { ROUTES, refereePath } from "../lib/routes";
@@ -24,11 +24,13 @@ import { Crest } from "../components/s4f/Crest";
 import { MatchCard } from "../components/s4f/MatchCard";
 import { SeasonStatsSummary } from "../components/SeasonStatsSummary";
 import { StandingsBefore } from "../components/StandingsBefore";
+import { FichaSummary } from "../components/ficha/FichaSummary";
 import { EmptyView, ErrorView, LoadingView } from "../components/StatusView";
 import { StatsPanel } from "../components/StatsPanel";
 import { WinProbability } from "../components/WinProbability";
 import { formatCardTime, formatDateTime, formatFixed, formatMatchday, formatSeason, withPercent } from "../lib/format";
 import { CHAMPIONS_LEAGUE_CODE, leagueName, useSelectedLeagueCode } from "../lib/leagues";
+import { probablePicks } from "../lib/patterns";
 import { headToHeadSummary, outcomeOf, teamRecent } from "../lib/recentMatches";
 import { standingsBefore } from "../lib/standings";
 import { useApi } from "../lib/useApi";
@@ -103,6 +105,12 @@ export function MatchDetailPage() {
     [match?.league_id, match?.season],
   );
 
+  // Los picks del partido (como en su sección): para el resumen y el dato de la fila.
+  const picks = useMemo(
+    () => (match && history.data ? probablePicks(match, history.data.matches, undefined, history.data.context ?? []) : null),
+    [match, history.data],
+  );
+
   // Secciones abiertas; de inicio, solo «Otros partidos». Un enlace #sección
   // (desde Picks, Alta…) abre la suya.
   const [open, setOpen] = useState<string[]>([KEEP_OPEN]);
@@ -149,7 +157,9 @@ export function MatchDetailPage() {
           p: pctText(mp.p),
           outcome: mp.hit ? t("matches:detail.datum.hit") : t("matches:detail.datum.miss"),
         })
-      : t("matches:detail.datum.pick", { text: mp.text, p: pctText(mp.p) })
+      : [t("matches:detail.datum.pick", { text: mp.text, p: pctText(mp.p) }), picks ? t("matches:detail.datum.picks", { count: picks.length }) : null]
+          .filter(Boolean)
+          .join(" · ")
     : pick.data
       ? t("matches:detail.datum.pickNone")
       : "";
@@ -442,6 +452,20 @@ export function MatchDetailPage() {
           </span>
         </h1>
       </div>
+
+      <FichaSummary
+        match={match}
+        prediction={prediction ?? null}
+        matchPick={mp}
+        picks={picks}
+        history={history.data?.matches ?? null}
+        played={playedMatch}
+        forecasts={forecasts.data}
+        table={table}
+        recent={recent.data}
+        number={(sid) => (sections.some((s) => s.id === sid) ? number(sid) : "")}
+        onGo={(sid) => setOpen((now) => (now.includes(sid) ? now : [...now, sid]))}
+      />
 
       <nav className="snav" aria-label={t("matches:detail.sectionsLabel")}>
         <span className="snav-links">

@@ -99,7 +99,34 @@
       "matches_many": "{{count}} matchs",
       "matches_other": "{{count}} matchs",
       "hit": "✓ Réalisé",
-      "miss": "✗ Pas réalisé"
+      "miss": "✗ Pas réalisé",
+      "picks_one": "{{count}} sélection",
+      "picks_many": "{{count}} sélections",
+      "picks_other": "{{count}} sélections"
+    },
+    "summary": {
+      "label": "Résumé du match",
+      "context": "Contexte",
+      "bestDc": "Meilleure double chance",
+      "pickOfMatch": "Sélection du match",
+      "modelLeague": "<bold>{{p}}</bold> modèle · {{base}} ligue",
+      "predictability": "Prévisibilité du match",
+      "duel": "{{home}} en obtient plus {{hp}} · {{away}} en obtient plus {{ap}}",
+      "position": "place",
+      "pts_one": "{{count}} pt",
+      "pts_many": "{{count}} pts",
+      "pts_other": "{{count}} pts",
+      "places_one": "{{count}} place d’écart",
+      "places_many": "{{count}} places d’écart",
+      "places_other": "{{count}} places d’écart",
+      "formDir": "{{n}} derniers · du plus ancien au plus récent →",
+      "statPrev": "{{label}} · prév. {{v}}",
+      "stat": {
+        "shots": "Tirs",
+        "shots_on_target": "Tirs cadrés",
+        "corners": "Corners",
+        "fouls": "Fautes"
+      }
     }
   },
   "winProb": {
