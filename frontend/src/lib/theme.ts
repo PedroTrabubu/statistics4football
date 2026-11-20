@@ -11,7 +11,7 @@ export type Theme = "light" | "dark";
 export const THEME_STORAGE_KEY = "s4f-theme";
 
 /** Barra del navegador en el móvil: el lienzo de cada tema (tokens.css). */
-export const THEME_COLORS: Record<Theme, string> = { light: "#ffffff", dark: "#08090b" };
+export const THEME_COLORS: Record<Theme, string> = { light: "#ffffff", dark: "#131311" };
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 

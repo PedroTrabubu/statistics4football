@@ -19,7 +19,7 @@ export function ThemeSwitch() {
 
   return (
     <HeaderMenu
-      className="theme-switch"
+      className="hm"
       options={OPTIONS.map(({ value, Icon }) => ({
         value,
         label: t(`common:theme.option.${value}`),
@@ -28,7 +28,7 @@ export function ThemeSwitch() {
       value={current.value}
       onChange={setPreference}
       buttonLabel={label}
-      buttonContent={<current.Icon aria-hidden="true" />}
+      buttonContent={<current.Icon width={18} height={18} strokeWidth={2} aria-hidden="true" />}
       menuLabel={t("common:theme.menu")}
     />
   );

@@ -16,10 +16,14 @@
           pref === "dark" ||
           (pref !== "light" && !!window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-        document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#08090b" : "#ffffff");
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#131311" : "#ffffff");
       })();
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Archivo, la única familia de la web (frontend/DESIGN.md §2). -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Metadatos de la portada (/): es lo que leen buscadores y redes, que no
          ejecutan JavaScript. Las paginas de la herramienta cambian el titulo.

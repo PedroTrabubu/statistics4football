@@ -1,54 +1,63 @@
+import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { League } from "../api/types";
-import { leagueCountry, leagueName, leagueShortName, orderLeagues } from "../lib/leagues";
-import { LeagueLogo } from "./LeagueLogo";
+import { useLeagueBarSlot } from "../lib/leagueBar";
+import { leagueName, leagueShortName, orderLeagues } from "../lib/leagues";
 
-/** Botones grandes para elegir liga (LaLiga siempre primero). Con
- * `allowAll`, un boton mas para ver todas las ligas a la vez (value null). */
+/** Fila de ligas en texto, debajo del menú (frontend/DESIGN.md §4): la activa
+ * en negro con raya, el resto en gris; LaLiga siempre primero. Con
+ * `allowAll`, «Todas» para ver todas las ligas a la vez (value null).
+ * `aside` va a la derecha (la temporada). La página sigue mandando en el
+ * estado; la fila se pinta en el hueco del Layout. */
 export function LeagueSwitch({
   leagues,
   value,
   onChange,
   allowAll = false,
+  aside,
 }: {
   leagues: League[] | null;
   value: string | null;
   onChange: (code: string | null) => void;
   allowAll?: boolean;
+  aside?: ReactNode;
 }) {
   const { t } = useTranslation();
-  if (!leagues) return <div className="league-switch league-switch-loading" />;
+  const slot = useLeagueBarSlot();
+  if (!slot) return null;
 
-  return (
-    <div className="league-switch" role="group" aria-label={t("common:league.label")}>
-      {orderLeagues(leagues).map((league) => (
-        <button
-          key={league.id}
-          type="button"
-          aria-pressed={value === league.code}
-          className={value === league.code ? "league-button league-button-active" : "league-button"}
-          onClick={() => onChange(league.code)}
-        >
-          <LeagueLogo code={league.code} />
-          <span className="league-button-text">
-            <span className="league-button-name">
-              <span className="league-name-full">{leagueName(league.code)}</span>
-              <span className="league-name-short">{leagueShortName(league.code)}</span>
-            </span>
-            {leagueCountry(league.code) && <span className="league-button-country">{leagueCountry(league.code)}</span>}
-          </span>
-        </button>
-      ))}
-      {allowAll && (
-        <button
-          type="button"
-          aria-pressed={value === null}
-          className={value === null ? "league-button league-button-all league-button-active" : "league-button league-button-all"}
-          onClick={() => onChange(null)}
-        >
-          <span className="league-button-name">{leagues.length === 2 ? t("common:league.both") : t("common:league.all")}</span>
-        </button>
-      )}
-    </div>
+  return createPortal(
+    <div className="lgbar">
+      <div className="lgbar-in">
+        <div role="group" aria-label={t("common:league.label")}>
+          {leagues &&
+            orderLeagues(leagues).map((league) => (
+              <button
+                key={league.id}
+                type="button"
+                aria-pressed={value === league.code}
+                title={leagueName(league.code)}
+                className={value === league.code ? "lgc on" : "lgc"}
+                onClick={() => onChange(league.code)}
+              >
+                {leagueShortName(league.code)}
+              </button>
+            ))}
+          {leagues && allowAll && (
+            <button
+              type="button"
+              aria-pressed={value === null}
+              className={value === null ? "lgc on" : "lgc"}
+              onClick={() => onChange(null)}
+            >
+              {leagues.length === 2 ? t("common:league.both") : t("common:league.all")}
+            </button>
+          )}
+        </div>
+        {aside}
+      </div>
+    </div>,
+    slot,
   );
 }

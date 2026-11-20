@@ -11,5 +11,8 @@
   "referees": "Arbitres",
   "openMenu": "Ouvrir le menu",
   "closeMenu": "Fermer le menu",
-  "marketsGroup": "Marchés : {{group}}"
+  "marketsGroup": "Marchés : {{group}}",
+  "percentages": "Pourcentages",
+  "sections": "Rubriques",
+  "home": "Stats4Football, accueil"
 }

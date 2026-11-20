@@ -6,7 +6,6 @@ import { LEGACY_PATTERNS, LEGACY_ROUTES } from "./lib/legacyRoutes";
 import { ROUTES, ROUTE_PATTERNS, SHOW_BETTING } from "./lib/routes";
 import { GlossaryPage } from "./pages/GlossaryPage";
 import { HitRatePage } from "./pages/HitRatePage";
-import { LandingPage } from "./pages/LandingPage";
 import { MarketPage, RefereePage } from "./pages/MarketPage";
 import { MatchDetailPage } from "./pages/MatchDetailPage";
 import { MatchesPage } from "./pages/MatchesPage";
@@ -23,8 +22,8 @@ function App() {
   useTranslation();
   return (
     <Routes>
-      {/* La portada va sin el sidebar: es un escaparate, no la herramienta. */}
-      <Route index element={<LandingPage />} />
+      {/* Sin portada (frontend/DESIGN.md §5): la web abre en Partidos. */}
+      <Route index element={<Navigate to={ROUTES.matches} replace />} />
       <Route path={ROUTES.football} element={<Navigate to={ROUTES.matches} replace />} />
       <Route element={<Layout />}>
         <Route path={ROUTES.matches} element={<MatchesPage />} />

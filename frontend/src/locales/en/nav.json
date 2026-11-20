@@ -11,5 +11,8 @@
   "referees": "Referees",
   "openMenu": "Open menu",
   "closeMenu": "Close menu",
-  "marketsGroup": "Markets: {{group}}"
+  "marketsGroup": "Markets: {{group}}",
+  "percentages": "Percentages",
+  "sections": "Sections",
+  "home": "Stats4Football, home"
 }

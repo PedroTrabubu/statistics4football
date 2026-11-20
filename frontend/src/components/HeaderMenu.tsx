@@ -88,7 +88,7 @@ export function HeaderMenu<T extends string>({
       <button
         ref={buttonRef}
         type="button"
-        className="theme-switch-button"
+        className="ghost"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -100,7 +100,7 @@ export function HeaderMenu<T extends string>({
         {buttonContent}
       </button>
       {open && (
-        <div id={menuId} className="theme-menu" role="menu" aria-label={menuLabel} onKeyDown={onMenuKeyDown}>
+        <div id={menuId} className="hm-menu" role="menu" aria-label={menuLabel} onKeyDown={onMenuKeyDown}>
           {options.map((option, i) => {
             const checked = option.value === value;
             return (
@@ -113,12 +113,12 @@ export function HeaderMenu<T extends string>({
                 role="menuitemradio"
                 aria-checked={checked}
                 tabIndex={-1}
-                className="theme-menu-item"
+                className="hm-item"
                 onClick={() => choose(option.value)}
               >
                 {option.icon}
                 <span lang={option.lang}>{option.label}</span>
-                {checked && <IconTick className="theme-menu-tick" aria-hidden="true" />}
+                {checked && <IconTick className="hm-tick" aria-hidden="true" />}
               </button>
             );
           })}

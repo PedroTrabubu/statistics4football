@@ -9,6 +9,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "./styles/tokens.css";
 import "./index.css";
 import "./styles/redesign.css";
+import "./styles/s4f.css";
 
 // El idioma se fija antes del primer pintado: si no es el español, primero se
 // descargan sus textos.

@@ -45,7 +45,7 @@ describe("applyTheme", () => {
     document.head.innerHTML = '<meta name="theme-color" content="#ffffff" />';
     applyTheme("dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe("#08090b");
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe("#131311");
     applyTheme("light");
     expect(document.documentElement.dataset.theme).toBe("light");
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe("#ffffff");
