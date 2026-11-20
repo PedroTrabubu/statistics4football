@@ -1,15 +1,20 @@
-import { useEffect } from "react";
-import { Trans, useTranslation } from "react-i18next";
-import { Link, useSearchParams } from "react-router-dom";
-import { QUERY, ROUTES } from "../lib/routes";
-import { getLeagues } from "../api/client";
+import { type ReactNode, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
+import { getLeagueMatchdays, getLeagues } from "../api/client";
+import type { League } from "../api/types";
 import { LeagueSwitch } from "../components/LeagueSwitch";
 import { MatchdayBrowser } from "../components/MatchdayBrowser";
-import { NextMatchesCard } from "../components/NextMatchesCard";
+import { AccuracyCard, NextMatchCard } from "../components/MatchesHero";
 import { PageHero } from "../components/PageHero";
+import { formatSeason } from "../lib/format";
 import { leagueName, leagueParam, orderLeagues, parseLeagueParam, useSelectedLeagueCode } from "../lib/leagues";
+import { QUERY } from "../lib/routes";
 import { useApi } from "../lib/useApi";
 
+/** Partidos (frontend/DESIGN.md §5): cabecera con el próximo partido y el
+ * acierto del 1X2; la temporada en la fila de ligas; la jornada en una barra
+ * fija y sus partidos en tarjetas. Con «Todas», un bloque por liga. */
 export function MatchesPage() {
   const { t } = useTranslation();
   const [storedCode, setStoredCode] = useSelectedLeagueCode();
@@ -49,30 +54,76 @@ export function MatchesPage() {
     const next = code === null ? null : leagues?.find((l) => l.code === code);
     if (next !== undefined) writeParam(leagueParam(next));
   };
+  const leagueSwitch = (aside?: ReactNode) => (
+    <LeagueSwitch leagues={leagues} value={leagueCode} onChange={changeLeague} allowAll aside={aside} />
+  );
 
+  // La key reinicia temporada y jornada al cambiar de liga.
+  if (league) return <LeagueMatches key={league.id} league={league} leagueSwitch={leagueSwitch} />;
   return (
-    <div>
+    <>
+      <PageHero eyebrow={leagueCode === null ? t("common:league.all") : undefined} title={t("nav:matches")} lead={t("matches:page.lead")} />
+      {leagueSwitch()}
+      {leagues && leagueCode === null && orderLeagues(leagues).map((l) => <LeagueBlock key={l.id} league={l} />)}
+    </>
+  );
+}
+
+/** Selector de temporada (en la fila de ligas o en la cabecera de un bloque). */
+function SeasonSelect({ seasons, value, onChange }: { seasons: string[]; value: string; onChange: (season: string) => void }) {
+  const { t } = useTranslation();
+  return (
+    <select className="fld fld-s" aria-label={t("matches:browser.season")} value={value} onChange={(e) => onChange(e.target.value)}>
+      {seasons.map((s) => (
+        <option key={s} value={s}>
+          {t("matches:browser.seasonOption", { season: formatSeason(s) })}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/** Una liga: cabecera con sus dos fichas, temporada en la fila de ligas y la jornada. */
+function LeagueMatches({ league, leagueSwitch }: { league: League; leagueSwitch: (aside?: ReactNode) => ReactNode }) {
+  const { t } = useTranslation();
+  const [season, setSeason] = useState<string | undefined>(undefined);
+  const calendar = useApi(() => getLeagueMatchdays(league.id, season), [league.id, season]);
+  const info = calendar.data;
+  return (
+    <>
       <PageHero
-        eyebrow={leagueCode === null ? t("common:league.all") : leagueName(leagueCode)}
+        eyebrow={info?.season ? t("matches:page.kicker", { league: leagueName(league.code), season: formatSeason(info.season) }) : leagueName(league.code)}
         title={t("nav:matches")}
-        accentWords={0}
-        lead={
-          <p>
-            <Trans
-              i18nKey="matches:page.intro"
-              components={{ bold: <strong />, anchor: <Link to={ROUTES.glossary} /> }}
-            />
-          </p>
+        lead={t("matches:page.lead")}
+        aside={
+          <>
+            <NextMatchCard league={league} />
+            {info?.season && <AccuracyCard league={league} season={info.season} />}
+          </>
         }
-        aside={league ? <NextMatchesCard league={league} /> : undefined}
       />
+      {leagueSwitch(info?.season ? <SeasonSelect seasons={info.seasons} value={info.season} onChange={setSeason} /> : undefined)}
+      <div aria-hidden="true" style={{ height: 20 }} />
+      {/* La key vuelve a la jornada actual al cambiar de temporada. */}
+      <MatchdayBrowser key={info?.season ?? ""} league={league} calendar={calendar} />
+    </>
+  );
+}
 
-      <LeagueSwitch leagues={leagues} value={leagueCode} onChange={changeLeague} allowAll />
-
-      {/* La key reinicia temporada y jornada al cambiar de liga. */}
-      {league && <MatchdayBrowser key={league.id} league={league} />}
-      {leagues && leagueCode === null &&
-        orderLeagues(leagues).map((l) => <MatchdayBrowser key={l.id} league={l} showTitle />)}
-    </div>
+/** «Todas»: un bloque por liga con su nombre, su temporada y su jornada. */
+function LeagueBlock({ league }: { league: League }) {
+  const [season, setSeason] = useState<string | undefined>(undefined);
+  const calendar = useApi(() => getLeagueMatchdays(league.id, season), [league.id, season]);
+  const info = calendar.data;
+  return (
+    <section style={{ marginTop: 48 }} aria-label={leagueName(league.code)}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "10px 16px", paddingBottom: 10 }}>
+        <h2 className="cond" style={{ fontSize: 32, lineHeight: 1 }}>
+          {leagueName(league.code)}
+        </h2>
+        {info?.season && <SeasonSelect seasons={info.seasons} value={info.season} onChange={setSeason} />}
+      </div>
+      <MatchdayBrowser key={info?.season ?? ""} league={league} calendar={calendar} />
+    </section>
   );
 }

@@ -1,6 +1,8 @@
 {
   "page": {
-    "intro": "Calendrier et résultats de chaque journée. Ouvrez un match pour voir sa fiche : pourcentages, forme, arbitre et sélections."
+    "intro": "Calendrier et résultats de chaque journée. Ouvrez un match pour voir sa fiche : pourcentages, forme, arbitre et sélections.",
+    "lead": "Calendrier, résultats et le 1X2 du modèle. Touchez un match pour voir sa fiche.",
+    "kicker": "{{league}} · Saison {{season}}"
   },
   "detail": {
     "loading": "Chargement du match...",
@@ -510,7 +512,25 @@
     "matchday": "Journée",
     "next": "Journée suivante",
     "estimated": "Journées déduites des dates : la source de ce championnat ne les fournit pas et, lors des saisons avec beaucoup de reports, certaines peuvent ne pas correspondre à la numérotation officielle.",
-    "empty": "Aucun match chargé pour cette saison."
+    "empty": "Aucun match chargé pour cette saison.",
+    "theMatchday": "la journée {{n}}",
+    "backTo": "Revenir à {{label}}",
+    "choose": "Choisir la journée",
+    "menuHead_one": "Saison {{season}} · {{count}} journée",
+    "menuHead_many": "Saison {{season}} · {{count}} journées",
+    "menuHead_other": "Saison {{season}} · {{count}} journées",
+    "menuPlayed": "Matchs joués",
+    "menuCurrent": "Journée en cours",
+    "cellLabel": "{{label}} · {{range}} · {{played}}/{{total}} joués",
+    "playedAria": "{{played}} matchs joués sur {{total}}",
+    "favourite": "Favori {{hits}}/{{count}}",
+    "legend": {
+      "home": "Victoire à domicile",
+      "draw": "Nul",
+      "away": "Victoire à l’extérieur",
+      "hit": "Le favori s’est imposé",
+      "miss": "Raté"
+    }
   },
   "carousel": {
     "title": "Autres matchs de la journée {{n}}",
@@ -546,5 +566,16 @@
     "draw": "Nul",
     "aria": "{{home}} contre {{away}}",
     "probs": "Modèle : victoire à domicile {{home}}, nul {{draw}}, victoire à l’extérieur {{away}}"
+  },
+  "hero": {
+    "next": "Prochain match · {{day}}",
+    "nextAria": "{{home}} contre {{away}}, {{when}}. Voir la fiche",
+    "accuracy": "Réussite du 1X2 · {{season}}",
+    "accuracyCount": "{{hits}} sur {{count}}",
+    "played": "joués",
+    "accuracyTick": "Trait : le favori du marché, {{pct}}.",
+    "accuracyLink": "Voir dans Réussite",
+    "accuracyTitle": "Le résultat que le modèle jugeait le plus probable s’est produit dans {{hits}} matchs sur {{count}} de {{league}} {{season}} ; le favori des cotes, dans {{base}}.",
+    "accuracyTitleNoBase": "Le résultat que le modèle jugeait le plus probable s’est produit dans {{hits}} matchs sur {{count}} de {{league}} {{season}}."
   }
 }

@@ -1,6 +1,8 @@
 {
   "page": {
-    "intro": "Calendario y resultados de cada jornada. Entra en un partido para ver su ficha: porcentajes, forma, árbitro y picks."
+    "intro": "Calendario y resultados de cada jornada. Entra en un partido para ver su ficha: porcentajes, forma, árbitro y picks.",
+    "lead": "Calendario, resultados y el 1X2 del modelo. Pulsa un partido para ver su ficha.",
+    "kicker": "{{league}} · Temporada {{season}}"
   },
   "detail": {
     "loading": "Cargando partido...",
@@ -510,7 +512,25 @@
     "matchday": "Jornada",
     "next": "Jornada siguiente",
     "estimated": "Jornadas deducidas de las fechas: la fuente de esta liga no las da, y en temporadas con muchos aplazados alguna puede no coincidir con la oficial.",
-    "empty": "No hay partidos cargados para esta temporada."
+    "empty": "No hay partidos cargados para esta temporada.",
+    "theMatchday": "la jornada {{n}}",
+    "backTo": "Volver a {{label}}",
+    "choose": "Elegir jornada",
+    "menuHead_one": "Temporada {{season}} · {{count}} jornada",
+    "menuHead_many": "Temporada {{season}} · {{count}} jornadas",
+    "menuHead_other": "Temporada {{season}} · {{count}} jornadas",
+    "menuPlayed": "Partidos jugados",
+    "menuCurrent": "Jornada actual",
+    "cellLabel": "{{label}} · {{range}} · {{played}}/{{total}} jugados",
+    "playedAria": "{{played}} de {{total}} partidos jugados",
+    "favourite": "Favorito {{hits}}/{{count}}",
+    "legend": {
+      "home": "Gana el local",
+      "draw": "Empate",
+      "away": "Gana el visitante",
+      "hit": "El favorito se cumplió",
+      "miss": "No se cumplió"
+    }
   },
   "carousel": {
     "title": "Otros partidos de la jornada {{n}}",
@@ -546,5 +566,16 @@
     "draw": "Empate",
     "aria": "{{home}} contra {{away}}",
     "probs": "Modelo: gana el local {{home}}, empate {{draw}}, gana el visitante {{away}}"
+  },
+  "hero": {
+    "next": "Próximo partido · {{day}}",
+    "nextAria": "{{home}} contra {{away}}, {{when}}. Ver la ficha",
+    "accuracy": "Acierto del 1X2 · {{season}}",
+    "accuracyCount": "{{hits}} de {{count}}",
+    "played": "jugados",
+    "accuracyTick": "Raya: el favorito del mercado, {{pct}}.",
+    "accuracyLink": "Ver en Aciertos",
+    "accuracyTitle": "El resultado que el modelo veía más probable se cumplió en {{hits}} de {{count}} partidos de {{league}} {{season}}; el favorito de las cuotas, en el {{base}}.",
+    "accuracyTitleNoBase": "El resultado que el modelo veía más probable se cumplió en {{hits}} de {{count}} partidos de {{league}} {{season}}."
   }
 }

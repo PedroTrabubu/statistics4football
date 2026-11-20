@@ -1,0 +1,40 @@
+/* Partidos (frontend/DESIGN.md §5): reglas del tablero de Partidos que no son de la tarjeta. */
+.s4f .sw{display:inline-block;width:16px;height:8px;border-radius:2px}
+.s4f .stp.dis{opacity:.35;cursor:default}
+.s4f .stp.dis:hover{background:transparent}
+.s4f .jbtn{display:inline-flex;align-items:baseline;gap:10px;min-height:46px;padding:10px 12px 0;background:transparent;border:0;border-left:1px solid var(--rule);border-right:1px solid var(--rule);color:var(--ink);font:inherit;cursor:pointer}
+.s4f .jbtn:hover{background:var(--hover)}
+.s4f .jgrid{display:grid;grid-template-columns:repeat(8,44px);gap:4px}
+.s4f .jc{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0 0 4px;border:1px solid var(--rule);border-radius:3px;background:transparent;color:var(--ink);font:inherit;font-stretch:66%;font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;cursor:pointer}
+.s4f .jc:hover{border-color:var(--ink)}
+.s4f .jc::after{content:"";position:absolute;left:7px;bottom:6px;height:3px;width:calc((100% - 14px) * var(--w,0));background:currentColor;border-radius:2px}
+.s4f .jc.pend{color:var(--muted)}
+.s4f .jc.on,.s4f .jc.on:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.s4f .jc.cur::before{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--hit)}
+.s4f .prog{display:inline-flex;gap:3px}
+.s4f .prog > span{width:12px;height:12px;border-radius:2px;box-shadow:inset 0 0 0 1.5px var(--line);animation:s4-pop .4s cubic-bezier(.2,.7,.2,1) both}
+.s4f .prog > .p{background:var(--ink);box-shadow:none}
+.s4f .prog > .h{background:var(--hit);box-shadow:none}
+.s4f .prog > .m{background:var(--miss);box-shadow:none}
+.s4f .prog > span:nth-child(2){animation-delay:0.04s}
+.s4f .prog > span:nth-child(3){animation-delay:0.08s}
+.s4f .prog > span:nth-child(4){animation-delay:0.12s}
+.s4f .prog > span:nth-child(5){animation-delay:0.16s}
+.s4f .prog > span:nth-child(6){animation-delay:0.20s}
+.s4f .prog > span:nth-child(7){animation-delay:0.24s}
+.s4f .prog > span:nth-child(8){animation-delay:0.28s}
+.s4f .prog > span:nth-child(9){animation-delay:0.32s}
+.s4f .prog > span:nth-child(10){animation-delay:0.36s}
+.s4f .pop{animation:s4-pop .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}
+@media (prefers-reduced-motion: reduce){.s4f .prog > span,.s4f .pop{animation:none}}
+@media (min-width:960px){
+.s4f .vbar .vtab{min-height:36px;font-size:18px}
+.s4f .vbar .vtab.on::after{bottom:-9px;height:2px}
+.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .dseg button{min-height:34px;padding-top:2px;padding-bottom:2px}
+.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .jbtn{min-height:34px;padding:4px 12px 0}
+.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .jbtn > .cond{font-size:21px !important}
+.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .stp{min-height:32px;min-width:34px}
+.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .fld{min-height:34px}
+.s4f .gl-fb .gl-q input{min-height:36px}
+.s4f .fb .mchip{min-height:32px}
+}

@@ -219,6 +219,9 @@ apuestas, juego responsable) van al pie y, más adelante, a una página «Cómo 
 (córner + % + barra con raya del favorito del mercado); fila de ligas; barra fija con «‹ Jornada 13 · 20–23 nov ›»
 que abre una rejilla de 38 jornadas (raya = jugadas, punto = actual) y 10 cuadritos de progreso («x/10 jugados ·
 Favorito n/10»); leyenda del modelo; **tarjetas de partido**. Fuera «Programado/Jugado» y «vs».
+La temporada, en la fila de ligas (como en Porcentajes). «Todas»: un bloque por liga con su nombre, su temporada y su
+barra. Puesto de cada equipo = clasificación antes de la jornada (no en Champions). El acierto sale de Aciertos
+(`/hit-rate/slice`, `result_1x2`); sin datos, la ficha no se pinta.
 
 **Ficha del partido** (`/football/matches/:id`):
 - Cabecera común en una fila: escudo 64 · nombre (estrecha hasta 46 px) · hora/marcador · nombre · escudo; antetítulo

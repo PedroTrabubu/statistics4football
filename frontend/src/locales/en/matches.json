@@ -1,6 +1,8 @@
 {
   "page": {
-    "intro": "Fixtures and results for each matchday. Open a match to see its page: percentages, form, referee and picks."
+    "intro": "Fixtures and results for each matchday. Open a match to see its page: percentages, form, referee and picks.",
+    "lead": "Fixtures, results and the model’s 1X2. Tap a match to see its page.",
+    "kicker": "{{league}} · Season {{season}}"
   },
   "detail": {
     "loading": "Loading match...",
@@ -485,7 +487,24 @@
     "matchday": "Matchday",
     "next": "Next matchday",
     "estimated": "Matchdays inferred from the dates: this league's source doesn't provide them, and in seasons with many postponements some may not match the official numbering.",
-    "empty": "No matches loaded for this season."
+    "empty": "No matches loaded for this season.",
+    "theMatchday": "matchday {{n}}",
+    "backTo": "Back to {{label}}",
+    "choose": "Choose matchday",
+    "menuHead_one": "Season {{season}} · {{count}} matchday",
+    "menuHead_other": "Season {{season}} · {{count}} matchdays",
+    "menuPlayed": "Matches played",
+    "menuCurrent": "Current matchday",
+    "cellLabel": "{{label}} · {{range}} · {{played}}/{{total}} played",
+    "playedAria": "{{played}} of {{total}} matches played",
+    "favourite": "Favourite {{hits}}/{{count}}",
+    "legend": {
+      "home": "Home win",
+      "draw": "Draw",
+      "away": "Away win",
+      "hit": "The favourite came through",
+      "miss": "It did not"
+    }
   },
   "carousel": {
     "title": "Other matches in matchday {{n}}",
@@ -521,5 +540,16 @@
     "draw": "Draw",
     "aria": "{{home}} v {{away}}",
     "probs": "Model: home win {{home}}, draw {{draw}}, away win {{away}}"
+  },
+  "hero": {
+    "next": "Next match · {{day}}",
+    "nextAria": "{{home}} v {{away}}, {{when}}. See the match page",
+    "accuracy": "1X2 accuracy · {{season}}",
+    "accuracyCount": "{{hits}} of {{count}}",
+    "played": "played",
+    "accuracyTick": "Tick: the market favourite, {{pct}}.",
+    "accuracyLink": "See in Accuracy",
+    "accuracyTitle": "The result the model rated most likely happened in {{hits}} of {{count}} matches of {{league}} {{season}}; the odds favourite, in {{base}}.",
+    "accuracyTitleNoBase": "The result the model rated most likely happened in {{hits}} of {{count}} matches of {{league}} {{season}}."
   }
 }
