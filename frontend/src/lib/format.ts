@@ -113,6 +113,24 @@ export function formatDate(iso: string): string {
   });
 }
 
+/** «sáb, 21 nov»: el día en la tarjeta de partido. */
+export function formatCardDay(iso: string): string {
+  const date = parseApiDate(iso);
+  return date.toLocaleDateString(currentLocale(), {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    ...(isTimeUnknown(date) ? { timeZone: "UTC" } : {}),
+  });
+}
+
+/** «21:00» en la tarjeta de partido; null si la hora aún no se conoce. */
+export function formatCardTime(iso: string): string | null {
+  const date = parseApiDate(iso);
+  if (isTimeUnknown(date)) return null;
+  return date.toLocaleTimeString(currentLocale(), { hour: "2-digit", minute: "2-digit" });
+}
+
 /** 2 nov 2026: la fecha de cada partido en las listas del rediseño. */
 export function formatMatchDate(iso: string): string {
   return parseApiDate(iso).toLocaleDateString(currentLocale(), { day: "numeric", month: "short", year: "numeric" });

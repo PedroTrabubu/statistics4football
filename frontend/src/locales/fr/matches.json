@@ -10,8 +10,8 @@
     "sectionsLabel": "Sections du match",
     "section": {
       "probabilities": {
-        "label": "Pourcentages du résultat",
-        "short": "Pourcentages"
+        "label": "Résultat",
+        "short": "Résultat"
       },
       "standings": {
         "label": "Classement",
@@ -19,27 +19,32 @@
       },
       "stats": {
         "label": "Statistiques du match",
-        "short": "Statistiques"
+        "short": "Statistiques",
+        "labelPredicted": "Statistiques prévues"
       },
       "form": {
-        "label": "Forme récente",
+        "label": "Forme",
         "short": "Forme"
       },
       "h2h": {
         "label": "Confrontations directes",
-        "short": "Face-à-face"
+        "short": "Confrontations"
       },
       "referee": {
         "label": "Arbitre",
         "short": "Arbitre"
       },
       "picks": {
-        "label": "Sélections très probables",
+        "label": "Sélections",
         "short": "Sélections"
       },
       "otherMatches": {
         "label": "Autres matchs",
         "short": "Autres matchs"
+      },
+      "season": {
+        "label": "Saison",
+        "short": "Saison"
       }
     },
     "statsLoading": "Calcul des statistiques...",
@@ -55,7 +60,47 @@
     "refereeNamed": "Arbitre : <anchor>{{name}}</anchor>",
     "refereeLinkTitle": "Voir ses statistiques dans Arbitres",
     "picksTitle": "Sélections très probables",
-    "matchStatsTitle": "Statistiques du match"
+    "matchStatsTitle": "Statistiques du match",
+    "backTo": "← Matchs · {{matchday}}",
+    "group": {
+      "model": "Prédictions du modèle",
+      "context": "Contexte du match",
+      "more": "Plus de la journée"
+    },
+    "expandAll": "Tout déplier",
+    "collapseAll": "Tout replier",
+    "datum": {
+      "probs": "Victoire {{home}} {{ph}} · Nul {{pd}} · Victoire {{away}} {{pa}}",
+      "pick": "Sélection du match : {{text}} · {{p}}",
+      "pickPlayed": "Sélection du match : {{text}} · {{p}} · {{outcome}}",
+      "pickNone": "Pas de sélection du match",
+      "predicted": "Prévu : {{list}}",
+      "played": "Dans le match : {{list}}",
+      "stat": {
+        "shots": "{{v}} tirs",
+        "shots_on_target": "{{v}} tirs cadrés",
+        "corners": "{{v}} corners",
+        "fouls": "{{v}} fautes"
+      },
+      "standings": "{{hp}}e {{home}} · {{ap}}e {{away}} · {{gap}}",
+      "level": "À égalité",
+      "points_one": "{{count}} point",
+      "points_many": "{{count}} points",
+      "points_other": "{{count}} points",
+      "record": "{{w}}V {{d}}N {{l}}D",
+      "form": "{{home}} {{hr}} · {{away}} {{ar}} ({{n}} derniers)",
+      "h2h_one": "{{w}} victoire(s) {{home}} · {{d}} nul(s) · {{l}} victoire(s) {{away}} ({{count}} match)",
+      "h2h_many": "{{w}} victoire(s) {{home}} · {{d}} nul(s) · {{l}} victoire(s) {{away}} ({{count}} matchs)",
+      "h2h_other": "{{w}} victoire(s) {{home}} · {{d}} nul(s) · {{l}} victoire(s) {{away}} ({{count}} matchs)",
+      "h2hNone": "Aucune confrontation précédente",
+      "season": "Points par match : {{home}} · {{away}}",
+      "refereeNone": "Pas encore désigné",
+      "matches_one": "{{count}} match",
+      "matches_many": "{{count}} matchs",
+      "matches_other": "{{count}} matchs",
+      "hit": "✓ Réalisé",
+      "miss": "✗ Pas réalisé"
+    }
   },
   "winProb": {
     "title": "Pourcentages du résultat",
@@ -413,5 +458,13 @@
       "draw": "Nul",
       "loss": "Défaite"
     }
+  },
+  "card": {
+    "position": "{{n}}e",
+    "final": "Terminé",
+    "tbd": "À fixer",
+    "draw": "Nul",
+    "aria": "{{home}} contre {{away}}",
+    "probs": "Modèle : victoire à domicile {{home}}, nul {{draw}}, victoire à l’extérieur {{away}}"
   }
 }

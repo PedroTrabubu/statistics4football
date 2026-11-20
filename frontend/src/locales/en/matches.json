@@ -10,8 +10,8 @@
     "sectionsLabel": "Match sections",
     "section": {
       "probabilities": {
-        "label": "Result percentages",
-        "short": "Percentages"
+        "label": "Result",
+        "short": "Result"
       },
       "standings": {
         "label": "Standings",
@@ -19,27 +19,32 @@
       },
       "stats": {
         "label": "Match stats",
-        "short": "Stats"
+        "short": "Stats",
+        "labelPredicted": "Predicted stats"
       },
       "form": {
-        "label": "Recent form",
+        "label": "Form",
         "short": "Form"
       },
       "h2h": {
-        "label": "Head-to-head",
-        "short": "H2H"
+        "label": "Head to head",
+        "short": "Head to head"
       },
       "referee": {
         "label": "Referee",
         "short": "Referee"
       },
       "picks": {
-        "label": "Very likely picks",
+        "label": "Picks",
         "short": "Picks"
       },
       "otherMatches": {
         "label": "Other matches",
         "short": "Other matches"
+      },
+      "season": {
+        "label": "Season",
+        "short": "Season"
       }
     },
     "statsLoading": "Calculating statistics...",
@@ -55,7 +60,44 @@
     "refereeNamed": "Referee: <anchor>{{name}}</anchor>",
     "refereeLinkTitle": "See their stats in Referees",
     "picksTitle": "Very likely picks",
-    "matchStatsTitle": "Match stats"
+    "matchStatsTitle": "Match stats",
+    "backTo": "← Matches · {{matchday}}",
+    "group": {
+      "model": "Model predictions",
+      "context": "Match context",
+      "more": "More from the matchday"
+    },
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "datum": {
+      "probs": "{{home}} win {{ph}} · Draw {{pd}} · {{away}} win {{pa}}",
+      "pick": "Match pick: {{text}} · {{p}}",
+      "pickPlayed": "Match pick: {{text}} · {{p}} · {{outcome}}",
+      "pickNone": "No match pick",
+      "predicted": "Predicted: {{list}}",
+      "played": "In the match: {{list}}",
+      "stat": {
+        "shots": "{{v}} shots",
+        "shots_on_target": "{{v}} shots on target",
+        "corners": "{{v}} corners",
+        "fouls": "{{v}} fouls"
+      },
+      "standings": "{{hp}}. {{home}} · {{ap}}. {{away}} · {{gap}}",
+      "level": "Level on points",
+      "points_one": "{{count}} point",
+      "points_other": "{{count}} points",
+      "record": "{{w}}W {{d}}D {{l}}L",
+      "form": "{{home}} {{hr}} · {{away}} {{ar}} (last {{n}})",
+      "h2h_one": "{{w}} {{home}} wins · {{d}} draws · {{l}} {{away}} wins ({{count}} match)",
+      "h2h_other": "{{w}} {{home}} wins · {{d}} draws · {{l}} {{away}} wins ({{count}} matches)",
+      "h2hNone": "No previous meetings",
+      "season": "Points per game: {{home}} · {{away}}",
+      "refereeNone": "Not appointed yet",
+      "matches_one": "{{count}} match",
+      "matches_other": "{{count}} matches",
+      "hit": "✓ Hit",
+      "miss": "✗ Missed"
+    }
   },
   "winProb": {
     "title": "Result percentages",
@@ -399,5 +441,13 @@
       "draw": "Draw",
       "loss": "Loss"
     }
+  },
+  "card": {
+    "position": "{{n}}.",
+    "final": "FT",
+    "tbd": "TBC",
+    "draw": "Draw",
+    "aria": "{{home}} v {{away}}",
+    "probs": "Model: home win {{home}}, draw {{draw}}, away win {{away}}"
   }
 }
