@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Match, MatchResult } from "../api/types";
 import { currentLocale } from "../i18n";
@@ -17,7 +17,7 @@ import {
   type Forecast,
   type StatKey,
 } from "../lib/statsPredictor";
-import { CompareRow, CompareTable } from "./CompareRows";
+import { CmpHead, CmpRow } from "./ficha/Compare";
 import { ErrorView, LoadingView } from "./StatusView";
 
 /** Decimales de cada cifra: el xG, con dos; el resto de estimaciones, con una. */
@@ -39,19 +39,12 @@ const isTotal = (key: StatKey) => key !== "xg" && key !== "red_cards";
 /** Las estadísticas que da el predictor: las que pasaron su evaluación y tienen estimación. */
 const predicted = (forecasts: Forecasts | null) => STAT_KEYS.filter((key) => EVALUATION[key].shown && forecasts?.[key]);
 
-/** Botón que abre o cierra lo del predictor (`controls`: lo que muestra). */
-function PredictorToggle({ open, controls, label, onToggle }: { open: boolean; controls: string; label: string; onToggle: () => void }) {
+/** Chevron de los botones que despliegan. */
+function Chev({ open }: { open: boolean }) {
   return (
-    <button
-      type="button"
-      className="next-compare-toggle"
-      aria-expanded={open}
-      aria-controls={open ? controls : undefined}
-      onClick={onToggle}
-    >
-      <span>{label}</span>
-      <span className="next-compare-chevron" aria-hidden="true" />
-    </button>
+    <svg className={open ? "chev up" : "chev"} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
   );
 }
 
@@ -60,11 +53,20 @@ function PredictedLabel({ statKey }: { statKey: StatKey }) {
   const { t } = useTranslation();
   return (
     <>
-      {t(`matches:matchStats.stat.${statKey}`)}
-      <span className="predictor-error" title={t("matches:predictor.errorTitle")}>
+      {t(`matches:matchStats.stat.${statKey}`)}{" "}
+      <span className="f-note num" title={t("matches:predictor.errorTitle")}>
         {t("matches:predictor.errorValue", { value: formatFixed(EVALUATION[statKey].mae, DIGITS[statKey]) })}
       </span>
     </>
+  );
+}
+
+/** Un párrafo de nota del predictor, como en el mockup. */
+function Note({ children }: { children: ReactNode }) {
+  return (
+    <p className="f-note" style={{ marginTop: 8, maxWidth: 900 }}>
+      {children}
+    </p>
   );
 }
 
@@ -87,7 +89,7 @@ function PredictorNotes({ match, forecasts }: { match: Match; forecasts: Forecas
   return (
     <>
       {sample && (
-        <p className="small muted">
+        <Note>
           {t(sample.scope === "all" ? "matches:predictor.sampleAll" : "matches:predictor.sample", {
             homeTeam: match.home_team,
             home: sample.homeMatches,
@@ -95,17 +97,17 @@ function PredictorNotes({ match, forecasts }: { match: Match; forecasts: Forecas
             away: sample.awayMatches,
           })}
           {sampleTier(Math.min(sample.homeMatches, sample.awayMatches)) === "low" && ` ${t("matches:predictor.lowSample")}`}
-        </p>
+        </Note>
       )}
       {withReferee.length > 0 && (
-        <p className="small muted">
+        <Note>
           {refereeFactor && match.referee
             ? t("matches:predictor.refereeBase", { name: match.referee, matches: refereeFactor.matches })
             : t("matches:predictor.needsReferee")}
-        </p>
+        </Note>
       )}
       {gains.length > 0 && (
-        <p className="small muted">
+        <Note>
           {t("matches:predictor.errorNote", {
             from: formatSeason(EVALUATION_SEASONS[0]),
             to: formatSeason(EVALUATION_SEASONS[EVALUATION_SEASONS.length - 1]),
@@ -113,28 +115,27 @@ function PredictorNotes({ match, forecasts }: { match: Match; forecasts: Forecas
             min: pct(Math.min(...gains)),
             max: pct(Math.max(...gains)),
           })}
-        </p>
+        </Note>
       )}
       {excluded.length > 0 && (
-        <p className="small muted">
+        <Note>
           {t("matches:predictor.excluded", { stats: list(excluded) })}
           {excluded.some((key) => CARD_KEYS.includes(key as CardKey)) && ` ${t("matches:predictor.excludedReferee")}`}
-        </p>
+        </Note>
       )}
     </>
   );
 }
 
-/** Lo que hizo cada equipo en el partido ya jugado, en espejo: solo las
- * estadísticas que hay de los dos (el xG, solo en las cinco grandes ligas).
- * Arriba, los totales del partido. `estimates`: lo que estimaba el predictor
- * antes del partido (guardado en el backend); con ello, el botón lo pone debajo
- * de cada cifra (en los totales, con la diferencia). null: sin predictor (la
- * Champions) o aún sin calcular. */
+/** 03 · Estadísticas de un partido ya jugado (frontend/DESIGN.md §5): los
+ * totales del partido arriba y lo de cada equipo en espejo, solo con lo que
+ * hay de los dos (el xG, solo en las cinco grandes ligas). `estimates`: lo que
+ * estimaba el predictor antes del partido (guardado en el backend); el botón
+ * lo pone junto a cada cifra y, en los totales, con la diferencia. null: sin
+ * predictor (la Champions) o aún sin calcular. */
 export function MatchStatsTable({ match, played, estimates }: { match: Match; played: MatchResult; estimates: Forecasts | null }) {
   const { t } = useTranslation();
   const [compare, setCompare] = useState(false);
-  const tableId = useId();
   // Lo previsto, en los totales y por equipo, solo al abrir el botón.
   const forecasts = compare ? estimates : null;
   const rows = STAT_KEYS.map((key) => ({
@@ -144,56 +145,49 @@ export function MatchStatsTable({ match, played, estimates }: { match: Match; pl
     forecast: forecasts && EVALUATION[key].shown ? forecasts[key] : null,
   })).filter((r) => r.home !== null && r.away !== null);
   const show = (key: StatKey, value: number) => (key === "xg" ? formatFixed(value, 2) : String(value));
-  const cell = (key: StatKey, value: number, estimate: number | undefined) =>
-    estimate === undefined ? (
-      show(key, value)
-    ) : (
-      <>
-        {show(key, value)}
-        <span className="match-stat-predicted">
-          <span className="visually-hidden">{t("matches:matchStats.predictedLabel")} </span>
+  const cell = (key: StatKey, value: number, estimate: number | undefined) => (
+    <>
+      {show(key, value)}
+      {estimate !== undefined && (
+        <small className="cmp-p">
+          <span className="vh">{t("matches:matchStats.predictedLabel")} </span>
           {formatFixed(estimate, DIGITS[key])}
-        </span>
-      </>
-    );
-
+        </small>
+      )}
+    </>
+  );
   const totals = rows.filter((r) => isTotal(r.key));
   const signed = (x: number) => `${x > 0 ? "+" : x < 0 ? "−" : "±"}${formatFixed(Math.abs(x), 1)}`;
 
-  if (rows.length === 0) return <p className="muted">{t("matches:matchStats.none")}</p>;
+  if (rows.length === 0) return <p className="f-note">{t("matches:matchStats.none")}</p>;
   return (
     <>
       {totals.length > 0 && (
-        <div className="stat-tiles predictor-totals">
+        <div className="f-tiles" style={{ marginTop: 16 }}>
           {totals.map((r) => {
             const real = r.home! + r.away!;
-            const f = forecasts && EVALUATION[r.key].shown ? forecasts[r.key] : null;
+            const f = r.forecast;
             return (
-              <div key={r.key} className="stat-tile">
-                <span className="stat-tile-value">{real}</span>
-                <span className="stat-tile-label">{t("matches:matchStats.total", { stat: t(`matches:matchStats.stat.${r.key}`) })}</span>
+              <div key={r.key} className="f-tile">
+                <b className="num">{real}</b>
+                <span>{t("matches:matchStats.total", { stat: t(`matches:matchStats.stat.${r.key}`) })}</span>
                 {f && (
-                  <span className="stat-tile-predicted">
+                  <em>
                     {t("matches:matchStats.totalPredicted", {
                       value: formatFixed(f.home + f.away, DIGITS[r.key]),
                       diff: signed(real - (f.home + f.away)),
                     })}
-                  </span>
+                  </em>
                 )}
               </div>
             );
           })}
         </div>
       )}
-      <CompareTable
-        id={tableId}
-        homeTeam={match.home_team}
-        awayTeam={match.away_team}
-        league={match.league_code}
-        caption={t("matches:matchStats.caption", { home: match.home_team, away: match.away_team })}
-      >
+      <div role="group" aria-label={t("matches:matchStats.caption", { home: match.home_team, away: match.away_team })}>
+        <CmpHead home={match.home_team} away={match.away_team} league={match.league_code} />
         {rows.map((r) => (
-          <CompareRow
+          <CmpRow
             key={r.key}
             label={r.forecast ? <PredictedLabel statKey={r.key} /> : t(`matches:matchStats.stat.${r.key}`)}
             home={cell(r.key, r.home!, r.forecast?.home)}
@@ -201,33 +195,34 @@ export function MatchStatsTable({ match, played, estimates }: { match: Match; pl
             values={[r.home, r.away]}
           />
         ))}
-      </CompareTable>
+      </div>
       {estimates && (
-        <div className="stats-predictor">
-          <PredictorToggle
-            open={compare}
-            controls={tableId}
-            label={t("matches:matchStats.compareButton")}
-            onToggle={() => setCompare((v) => !v)}
-          />
+        <>
+          <button className="ghost" type="button" aria-expanded={compare} onClick={() => setCompare((v) => !v)} style={{ marginTop: 14 }}>
+            {t("matches:matchStats.compareButton")}
+            <Chev open={compare} />
+          </button>
           {forecasts &&
             (predicted(forecasts).length === 0 ? (
-              <p className="small muted">{t("matches:matchStats.noPrediction")}</p>
+              <Note>{t("matches:matchStats.noPrediction")}</Note>
             ) : (
               <>
-                <p className="small muted">{t("matches:matchStats.compareIntro")}</p>
+                <Note>{t("matches:matchStats.compareIntro")}</Note>
                 <PredictorNotes match={match} forecasts={forecasts} />
               </>
             ))}
-        </div>
+        </>
       )}
-      <p className="small muted">{t("matches:matchStats.source")}</p>
+      <p className="f-note" style={{ marginTop: 12 }}>
+        {t("matches:matchStats.source")}
+      </p>
     </>
   );
 }
 
-/** Partido por jugar: lo que estima el predictor (guardado en el backend), solo
- * con las estadísticas que pasaron su evaluación y cada una con su error medio. */
+/** 03 · Estadísticas previstas de un partido por jugar: lo que estima el
+ * predictor (guardado en el backend), solo con las estadísticas que pasaron
+ * su evaluación y cada una con su error medio. */
 export function StatsPredictor({
   match,
   data,
@@ -240,50 +235,45 @@ export function StatsPredictor({
   error: string | null;
 }) {
   const { t } = useTranslation();
-  // Abierto siempre, como el resto de bloques de la ficha.
   const forecasts = data?.stats ?? null;
   const shown = predicted(forecasts);
   const totals = shown.filter(isTotal);
 
   return (
-    <div className="stats-predictor">
-      {/* Que no se confunda con datos reales: una línea como las de los demás bloques, con su etiqueta. */}
-      <p className="muted predictor-lead">
-        <span className="match-meta-chip predictor-chip">{t("matches:predictor.badge")}</span>
-        {t("matches:predictor.notReal")}
+    <>
+      {/* Que no se confunda con datos reales. */}
+      <p style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 12px", marginTop: 10 }}>
+        <span className="f-tagk">{t("matches:predictor.badge")}</span>
+        <span className="f-lead">{t("matches:predictor.notReal")}</span>
       </p>
       {loading && !data && <LoadingView label={t("matches:predictor.loading")} />}
       {error && <ErrorView message={t("matches:predictor.loadError", { error })} />}
       {data && shown.length === 0 && (
-        <p className="muted">{t(data.status === "not_generated" ? "matches:predictor.notGenerated" : "matches:predictor.noData")}</p>
+        <p className="f-note" style={{ marginTop: 12 }}>
+          {t(data.status === "not_generated" ? "matches:predictor.notGenerated" : "matches:predictor.noData")}
+        </p>
       )}
       {forecasts && shown.length > 0 && (
         <>
           {totals.length > 0 && (
-            <div className="stat-tiles predictor-totals">
+            <div className="f-tiles" style={{ marginTop: 16 }}>
               {totals.map((key) => {
                 const f = forecasts[key]!;
                 return (
-                  <div key={key} className="stat-tile">
-                    <span className="stat-tile-value">{formatFixed(f.home + f.away, DIGITS[key])}</span>
-                    <span className="stat-tile-label">
-                      {t("matches:predictor.total", { stat: t(`matches:matchStats.stat.${key}`) })}
-                    </span>
+                  <div key={key} className="f-tile">
+                    <b className="num">{formatFixed(f.home + f.away, DIGITS[key])}</b>
+                    <span>{t("matches:predictor.total", { stat: t(`matches:matchStats.stat.${key}`) })}</span>
                   </div>
                 );
               })}
             </div>
           )}
-          <CompareTable
-            homeTeam={match.home_team}
-            awayTeam={match.away_team}
-            league={match.league_code}
-            caption={t("matches:predictor.caption", { home: match.home_team, away: match.away_team })}
-          >
+          <div role="group" aria-label={t("matches:predictor.caption", { home: match.home_team, away: match.away_team })}>
+            <CmpHead home={match.home_team} away={match.away_team} league={match.league_code} />
             {shown.map((key) => {
               const f = forecasts[key]!;
               return (
-                <CompareRow
+                <CmpRow
                   key={key}
                   label={<PredictedLabel statKey={key} />}
                   home={formatFixed(f.home, DIGITS[key])}
@@ -292,14 +282,14 @@ export function StatsPredictor({
                 />
               );
             })}
-          </CompareTable>
-          <details className="predictor-how">
+          </div>
+          <details className="f-det" style={{ marginTop: 14 }}>
             <summary>{t("matches:predictor.how")}</summary>
-            <p className="small muted">{t("matches:predictor.intro")}</p>
+            <Note>{t("matches:predictor.intro")}</Note>
             <PredictorNotes match={match} forecasts={forecasts} />
           </details>
         </>
       )}
-    </div>
+    </>
   );
 }
