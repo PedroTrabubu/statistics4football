@@ -266,7 +266,12 @@
         "letter": "E"
       }
     },
-    "seeMatch": "Voir le match"
+    "seeMatch": "Voir le match",
+    "titleN_one": "Dernier match",
+    "titleN_many": "{{count}} derniers matchs",
+    "titleN_other": "{{count}} derniers matchs",
+    "stripOrder": "Carrés : du plus ancien au plus récent.",
+    "tableLabel": "Derniers matchs de {{team}}"
   },
   "h2h": {
     "none": "Aucune confrontation précédente enregistrée entre les deux équipes.",
@@ -392,7 +397,10 @@
       "not_generated": "{{team}} : pas encore calculé pour ce match."
     },
     "noDiscipline": "Pas encore de données de corners ni de cartons pour ces équipes sur la période analysée.",
-    "caption": "Forme récente de {{home}} et {{away}}"
+    "caption": "Forme récente de {{home}} et {{away}}",
+    "compareTitle_one": "Comparatif · dernier match",
+    "compareTitle_many": "Comparatif · {{count}} derniers matchs",
+    "compareTitle_other": "Comparatif · {{count}} derniers matchs"
   },
   "matchStats": {
     "caption": "Statistiques de {{home}} et {{away}} dans le match",

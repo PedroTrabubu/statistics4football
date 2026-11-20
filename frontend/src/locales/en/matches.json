@@ -253,7 +253,11 @@
         "letter": "A"
       }
     },
-    "seeMatch": "View match"
+    "seeMatch": "View match",
+    "titleN_one": "Last match",
+    "titleN_other": "Last {{count}} matches",
+    "stripOrder": "Squares: oldest to most recent.",
+    "tableLabel": "Last matches of {{team}}"
   },
   "h2h": {
     "none": "No previous meetings recorded between the two teams.",
@@ -370,7 +374,9 @@
       "not_generated": "{{team}}: not calculated yet for this match."
     },
     "noDiscipline": "No corner or card data yet for these teams in the range analysed.",
-    "caption": "Recent form of {{home}} and {{away}}"
+    "caption": "Recent form of {{home}} and {{away}}",
+    "compareTitle_one": "Comparison · last match",
+    "compareTitle_other": "Comparison · last {{count}} matches"
   },
   "matchStats": {
     "caption": "{{home}} and {{away}} stats in the match",

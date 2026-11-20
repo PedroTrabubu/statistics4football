@@ -266,7 +266,12 @@
         "letter": "F"
       }
     },
-    "seeMatch": "Ver el partido"
+    "seeMatch": "Ver el partido",
+    "titleN_one": "Último partido",
+    "titleN_many": "Últimos {{count}} partidos",
+    "titleN_other": "Últimos {{count}} partidos",
+    "stripOrder": "Cuadritos: del más antiguo al más reciente.",
+    "tableLabel": "Últimos partidos de {{team}}"
   },
   "h2h": {
     "none": "Sin enfrentamientos previos registrados entre los dos equipos.",
@@ -392,7 +397,10 @@
       "not_generated": "{{team}}: aún sin calcular para este partido."
     },
     "noDiscipline": "Sin datos de corners/tarjetas todavía para estos equipos en el rango analizado.",
-    "caption": "Forma reciente de {{home}} y {{away}}"
+    "caption": "Forma reciente de {{home}} y {{away}}",
+    "compareTitle_one": "Comparativa · último partido",
+    "compareTitle_many": "Comparativa · últimos {{count}} partidos",
+    "compareTitle_other": "Comparativa · últimos {{count}} partidos"
   },
   "matchStats": {
     "caption": "Estadísticas de {{home}} y {{away}} en el partido",

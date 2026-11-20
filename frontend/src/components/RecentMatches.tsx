@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { matchPath } from "../lib/routes";
 import type { Match, MatchRecent } from "../api/types";
-import { formatNumber, formatPercent, formatSeason, formatShortDate } from "../lib/format";
+import { formatMatchDate, formatNumber, formatPercent, formatSeason, formatShortDate } from "../lib/format";
 import { leagueName } from "../lib/leagues";
 import { cards, type TeamMatchView } from "../lib/markets";
 import {
@@ -16,6 +16,7 @@ import {
   type Venue,
 } from "../lib/recentMatches";
 import { LeagueLogo } from "./LeagueLogo";
+import { Crest } from "./s4f/Crest";
 import { TeamName } from "./TeamCrest";
 
 type Scope = "all" | "venue";
@@ -67,6 +68,25 @@ function OtherLeague({ code, current }: { code: string; current: string }) {
   );
 }
 
+/** Botones Todos / en casa-fuera (o «En casa de…») como el seg del rediseño. */
+function ScopeSeg({ scope, onChange, venueLabel, label }: { scope: Scope; onChange: (scope: Scope) => void; venueLabel: string; label: string }) {
+  const { t } = useTranslation();
+  const tab = (value: Scope, text: string) => (
+    <button type="button" className={scope === value ? "on" : undefined} aria-pressed={scope === value} onClick={() => onChange(value)}>
+      {text}
+    </button>
+  );
+  return (
+    <div className="seg" role="group" aria-label={label}>
+      {tab("all", t("matches:recent.scopeAll"))}
+      {tab("venue", venueLabel)}
+    </div>
+  );
+}
+
+const RES_CLASS = { W: "f-res w", D: "f-res d", L: "f-res l" } as const;
+const SQ_CLASS = { W: "f-sq w", D: "f-sq d", L: "f-sq l" } as const;
+
 function TeamRecentList({
   team,
   views,
@@ -84,93 +104,103 @@ function TeamRecentList({
   const place = venue ?? "all";
 
   return (
-    <div className="recent-team">
-      <h3 className="recent-team-header">
-        <TeamName team={team} league={league} size="md" />
-      </h3>
-      {views.length === 0 ? (
-        <p className="small muted">{t(`matches:recent.none.${place}`)}</p>
-      ) : (
-        <>
-          <p className="small muted recent-record">
+    <div style={{ flex: "1 1 480px", minWidth: 0 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px 12px", paddingBottom: 10 }}>
+        <span className="f-team" style={{ fontSize: 18, fontWeight: 700 }}>
+          <Crest team={team} league={league} size={30} />
+          {team}
+        </span>
+        {views.length > 0 && (
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 10, fontSize: 13, color: "var(--muted)" }}>
             <span>
               <Trans
                 i18nKey={`matches:recent.record.${place}`}
                 count={views.length}
                 values={{ win: record.W, draw: record.D, loss: record.L }}
-                components={{ num: <span className="num" /> }}
+                components={{ num: <b className="num" style={{ color: "var(--ink)" }} /> }}
               />
             </span>
-            {/* Racha: del partido mas antiguo al mas reciente. */}
-            <span className="recent-strip" aria-hidden="true">
+            {/* Racha: del partido más antiguo al más reciente. */}
+            <span className="f-strip" aria-hidden="true">
               {[...views].reverse().map((v, i) => (
-                <span key={v.match.id} className={`pop form-${outcomeOf(v)}`} style={{ animationDelay: `${0.2 + i * 0.05}s` }} />
+                <span key={v.match.id} className={SQ_CLASS[outcomeOf(v)]} style={{ animationDelay: `${0.2 + i * 0.05}s` }} />
               ))}
             </span>
-          </p>
-          <table className="recent-table">
-            <thead>
-              <tr>
-                <th>
-                  <span className="visually-hidden">{t("matches:recent.column.result")}</span>
-                </th>
-                <th className="recent-date-head">{t("matches:recent.column.date")}</th>
-                <th>{t("matches:recent.column.rival")}</th>
-                <th className="recent-num">{t("matches:recent.column.goals")}</th>
-                <th className="recent-num">{t("matches:recent.column.corners")}</th>
-                <th className="recent-num">{t("matches:recent.column.cards")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {views.map((v) => {
-                const outcome = outcomeOf(v);
-                const { match } = v;
-                const rival = v.venue === "home" ? match.away_team : match.home_team;
-                return (
-                  <tr key={match.id}>
-                    <td className="recent-outcome">
-                      <span className={`form-dot form-${outcome}`} title={OUTCOME_LABEL[outcome]}>
-                        {OUTCOME_LETTER[outcome]}
-                      </span>
-                    </td>
-                    <td className="recent-date">{formatShortDate(match.date)}</td>
-                    <td className="recent-rival">
-                      <span className="recent-rival-inner">
-                        <span
-                          className="recent-venue"
-                          title={t(`matches:recent.venue.${v.venue}.title`)}
-                          aria-label={t(`matches:recent.venue.${v.venue}.label`)}
-                        >
-                          {t(`matches:recent.venue.${v.venue}.letter`)}
-                        </span>
-                        <TeamName team={rival} league={match.league_code} />
-                        <OtherLeague code={match.league_code} current={league} />
-                      </span>
-                      {/* En movil la fecha va aqui, bajo el rival, para dejarle sitio. */}
-                      <span className="recent-date-inline" aria-hidden="true">
-                        {formatShortDate(match.date)}
-                      </span>
-                    </td>
-                    <td className="recent-num recent-score">
-                      <Link to={matchPath(match.id)} title={t("matches:recent.seeMatch")}>
-                        {pair(v.goalsFor, v.goalsAgainst)}
-                      </Link>
-                    </td>
-                    <td className="recent-num">{pair(v.statsFor?.corners, v.statsAgainst?.corners)}</td>
-                    <td className="recent-num">{pair(cards(v.statsFor), cards(v.statsAgainst))}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </>
+          </span>
+        )}
+      </div>
+      {views.length === 0 ? (
+        <p className="f-note">{t(`matches:recent.none.${place}`)}</p>
+      ) : (
+        <div
+          className="gt"
+          role="table"
+          aria-label={t("matches:recent.tableLabel", { team })}
+          style={{ "--cols": "22px 84px minmax(0, 1fr) 48px 66px 46px" } as CSSProperties}
+        >
+          <div className="gr gh" role="row">
+            <span role="columnheader">
+              <span className="vh">{t("matches:recent.column.result")}</span>
+            </span>
+            <span role="columnheader">{t("matches:recent.column.date")}</span>
+            <span role="columnheader">{t("matches:recent.column.rival")}</span>
+            <span className="r" role="columnheader">
+              {t("matches:recent.column.goals")}
+            </span>
+            <span className="r" role="columnheader">
+              {t("matches:recent.column.corners")}
+            </span>
+            <span className="r" role="columnheader">
+              {t("matches:recent.column.cards")}
+            </span>
+          </div>
+          {views.map((v) => {
+            const outcome = outcomeOf(v);
+            const { match } = v;
+            const rival = v.venue === "home" ? match.away_team : match.home_team;
+            return (
+              <div key={match.id} className="gr" role="row">
+                <span role="cell">
+                  <span className={RES_CLASS[outcome]} title={OUTCOME_LABEL[outcome]}>
+                    {OUTCOME_LETTER[outcome]}
+                  </span>
+                </span>
+                <span className="num f-note" role="cell" style={{ whiteSpace: "nowrap" }}>
+                  {formatMatchDate(match.date)}
+                </span>
+                <span role="cell">
+                  <span className="f-team">
+                    <span className="f-venue" title={t(`matches:recent.venue.${v.venue}.title`)} aria-label={t(`matches:recent.venue.${v.venue}.label`)}>
+                      {t(`matches:recent.venue.${v.venue}.letter`)}
+                    </span>
+                    <Crest team={rival} league={match.league_code} size={20} />
+                    <span className="f-ell">{rival}</span>
+                    <OtherLeague code={match.league_code} current={league} />
+                  </span>
+                </span>
+                <span className="r" role="cell">
+                  <Link className="f-score" to={matchPath(match.id)} title={t("matches:recent.seeMatch")}>
+                    {pair(v.goalsFor, v.goalsAgainst)}
+                  </Link>
+                </span>
+                <span className="r" role="cell">
+                  {pair(v.statsFor?.corners, v.statsAgainst?.corners)}
+                </span>
+                <span className="r" role="cell">
+                  {pair(cards(v.statsFor), cards(v.statsAgainst))}
+                </span>
+              </div>
+            );
+          })}
+        </div>
       )}
     </div>
   );
 }
 
-/** Últimos partidos de cada equipo, uno a uno: el desglose de la forma
- * reciente, con los corners y las tarjetas de cada partido. */
+/** 05 · Forma, segunda parte: los últimos partidos de cada equipo, uno a uno,
+ * con los córners y las tarjetas de cada uno; «Local en casa, visitante
+ * fuera» los filtra. */
 export function RecentMatches({ match, recent }: { match: Match; recent: MatchRecent }) {
   const { t } = useTranslation();
   const [scope, setScope] = useState<Scope>("all");
@@ -179,18 +209,17 @@ export function RecentMatches({ match, recent }: { match: Match; recent: MatchRe
     teamRecent(matches, teamId, venue ? side : null).slice(0, RECENT_SHOWN);
 
   return (
-    <div className="recent-matches">
-      <div className="recent-toolbar">
-        <h3>{t("matches:recent.title")}</h3>
-        <ScopeTabs
-          scope={scope}
-          onChange={setScope}
-          venueLabel={t("matches:recent.scopeVenue")}
-          label={t("matches:recent.scopeLabel")}
-        />
+    <>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "10px 16px", marginTop: 40 }}>
+        <h3 className="f-h3" style={{ fontSize: 22 }}>
+          {t("matches:recent.titleN", { count: RECENT_SHOWN })}
+        </h3>
+        <ScopeSeg scope={scope} onChange={setScope} venueLabel={t("matches:recent.scopeVenue")} label={t("matches:recent.scopeLabel")} />
       </div>
-      <p className="small muted">{t("matches:recent.legend")}</p>
-      <div className="recent-columns">
+      <p className="f-note" style={{ marginTop: 6 }}>
+        {t("matches:recent.legend")} {t("matches:recent.stripOrder")}
+      </p>
+      <div className="f-cols">
         <TeamRecentList
           team={match.home_team}
           league={match.league_code}
@@ -204,7 +233,7 @@ export function RecentMatches({ match, recent }: { match: Match; recent: MatchRe
           venue={venue ? "away" : null}
         />
       </div>
-    </div>
+    </>
   );
 }
 

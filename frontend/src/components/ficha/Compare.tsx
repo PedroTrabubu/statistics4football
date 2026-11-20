@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { Crest } from "../s4f/Crest";
 
-/** Tramo de una barra partida (victorias/empates/derrotas, a favor/en contra). */
-export type Seg = { value: number; kind: "hit" | "neutral" | "miss" };
+/** Tramo de una barra partida (victorias/empates/derrotas, a favor/en contra).
+ * `fill`: en el color del equipo (tinta el local, gris oscuro el visitante). */
+export type Seg = { value: number; kind: "hit" | "neutral" | "miss" | "fill" };
 
 /** Cabecera de una comparativa: cada equipo encima de su mitad. */
 export function CmpHead({ home, away, league }: { home: string; away: string; league: string }) {
@@ -25,7 +26,7 @@ function Bar({ side, width, segs }: { side: "h" | "a"; width?: number; segs?: Se
   return (
     <span className={`cmp-bar ${side}`} aria-hidden="true">
       {segs && total > 0
-        ? segs.map((s, i) => (s.value > 0 ? <span key={i} className={`k-${s.kind}`} style={{ width: `${(s.value / total) * 100}%` }} /> : null))
+        ? segs.map((s, i) => (s.value > 0 ? <span key={i} className={s.kind === "fill" ? `k-${side}` : `k-${s.kind}`} style={{ width: `${(s.value / total) * 100}%` }} /> : null))
         : width !== undefined && width > 0 && <span className={side === "h" ? "k-h" : "k-a"} style={{ width: `${width}%` }} />}
     </span>
   );
