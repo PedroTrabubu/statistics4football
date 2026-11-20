@@ -278,22 +278,22 @@ body{margin:0}
 .s4f .sbm-a.on::before{content:"";flex:none;width:7px;height:7px;border-radius:1px;background:var(--ink)}
 .s4f .fbar{top:var(--sbh,58px) !important;border-top:0 !important;padding:4px 0 8px !important}
 @media (min-width:960px){.s4f .fbar .fld{min-height:34px}.s4f .fbar .seg button,.s4f .fbar .stp{min-height:32px}.s4f .fbar .stp{min-width:34px}}
-.s4f .vbar,.s4f .ac-fb,.s4f .gl-fb{border-top:0;padding:4px 0 8px}
-.s4f .fb{border-top:0;padding-top:4px}
-.s4f .pbar{border-top:0 !important;padding:4px 0 8px !important}
+.s4f.s4f .vbar,.s4f.s4f .ac-fb,.s4f.s4f .gl-fb{border-top:0;padding:4px 0 8px}
+.s4f.s4f .fb{border-top:0;padding-top:4px}
+.s4f.s4f .pbar{border-top:0 !important;padding:4px 0 8px !important}
 @media (min-width:960px){
-.s4f .vbar .vtab{min-height:36px;font-size:18px}
-.s4f .vbar .vtab.on::after{bottom:-9px;height:2px}
-.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .dseg button{min-height:34px;padding-top:2px;padding-bottom:2px}
-.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .jbtn{min-height:34px;padding:4px 12px 0}
-.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .jbtn > .cond{font-size:21px !important}
-.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .stp{min-height:32px;min-width:34px}
-.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .fld{min-height:34px}
-.s4f .gl-fb .gl-q input{min-height:36px}
-.s4f .fb .mchip{min-height:32px}
+.s4f.s4f .vbar .vtab{min-height:36px;font-size:18px}
+.s4f.s4f .vbar .vtab.on::after{bottom:-9px;height:2px}
+.s4f.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .dseg button{min-height:34px;padding-top:2px;padding-bottom:2px}
+.s4f.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .jbtn{min-height:34px;padding:4px 12px 0}
+.s4f.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .jbtn > .cond{font-size:21px !important}
+.s4f.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .stp{min-height:32px;min-width:34px}
+.s4f.s4f :is(.vbar,.fb,.ac-fb,.gl-fb,.pbar) .fld{min-height:34px}
+.s4f.s4f .gl-fb .gl-q input{min-height:36px}
+.s4f.s4f .fb .mchip{min-height:32px}
 }
-.s4f .gr.gh,.s4f .rt-h,.s4f .tr-h,.s4f .fp-gt,.s4f .bk-h,.s4f .mc-h,.s4f .sk-h,.s4f .st-h,.s4f .tb-h,.s4f .bl-h,.s4f .grp-h,.s4f .ac-fr.h,.s4f .ac-mr.h,.s4f .ac-tr.h,.s4f .ac-hr.h,.s4f .cmp-head,.s4f .pk-head,.s4f .wl2 h4,.s4f .st-r.tot,.s4f .ac-sh,.s4f .gl-sh,.s4f .fold-tools,.s4f .fold-group{border-bottom-width:1px}
-.s4f .gr.foot,.s4f .tb-r.tot,.s4f .lad-axis,.s4f .pm,.s4f .hpc,.s4f .ac-card,.s4f .ct-h,.s4f .tl,.s4f .f-duel,.s4f .f-card,.s4f .hd-m,.s4f .scp,.s4f .ps2 > div,.s4f .rmt,.s4f .rm,.s4f .evc > div,.s4f .hb > div,.s4f .tcd,.s4f .pk-hero,.s4f .js{border-top-width:1px}
+.s4f.s4f .gr.gh,.s4f.s4f .rt-h,.s4f.s4f .tr-h,.s4f.s4f .fp-gt,.s4f.s4f .bk-h,.s4f.s4f .mc-h,.s4f.s4f .sk-h,.s4f.s4f .st-h,.s4f.s4f .tb-h,.s4f.s4f .bl-h,.s4f.s4f .grp-h,.s4f.s4f .ac-fr.h,.s4f.s4f .ac-mr.h,.s4f.s4f .ac-tr.h,.s4f.s4f .ac-hr.h,.s4f.s4f .cmp-head,.s4f.s4f .pk-head,.s4f.s4f .wl2 h4,.s4f.s4f .st-r.tot,.s4f.s4f .ac-sh,.s4f.s4f .gl-sh,.s4f.s4f .fold-tools,.s4f.s4f .fold-group{border-bottom-width:1px}
+.s4f.s4f .gr.foot,.s4f.s4f .tb-r.tot,.s4f.s4f .lad-axis,.s4f.s4f .pm,.s4f.s4f .hpc,.s4f.s4f .ac-card,.s4f.s4f .ct-h,.s4f.s4f .tl,.s4f.s4f .f-duel,.s4f.s4f .f-card,.s4f.s4f .hd-m,.s4f.s4f .scp,.s4f.s4f .ps2 > div,.s4f.s4f .rmt,.s4f.s4f .rm,.s4f.s4f .evc > div,.s4f.s4f .hb > div,.s4f.s4f .tcd,.s4f.s4f .pk-hero,.s4f.s4f .js{border-top-width:1px}
 
 /* ---- Ajustes del código ---- */
 .s4f{min-height:100vh;background:var(--bg);color:var(--ink);font-size:16px;line-height:normal;--ucl:#177A3D;--uel:#1A44D6;--uecl:#2A7FBF}

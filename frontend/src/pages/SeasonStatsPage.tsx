@@ -340,7 +340,7 @@ export function SeasonStatsPage() {
           ))}
         </div>
       </div>
-      <div className="ctl">
+      <div className="ctl ctl-row">
         <span className="ctl-l">{t("standings:minMatches")}</span>
         <div className="dseg" role="group" aria-label={t("standings:minMatchesLabel")}>
           {MIN_MATCHES_OPTIONS.map((n) => (

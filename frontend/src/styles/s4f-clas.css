@@ -24,7 +24,7 @@
 .s4f .tg > i{position:relative;flex:none;width:18px;height:18px;border:1.5px solid var(--ink);border-radius:3px;background:var(--bg)}
 .s4f .tg.on > i{background:var(--ink)}
 .s4f .tg.on > i::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.s4f .ctl .dseg button{min-height:40px;min-width:52px;flex-direction:row}
+.s4f .ctl-row .dseg button{min-height:40px;min-width:52px;flex-direction:row}
 .s4f .vbar .dseg button{min-height:40px;min-width:76px;flex-direction:row;font-size:14px;font-weight:600}
 .s4f .ct-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;margin-top:22px;padding-bottom:10px;font-size:14px}
 .s4f .hl{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
@@ -59,10 +59,7 @@
 .s4f .ct-r .cc.low{color:var(--muted);font-style:italic}
 .s4f .ct-empty{padding:28px 0;border-bottom:1px solid var(--rule);font-size:15px;color:var(--muted)}
 .s4f .ct-h .cc.ct-fm,.s4f .ct-r .cc.ct-fm{padding-left:16px;border-left:1px solid var(--line)}
-/* Ajustes del código: la barra compacta de la base otra vez al final (en el mockup va después de las reglas del
-   tablero; aquí esta hoja carga después de la base y si no la desharía). */
-.s4f .vbar{border-top:0;padding:4px 0 8px}
-@media (min-width:960px){.s4f .vbar .dseg button{min-height:34px;padding-top:2px;padding-bottom:2px}}
+/* Ajustes del código */
 /* Verde del mapa de calor (el del mockup, más claro en oscuro). */
 .s4f{--heat:#2B8A4F}
 :root[data-theme="dark"] .s4f{--heat:#39AE67}
