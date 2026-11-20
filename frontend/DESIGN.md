@@ -238,6 +238,9 @@ barra. Puesto de cada equipo = clasificación antes de la jornada (no en Champio
 - «Alta confianza» en texto tinta + raya del umbral 80 % en las barras. Picks = ranking con córner.
 
 **Clasificación** (`/football/standings`): cabecera común; tabla propia (no la «tipo Opta»), zonas, racha al final.
+Cabecera con tres cifras: líder, último de la primera zona (Champions o ascenso directo) y primero en descenso,
+cada una con su distancia. Temporada en la fila de ligas. En «Goles y descanso» (10 columnas) los anchos fijos no
+caben: columnas flexibles y cabecera en dos líneas. Mapa de calor con `--heat` (verde del mockup, otro en oscuro).
 
 **Porcentajes** (`/football/stats/:stat`): cabecera = **titular**: el equipo que más veces cumple lo elegido (córner
 64 px, %, escudo y nombre) + dos frases fijas («Marcaron los dos en 9 de sus 12 partidos.» / «20 puntos más que la
