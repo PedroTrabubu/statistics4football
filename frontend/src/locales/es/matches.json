@@ -361,6 +361,40 @@
       "reds_many": "Partidos con alguna expulsión: <bold>{{hits}} de {{count}}</bold> ({{pct}})",
       "reds_other": "Partidos con alguna expulsión: <bold>{{hits}} de {{count}}</bold> ({{pct}})",
       "league": "liga {{value}}"
+    },
+    "refereeShort": "Árbitro",
+    "scopeSeasonShort": "Temporada {{season}}",
+    "scopeAllShort": "Todas las temporadas",
+    "teamVenueLong": "Local en casa · visitante fuera",
+    "countPair": "{{home}} y {{away}}",
+    "teamsSeason": "Los equipos, en la temporada {{season}}.",
+    "profileTitle": "Perfil del árbitro",
+    "perMatch": "por partido",
+    "profileRowTitle": "{{team}}: {{value}} · árbitro: {{referee}}",
+    "profileLegend": "En las barras de los equipos, la raya marca la media del árbitro: a la derecha, el equipo pasa de su media.",
+    "expulsions": "Partidos con expulsión",
+    "expulsionsN_one": "{{hits}} de {{count}} partido",
+    "expulsionsN_many": "{{hits}} de {{count}} partidos",
+    "expulsionsN_other": "{{hits}} de {{count}} partidos",
+    "leagueTick": "Raya: media de la liga, {{value}}",
+    "smallSampleShort": "Muestra pequeña: tómalo como orientativo",
+    "linesTitle": "Líneas · % de partidos que la superan",
+    "overHead": "Más de",
+    "streakShort": "racha {{n}}",
+    "scale": {
+      "h0": "menos del 20 %",
+      "h1": "20–39 %",
+      "h2": "40–54 %",
+      "h3": "55–69 %",
+      "h4": "70–84 %",
+      "h5": "85 % o más"
+    },
+    "scaleStreak": "Racha: partidos seguidos, desde el más reciente, superando la línea",
+    "info": {
+      "pointsLabel": "Cómo se cuentan los puntos de tarjeta",
+      "points": "Amarilla = 10 puntos y roja = 25 (aproximado: la fuente no distingue una roja directa de una segunda amarilla). Una roja es 1 tarjeta pero 25 puntos: por eso, en partidos con rojas, estos porcentajes pueden no coincidir con los de tarjetas.",
+      "cardsLabel": "Cómo se cuentan las tarjetas",
+      "cards": "Amarillas + rojas: cada tarjeta cuenta 1. En puntos de tarjeta una roja vale 25, así que en partidos con rojas los porcentajes de tarjetas y de puntos pueden no coincidir."
     }
   },
   "statsPanel": {

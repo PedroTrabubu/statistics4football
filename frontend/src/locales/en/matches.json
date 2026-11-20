@@ -340,6 +340,39 @@
       "reds_one": "Matches with a red card: <bold>{{hits}} of {{count}}</bold> ({{pct}})",
       "reds_other": "Matches with a red card: <bold>{{hits}} of {{count}}</bold> ({{pct}})",
       "league": "league {{value}}"
+    },
+    "refereeShort": "Referee",
+    "scopeSeasonShort": "Season {{season}}",
+    "scopeAllShort": "All seasons",
+    "teamVenueLong": "Home team at home · away team away",
+    "countPair": "{{home}} and {{away}}",
+    "teamsSeason": "The teams, in the {{season}} season.",
+    "profileTitle": "Referee profile",
+    "perMatch": "per match",
+    "profileRowTitle": "{{team}}: {{value}} · referee: {{referee}}",
+    "profileLegend": "On the team bars, the tick marks the referee’s average: to its right, the team is above it.",
+    "expulsions": "Matches with a sending-off",
+    "expulsionsN_one": "{{hits}} of {{count}} match",
+    "expulsionsN_other": "{{hits}} of {{count}} matches",
+    "leagueTick": "Tick: league average, {{value}}",
+    "smallSampleShort": "Small sample: take it as a guide",
+    "linesTitle": "Lines · % of matches above them",
+    "overHead": "Over",
+    "streakShort": "streak {{n}}",
+    "scale": {
+      "h0": "under 20%",
+      "h1": "20–39%",
+      "h2": "40–54%",
+      "h3": "55–69%",
+      "h4": "70–84%",
+      "h5": "85% or more"
+    },
+    "scaleStreak": "Streak: matches in a row, from the most recent, above the line",
+    "info": {
+      "pointsLabel": "How booking points are counted",
+      "points": "Yellow = 10 points and red = 25 (approximate: the source does not tell a straight red from a second yellow). A red is 1 card but 25 points, so in matches with reds these percentages may not match the card ones.",
+      "cardsLabel": "How cards are counted",
+      "cards": "Yellows + reds: each card counts 1. In booking points a red is worth 25, so in matches with reds the card and point percentages may not match."
     }
   },
   "statsPanel": {

@@ -361,6 +361,40 @@
       "reds_many": "Matchs avec au moins une expulsion : <bold>{{hits}} sur {{count}}</bold> ({{pct}})",
       "reds_other": "Matchs avec au moins une expulsion : <bold>{{hits}} sur {{count}}</bold> ({{pct}})",
       "league": "championnat {{value}}"
+    },
+    "refereeShort": "Arbitre",
+    "scopeSeasonShort": "Saison {{season}}",
+    "scopeAllShort": "Toutes les saisons",
+    "teamVenueLong": "Domicile à domicile · extérieur à l’extérieur",
+    "countPair": "{{home}} et {{away}}",
+    "teamsSeason": "Les équipes, sur la saison {{season}}.",
+    "profileTitle": "Profil de l’arbitre",
+    "perMatch": "par match",
+    "profileRowTitle": "{{team}} : {{value}} · arbitre : {{referee}}",
+    "profileLegend": "Sur les barres des équipes, le trait marque la moyenne de l’arbitre : à droite, l’équipe la dépasse.",
+    "expulsions": "Matchs avec expulsion",
+    "expulsionsN_one": "{{hits}} sur {{count}} match",
+    "expulsionsN_many": "{{hits}} sur {{count}} matchs",
+    "expulsionsN_other": "{{hits}} sur {{count}} matchs",
+    "leagueTick": "Trait : moyenne de la ligue, {{value}}",
+    "smallSampleShort": "Petit échantillon : à titre indicatif",
+    "linesTitle": "Lignes · % de matchs au-dessus",
+    "overHead": "Plus de",
+    "streakShort": "série {{n}}",
+    "scale": {
+      "h0": "moins de 20 %",
+      "h1": "20–39 %",
+      "h2": "40–54 %",
+      "h3": "55–69 %",
+      "h4": "70–84 %",
+      "h5": "85 % ou plus"
+    },
+    "scaleStreak": "Série : matchs consécutifs, depuis le plus récent, au-dessus de la ligne",
+    "info": {
+      "pointsLabel": "Comment sont comptés les points de carton",
+      "points": "Jaune = 10 points et rouge = 25 (approximatif : la source ne distingue pas un rouge direct d’un second jaune). Un rouge est 1 carton mais 25 points : dans les matchs avec rouges, ces pourcentages peuvent différer de ceux des cartons.",
+      "cardsLabel": "Comment sont comptés les cartons",
+      "cards": "Jaunes + rouges : chaque carton compte 1. En points de carton un rouge vaut 25, donc dans les matchs avec rouges les pourcentages de cartons et de points peuvent différer."
     }
   },
   "statsPanel": {
