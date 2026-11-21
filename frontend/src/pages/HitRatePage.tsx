@@ -11,27 +11,29 @@ import type {
   HitRateSlice,
   HitRateTeamMatch,
 } from "../api/types";
-import { LeagueLogo } from "../components/LeagueLogo";
+import { LeagueSwitch } from "../components/LeagueSwitch";
 import { PageHero } from "../components/PageHero";
-import { SectionNav } from "../components/SectionNav";
+import { Corner } from "../components/s4f/Corner";
+import { Crest } from "../components/s4f/Crest";
 import { EmptyView, ErrorView, LoadingView } from "../components/StatusView";
-import { TeamName } from "../components/TeamCrest";
 import { currentLocale, i18n, t as translate } from "../i18n";
 import {
   formatFixed,
   formatLocaleNumber,
+  formatMatchDate,
   formatPercent,
   formatSeason,
-  formatShortDate,
   formatSignedPoints,
   marketLabel,
   selectionLabel,
 } from "../lib/format";
 import { CHAMPIONS_LEAGUE_CODE, leagueName, leagueParam, orderLeagues, parseLeagueParam } from "../lib/leagues";
+import { leagueLogo } from "../lib/logos";
 import { findMarket } from "../lib/markets";
 import { savedPickText } from "../lib/patterns";
 import { ALL_PARAM, matchPath, QUERY, ROUTES } from "../lib/routes";
 import { useApi } from "../lib/useApi";
+import "../styles/s4f-aciertos.css";
 
 /** Bloques por orden del menú: primero los de la ficha de partido. Textos en
  * hitrate:sections.<clave> y hitrate:models.<modelo>. */
@@ -58,18 +60,122 @@ const TYPE_LABEL: Partial<Record<HitRateModelKey, (key: string) => string>> = {
 };
 
 const MODELS = SECTIONS.flatMap((s) => s.models);
-const WHERE_ID = "hr-where";
+const WHERE_ID = "ac-where";
+const sectionId = (key: string) => `ac-${key}`;
+/** La sección de cada modelo, para los enlaces de las tarjetas y del panel de ventajas. */
+const SECTION_OF = Object.fromEntries(SECTIONS.flatMap((s) => s.models.map((m) => [m, sectionId(s.key)]))) as Record<HitRateModelKey, string>;
 /** La sección del glosario que explica lo técnico de esta página. */
 const GLOSSARY_ID = "aciertos";
+const glossaryOf = (model: HitRateModelKey) => `${ROUTES.glossary}#${model === "high_probability" ? "alta-probabilidad" : GLOSSARY_ID}`;
 
 /** Cuánto se repite un orden entre temporadas, en palabras (correlación de Spearman). */
 const repeatLevel = (x: number) => (x < 0.2 ? "none" : x < 0.4 ? "low" : x < 0.6 ? "mid" : "high");
+const repeatWord = (x: number | undefined) => (x === undefined ? "—" : translate(`hitrate:where.repeat.${repeatLevel(x)}`));
+
+/** "51,6" (sin %) para las cifras grandes con el % en pequeño. */
+const pc = (x: number | null) => (x === null ? "—" : formatFixed(x * 100, 1));
+/** Ventaja con signo, en puntos: "+6,2"; lo que se redondea a 0, "0,0". */
+const signed = (x: number) => (Math.round(x * 1000) === 0 ? formatFixed(0, 1) : formatSignedPoints(x));
+/** "+6,2 pts". */
+const pts = (x: number | null) => (x === null ? "—" : translate("hitrate:page.pts", { value: signed(x) }));
+/** "entre 49,1 y 54,0" (acierto en %). */
+const rateRange = (c: HitRateCell) =>
+  c.low !== null && c.high !== null
+    ? translate("hitrate:range", { low: formatFixed(c.low * 100, 1), high: formatFixed(c.high * 100, 1) })
+    : "";
+/** "entre +1,5 y +8,3" (ventaja en puntos). */
+const edgeRange = (c: HitRateCell) =>
+  c.edge_low !== null && c.edge_high !== null ? translate("hitrate:range", { low: signed(c.edge_low), high: signed(c.edge_high) }) : "";
+
+function Chev({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+/** Eje de la ventaja de un grupo de filas: siempre con el 0 y un margen a cada lado. */
+interface EdgeScale {
+  lo: number;
+  hi: number;
+  at: (v: number) => number;
+}
+
+function edgeScale(cells: (HitRateCell | null | undefined)[]): EdgeScale {
+  let lo = 0;
+  let hi = 0;
+  for (const c of cells) {
+    if (!c) continue;
+    for (const v of [c.edge, c.edge_low, c.edge_high]) {
+      if (v !== null) {
+        lo = Math.min(lo, v);
+        hi = Math.max(hi, v);
+      }
+    }
+  }
+  if (hi - lo < 0.04) {
+    const mid = (hi + lo) / 2;
+    lo = Math.min(0, mid - 0.02);
+    hi = Math.max(0, mid + 0.02);
+  }
+  const pad = (hi - lo) * 0.1;
+  const a = lo - pad;
+  const b = hi + pad;
+  return { lo: a, hi: b, at: (v) => ((v - a) / (b - a)) * 100 };
+}
+
+/** Marcas del eje («−10», «0», «+10»), sin las que quedan pegadas al borde. */
+function scaleTicks(s: EdgeScale): { left: number; label: string }[] {
+  const span = s.hi - s.lo;
+  const step = span > 0.3 ? 0.1 : span > 0.18 ? 0.05 : span > 0.06 ? 0.02 : 0.01;
+  const out: { left: number; label: string }[] = [];
+  for (let v = Math.ceil(s.lo / step) * step; v <= s.hi + 1e-9; v += step) {
+    const left = s.at(v);
+    if (left < 4 || left > 96) continue;
+    const r = Math.round(v * 100);
+    out.push({ left, label: r === 0 ? "0" : `${r > 0 ? "+" : "−"}${Math.abs(r)}` });
+  }
+  return out;
+}
+
+/** La ventaja con su margen al 95 %: raya en 0, franja del margen y cuadro en la ventaja;
+ * hueco si el margen toca el 0 (no se distingue de la suerte). */
+function EdgeBar({ cell, scale }: { cell: HitRateCell | null | undefined; scale: EdgeScale }) {
+  const edge = cell?.edge ?? null;
+  const zero = <span className="ac-z" style={{ left: `${scale.at(0)}%` }} />;
+  if (!cell || edge === null) {
+    return (
+      <span className="ac-ax" aria-hidden="true">
+        {zero}
+      </span>
+    );
+  }
+  const lo = cell.edge_low ?? edge;
+  const hi = cell.edge_high ?? edge;
+  const sig = cell.edge_low !== null && cell.edge_high !== null && (cell.edge_low > 0 || cell.edge_high < 0);
+  return (
+    <span className={sig ? "ac-ax" : "ac-ax ns"} aria-hidden="true">
+      {zero}
+      <span className="ac-ci" style={{ left: `${scale.at(lo)}%`, width: `${scale.at(hi) - scale.at(lo)}%` }} />
+      <span className="ac-pt" style={{ left: `${scale.at(edge)}%` }} />
+    </span>
+  );
+}
+
+/** El total de cada modelo, si tiene datos. */
+const totalOf = (m: HitRateModelSlice) => (m.available && m.total ? m.total : null);
+
+/** La temporada en curso de un modelo (si se ven todas y tiene datos en ella). */
+const currentSeasonOf = (slice: HitRateModelSlice, current: string | null) =>
+  current ? slice.by_season?.find((g) => g.key === current) : undefined;
 
 export function HitRatePage() {
   const { t } = useTranslation();
   const index = useApi(() => getHitRateIndex(), []);
   const { data: allLeagues } = useApi(() => getLeagues(), []);
   const [params, setParams] = useSearchParams();
+  const [howOpen, setHowOpen] = useState(false);
 
   const data = index.data?.available ? index.data : null;
   // Sin ?league=, todas las ligas: al entrar se ve el acierto de cada modelo
@@ -87,6 +193,11 @@ export function HitRatePage() {
     const ordered = allLeagues ? orderLeagues(allLeagues).map((l) => l.code) : [];
     return [...codes].sort((a, b) => (ordered.indexOf(a) + 1 || 99) - (ordered.indexOf(b) + 1 || 99));
   }, [allLeagues, data]);
+  // Solo las ligas con aciertos en la fila de ligas.
+  const switchLeagues = useMemo(
+    () => (allLeagues && data ? allLeagues.filter((l) => data.leagues.some((x) => x.code === l.code)) : null),
+    [allLeagues, data],
+  );
   const slice = useApi(
     () => (data ? getHitRateSlice(league ?? ALL_PARAM, season) : Promise.resolve(null)),
     [data, league, season],
@@ -102,25 +213,56 @@ export function HitRatePage() {
       },
       { replace: true },
     );
-  const setLeague = (code: string) => setParam(QUERY.league, code === ALL_PARAM ? null : leagueParam({ code }));
+  const setLeague = (code: string | null) => setParam(QUERY.league, code === null ? null : leagueParam({ code }));
   const setSeason = (value: string) => setParam(QUERY.season, value === ALL_PARAM ? null : value);
 
-  const navSections = [
-    { id: WHERE_ID, label: t("hitrate:where.title"), short: t("hitrate:where.short") },
-    ...SECTIONS.map((s) => ({
-      id: `hr-${s.key}`,
-      label: t(`hitrate:sections.${s.key}.title`),
-      short: t(`hitrate:sections.${s.key}.short`),
-    })),
+  const scope = t("hitrate:page.scope", {
+    league: league === null ? t("hitrate:page.allLeagues") : leagueName(league),
+    season: season === ALL_PARAM ? t("hitrate:filters.allSeasons") : formatSeason(season),
+  });
+  const totals = slice.data ? MODELS.map((m) => totalOf(slice.data!.models[m])) : null;
+  const preds = totals ? totals.reduce((s, c) => s + (c && c.rate !== null ? c.n : 0), 0) : null;
+
+  const nav = [
+    { id: WHERE_ID, label: t("hitrate:where.short"), title: t("hitrate:where.title") },
+    ...SECTIONS.map((s) => ({ id: sectionId(s.key), label: t(`hitrate:sections.${s.key}.short`), title: t(`hitrate:sections.${s.key}.title`) })),
   ];
 
   return (
     <div className="hr-page">
       <PageHero
-        eyebrow={league === null ? t("common:league.all") : leagueName(league)}
+        eyebrow={preds === null ? scope : t("hitrate:page.kicker", { scope, n: formatLocaleNumber(preds) })}
         title={t("nav:hitRate")}
-        accentWords={1}
-        lead={<p>{t("hitrate:lead")}</p>}
+        lead={t("hitrate:page.desc")}
+        bare
+        aside={totals ? <EdgePanel totals={totals} /> : undefined}
+      >
+        {data && (
+          <div className="hn-x">
+            <button className="fx" type="button" aria-expanded={howOpen} onClick={() => setHowOpen((v) => !v)}>
+              {t("hitrate:page.howRead.toggle")}
+              <Chev />
+            </button>
+            {howOpen && (
+              <p className="fx-p">
+                <Trans
+                  i18nKey="hitrate:page.howRead.text"
+                  values={{ n: data.low_sample }}
+                  components={{ bold: <b />, glossary: <Link to={`${ROUTES.glossary}#${GLOSSARY_ID}`} style={{ color: "var(--ink)", fontWeight: 700 }} /> }}
+                />
+              </p>
+            )}
+          </div>
+        )}
+      </PageHero>
+      <LeagueSwitch
+        leagues={switchLeagues}
+        value={league}
+        onChange={setLeague}
+        allowAll
+        noteOf={(code) =>
+          code === CHAMPIONS_LEAGUE_CODE ? { suffix: t("hitrate:uncalibrated"), title: t("hitrate:uncalibratedNote") } : undefined
+        }
       />
 
       {index.loading ? (
@@ -131,30 +273,36 @@ export function HitRatePage() {
         <EmptyView message={t("hitrate:unavailable")} />
       ) : (
         <>
-          <div className="hr-filters">
-            <label className="hr-season">
-              <span>{t("hitrate:filters.league")}</span>
-              <select className="win-prob-season" value={league ?? ALL_PARAM} onChange={(e) => setLeague(e.target.value)}>
-                <option value={ALL_PARAM}>{t("common:league.all")}</option>
-                {leagueCodes.map((code) => (
-                  <option key={code} value={code}>
-                    {leagueName(code)}
-                    {code === CHAMPIONS_LEAGUE_CODE ? ` (${t("hitrate:uncalibrated")})` : ""}
-                  </option>
+          <div aria-hidden="true" style={{ height: 20 }} />
+          <div className="ac-fb">
+            <div>
+              <span className="ctl-l">{t("hitrate:filters.season")}</span>
+              <div className="dseg" role="group" aria-label={t("hitrate:filters.season")}>
+                {[ALL_PARAM, ...[...seasons].reverse()].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    className={season === s ? "on" : undefined}
+                    aria-pressed={season === s}
+                    title={s === current ? t("hitrate:filters.current", { season: formatSeason(s) }) : undefined}
+                    onClick={() => setSeason(s)}
+                  >
+                    <b>{s === ALL_PARAM ? t("hitrate:page.seasonAll") : formatSeason(s)}</b>
+                    <span>
+                      {s === ALL_PARAM ? t("hitrate:page.seasonSub.all") : s === current ? t("hitrate:page.seasonSub.current") : ""}
+                    </span>
+                  </button>
                 ))}
-              </select>
-            </label>
-            <label className="hr-season">
-              <span>{t("hitrate:filters.season")}</span>
-              <select className="win-prob-season" value={season} onChange={(e) => setSeason(e.target.value)}>
-                <option value={ALL_PARAM}>{t("hitrate:filters.allSeasons")}</option>
-                {[...seasons].reverse().map((s) => (
-                  <option key={s} value={s}>
-                    {s === current ? t("hitrate:filters.current", { season: formatSeason(s) }) : formatSeason(s)}
-                  </option>
-                ))}
-              </select>
-            </label>
+              </div>
+            </div>
+            <nav className="ac-sn" aria-label={t("hitrate:sectionsLabel")}>
+              {nav.map((x, i) => (
+                <a key={x.id} href={`#${x.id}`} title={x.title}>
+                  <i>{String(i + 1).padStart(2, "0")}</i>
+                  {x.label}
+                </a>
+              ))}
+            </nav>
           </div>
 
           {slice.loading ? (
@@ -164,20 +312,35 @@ export function HitRatePage() {
           ) : (
             <>
               <Overview index={data} slice={slice.data} current={season === ALL_PARAM ? current : null} />
-              <GlossaryLink />
-              <SectionNav sections={navSections} label={t("hitrate:sectionsLabel")} />
-              <WhereRight
-                index={data}
-                slice={slice.data}
-                league={league}
-                season={season}
-                current={current}
-                leagueOrder={leagueCodes}
-              />
-              {SECTIONS.map((section) => (
-                <section key={section.key} id={`hr-${section.key}`} className="detail-section hr-section">
-                  <h2>{t(`hitrate:sections.${section.key}.title`)}</h2>
-                  <p className="muted">{t(`hitrate:sections.${section.key}.intro`)}</p>
+              <section className="ac-sec" id={WHERE_ID}>
+                <div className="ac-sh">
+                  <i>01</i>
+                  <h2 className="cond">{t("hitrate:where.title")}</h2>
+                </div>
+                <p className="ac-in">{t("hitrate:where.intro")}</p>
+                <h3 className="cond ac-h3">{t("hitrate:where.leagues.title")}</h3>
+                {league === null ? (
+                  <LeagueMatrix index={data} slice={slice.data} order={leagueCodes} />
+                ) : (
+                  <>
+                    <p className="ac-in">{t("hitrate:where.leagues.oneLeague")}</p>
+                    <button className="lnk" type="button" onClick={() => setLeague(null)} style={{ marginTop: 10 }}>
+                      {t("hitrate:page.seeAllLeagues")}
+                    </button>
+                  </>
+                )}
+                <TeamTable index={data} league={league} season={season} current={current} />
+                <p className="ac-note" style={{ marginTop: 20 }}>
+                  {t("hitrate:where.noValue")}
+                </p>
+              </section>
+              {SECTIONS.map((section, i) => (
+                <section key={section.key} className="ac-sec" id={sectionId(section.key)}>
+                  <div className="ac-sh">
+                    <i>{String(i + 2).padStart(2, "0")}</i>
+                    <h2 className="cond">{t(`hitrate:sections.${section.key}.title`)}</h2>
+                  </div>
+                  <p className="ac-in">{t(`hitrate:sections.${section.key}.intro`)}</p>
                   {section.models.map((model) => (
                     <ModelBlock
                       key={model}
@@ -197,258 +360,191 @@ export function HitRatePage() {
   );
 }
 
-/** Lo técnico (muestra, intervalos, cómo se calcula cada base...) está en el glosario. */
-function GlossaryLink() {
-  return (
-    <p className="small muted hr-glossary-link">
-      <Trans i18nKey="hitrate:glossaryLink" components={{ glossary: <Link to={`${ROUTES.glossary}#${GLOSSARY_ID}`} /> }} />
-    </p>
-  );
-}
-
-/** El acierto en una barra de 0 a 100 %. Decorativa: la cifra va encima. */
-function Bar({ value }: { value: number }) {
-  return (
-    <span className="hr-bar" aria-hidden="true">
-      <span className="hr-bar-fill" style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} />
-    </span>
-  );
-}
-
-/** Nada más entrar: todos los modelos y el acierto de cada uno, con el filtro
- * de liga y temporada. Cada tarjeta, en tres capas (qué mide, acierto frente a
- * su referencia y muestra) lleva a su detalle; aparte, "Cómo funciona". */
-function Overview({ index, slice, current }: { index: HitRateIndex; slice: HitRateSlice; current: string | null }) {
+/** En la cabecera: la ventaja de cada modelo sobre su referencia, con su margen; cada fila lleva a su sección. */
+function EdgePanel({ totals }: { totals: (HitRateCell | null)[] }) {
   const { t } = useTranslation();
-  const models = SECTIONS.flatMap((s) => s.models.map((model) => ({ model, section: s.key })));
+  const withEdge = totals.filter((c): c is HitRateCell => c !== null && c.edge !== null);
+  const scale = edgeScale(withEdge);
+  const rated = totals.filter((c) => c !== null && c.rate !== null).length;
+  const clear = totals.filter((c) => c !== null && c.rate !== null && c.edge_low !== null && c.edge_low > 0).length;
   return (
-    <section className="hr-overview" aria-labelledby="hr-overview-title">
-      <h2 id="hr-overview-title">{t("hitrate:overview.title")}</h2>
-      <p className="muted">{t("hitrate:overview.intro")}</p>
-
-      <ul className="hr-cards">
-        {models.map(({ model, section }) => {
-          const m = slice.models[model];
-          const total = m.available ? m.total : undefined;
-          const thisSeason = currentSeasonOf(m, current);
-          return (
-            <li key={model}>
-              <div className="hr-card">
-                <a className="hr-card-link" href={`#hr-${section}`}>
-                  <span className="hr-card-head">
-                    <span className="hr-card-title">{t(`hitrate:models.${model}.title`)}</span>
-                    <span className="hr-card-what">{t(`hitrate:models.${model}.what`)}</span>
-                  </span>
-                  {total && total.rate !== null ? (
-                    <>
-                      <span className="hr-card-main">
-                        <span className="hr-card-rate num">{formatPercent(total.rate)}</span>
-                        <Bar value={total.rate} />
-                        {total.base !== null && (
-                          <span className="hr-card-ref">
-                            {t("hitrate:overview.reference", {
-                              label: t(`hitrate:models.${model}.refShort`),
-                              base: formatPercent(total.base),
-                            })}
-                            {total.edge !== null && ` · ${t("hitrate:points", { value: formatSignedPoints(total.edge) })}`}
-                          </span>
-                        )}
-                      </span>
-                      <span className="hr-card-foot">
-                        <span>
-                          {t("hitrate:overview.matches", { n: formatLocaleNumber(total.matches) })}
-                          {total.n < index.low_sample && <span className="hr-tag">{t("hitrate:lowSample")}</span>}
-                        </span>
-                        {thisSeason && thisSeason.rate !== null && (
-                          <span>
-                            {t("hitrate:overview.current", {
-                              season: formatSeason(thisSeason.key),
-                              rate: formatPercent(thisSeason.rate),
-                            })}
-                          </span>
-                        )}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="hr-card-line">{t("hitrate:noData")}</span>
-                  )}
-                </a>
-                <details className="hr-card-how">
-                  <summary>{t("hitrate:overview.how")}</summary>
-                  <p>
-                    {t(`hitrate:models.${model}.how`)} {t(`hitrate:models.${model}.versus`)}{" "}
-                    <Link to={`${ROUTES.glossary}#${model === "high_probability" ? "alta-probabilidad" : GLOSSARY_ID}`}>
-                      {t("hitrate:overview.moreInGlossary")}
-                    </Link>
-                  </p>
-                </details>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
-/** La temporada en curso de un modelo (si se ven todas y tiene datos en ella). */
-const currentSeasonOf = (slice: HitRateModelSlice, current: string | null) =>
-  current ? slice.by_season?.find((g) => g.key === current) : undefined;
-
-/** Un modelo: total, temporada en curso y cuándo se hizo la predicción; sus
- * desgloses (liga, tipo, nivel, temporada y todos los equipos), en
- * desplegables cerrados. */
-function ModelBlock({
-  model,
-  slice,
-  index,
-  current,
-}: {
-  model: HitRateModelKey;
-  slice: HitRateModelSlice;
-  index: HitRateIndex;
-  current: string | null;
-}) {
-  const { t } = useTranslation();
-  const title = t(`hitrate:models.${model}.title`);
-  const low = index.low_sample;
-
-  if (!slice.available || !slice.total) {
-    return (
-      <div className="hr-model">
-        <h3>{title}</h3>
-        <p className="hr-empty">{t("hitrate:noData")}</p>
+    <div className="hn-fr">
+      <p className="hn-ft">
+        {t("hitrate:page.edgePanel.title")} · <b>{t("hitrate:page.edgePanel.clear", { clear, total: rated })}</b>
+      </p>
+      <div className="ac-fr h">
+        <span>{t("hitrate:page.edgePanel.model")}</span>
+        <span className="ac-tk" aria-hidden="true">
+          {scaleTicks(scale).map((tk) => (
+            <span key={tk.label} style={{ left: `${tk.left}%` }}>
+              {tk.label}
+            </span>
+          ))}
+        </span>
+        <span>{t("hitrate:page.edgePanel.edge")}</span>
       </div>
-    );
-  }
-
-  const typeLabel = TYPE_LABEL[model] ?? ((key: string) => key);
-  // El "tipo" de cada modelo con su nombre: por mercado, por estadística...
-  const typeTitle = i18n.exists(`hitrate:models.${model}.typeLabel`)
-    ? t(`hitrate:models.${model}.typeLabel`)
-    : t("hitrate:breakdown.type");
-  // Liga, tipo y nivel, a la vista; temporada y equipos, en desplegables cerrados.
-  const breakdowns: { key: string; title: string; rows: HitRateGroup[]; label: (g: HitRateGroup) => ReactNode; fold?: boolean }[] = [
-    {
-      key: "league",
-      title: t("hitrate:breakdown.league"),
-      rows: slice.by_league ?? [],
-      label: (g) => <LeagueCell code={g.key} calibrated={g.calibrated !== false} />,
-    },
-    { key: "type", title: typeTitle, rows: slice.by_type ?? [], label: (g) => typeLabel(g.key) },
-    { key: "level", title: t("hitrate:breakdown.level"), rows: slice.by_level ?? [], label: (g) => t(`hitrate:levels.${g.key}`) },
-    {
-      key: "season",
-      title: t("hitrate:breakdown.season"),
-      rows: [...(slice.by_season ?? [])].reverse(),
-      label: (g) => formatSeason(g.key),
-      fold: true,
-    },
-  ];
-  const origins = slice.by_origin ?? [];
-  const thisSeason = currentSeasonOf(slice, current);
-
-  return (
-    <div className="hr-model">
-      <h3>{title}</h3>
-      {!slice.calibrated && <p className="hr-uncalibrated">{t("hitrate:uncalibratedNote")}</p>}
-
-      <HitTable
-        caption={t("hitrate:caption.summary", { model: title })}
-        group={t("hitrate:columns.group")}
-        low={low}
-        rows={[
-          { key: "total", label: <strong>{t("hitrate:rows.total")}</strong>, cell: slice.total },
-          ...(thisSeason
-            ? [{ key: "current", label: t("hitrate:rows.currentSeason", { season: formatSeason(thisSeason.key) }), cell: thisSeason }]
-            : []),
-          // Con un solo origen, el total ya lo dice.
-          ...(origins.length > 1 ? origins : []).map((g) => ({
-            key: g.key,
-            label: t(`hitrate:origin.${g.key}`),
-            cell: g,
-          })),
-        ]}
-      />
-      {origins.length === 1 && <p className="small muted">{t(`hitrate:originOnly.${origins[0].key}`)}</p>}
-
-      {breakdowns
-        .filter((b) => b.rows.length > 1)
-        .map((b) => {
-          const table = (
-            <HitTable
-              caption={t("hitrate:caption.breakdown", { model: title, breakdown: b.title })}
-              group={b.title}
-              low={low}
-              rows={b.rows.map((g) => ({ key: g.key, label: b.label(g), cell: g }))}
-            />
-          );
-          return b.fold ? (
-            <details key={b.key} className="hr-fold">
-              <summary>{t("hitrate:breakdown.summary", { title: b.title, n: b.rows.length })}</summary>
-              {table}
-            </details>
-          ) : (
-            <div key={b.key}>{table}</div>
-          );
-        })}
+      {MODELS.map((m, i) => {
+        const c = totals[i];
+        const edge = c?.edge ?? null;
+        const range = c ? edgeRange(c) : "";
+        const title =
+          edge === null
+            ? t(`hitrate:models.${m}.title`)
+            : t(range ? "hitrate:page.edgePanel.rowTitleRange" : "hitrate:page.edgePanel.rowTitle", {
+                model: t(`hitrate:models.${m}.title`),
+                edge: pts(edge),
+                range,
+                reference: t(`hitrate:models.${m}.refShort`).toLocaleLowerCase(currentLocale()),
+              });
+        return (
+          <a key={m} className="ac-fr" href={`#${SECTION_OF[m]}`} title={title}>
+            <span>{t(`hitrate:where.model.${m}`)}</span>
+            <EdgeBar cell={c} scale={scale} />
+            <b>{pts(edge)}</b>
+          </a>
+        );
+      })}
+      <div className="ac-lg">
+        <span>
+          <i className="z" />
+          {t("hitrate:page.edgePanel.zero")}
+        </span>
+        <span>
+          <i className="f" />
+          {t("hitrate:page.edgePanel.full")}
+        </span>
+        <span>
+          <i />
+          {t("hitrate:page.edgePanel.hollow")}
+        </span>
+      </div>
     </div>
   );
 }
 
-function LeagueCell({ code, calibrated }: { code: string; calibrated: boolean }) {
+/** Nada más entrar: una tarjeta por modelo con su acierto, la referencia y la
+ * muestra; lleva a su detalle, y aparte «Cómo funciona». */
+function Overview({ index, slice, current }: { index: HitRateIndex; slice: HitRateSlice; current: string | null }) {
   const { t } = useTranslation();
   return (
-    <span className="hr-league">
-      <LeagueLogo code={code} />
-      {leagueName(code)}
-      {!calibrated && <span className="hr-tag">{t("hitrate:uncalibrated")}</span>}
-    </span>
-  );
-}
-
-/** Cuánto se repite un orden entre temporadas, en una palabra; sin medida, una raya. */
-const repeatWord = (x: number | undefined) => (x === undefined ? "—" : translate(`hitrate:where.repeat.${repeatLevel(x)}`));
-
-/** Dónde aciertan más: cada liga con cada modelo y, de un modelo, los equipos
- * con más y menos acierto (o ventaja). Con la temporada del filtro, y con
- * cuánto se repite el orden de una temporada a la siguiente. */
-function WhereRight({
-  index,
-  slice,
-  league,
-  season,
-  current,
-  leagueOrder,
-}: {
-  index: HitRateIndex;
-  slice: HitRateSlice;
-  league: string | null;
-  /** La del filtro de arriba (ALL_PARAM: todas) y la que está en curso. */
-  season: string;
-  current: string | null;
-  leagueOrder: string[];
-}) {
-  const { t } = useTranslation();
-  return (
-    <section id={WHERE_ID} className="detail-section hr-section">
-      <h2>{t("hitrate:where.title")}</h2>
-      <p className="muted">{t("hitrate:where.intro")}</p>
-      <h3>{t("hitrate:where.leagues.title")}</h3>
-      {league === null ? (
-        <LeagueMatrix index={index} slice={slice} order={leagueOrder} />
-      ) : (
-        <p className="hr-empty">{t("hitrate:where.leagues.oneLeague")}</p>
-      )}
-      <TeamTable index={index} league={league} season={season} current={current} />
-      <p className="small muted">{t("hitrate:where.noValue")}</p>
+    <section className="ac-sec" style={{ marginTop: 36 }} aria-labelledby="ac-overview">
+      <div className="ac-sh">
+        <h2 className="cond" id="ac-overview">
+          {t("hitrate:overview.title")}
+        </h2>
+      </div>
+      <p className="ac-in">{t("hitrate:overview.intro")}</p>
+      <div className="ac-cards">
+        {MODELS.map((model) => (
+          <ModelCard key={model} model={model} slice={slice.models[model]} low={index.low_sample} current={current} />
+        ))}
+      </div>
+      <p className="ac-gls">
+        <Trans i18nKey="hitrate:glossaryLink" components={{ glossary: <Link to={`${ROUTES.glossary}#${GLOSSARY_ID}`} /> }} />
+      </p>
     </section>
   );
 }
 
+function ModelCard({ model, slice, low, current }: { model: HitRateModelKey; slice: HitRateModelSlice; low: number; current: string | null }) {
+  const { t } = useTranslation();
+  const [how, setHow] = useState(false);
+  const total = totalOf(slice);
+  const rate = total?.rate ?? null;
+  const thisSeason = total ? currentSeasonOf(slice, current) : undefined;
+  return (
+    <article className="ac-card">
+      <a className="ac-ch" href={`#${SECTION_OF[model]}`}>
+        <b>
+          {t(`hitrate:models.${model}.title`)}
+          <em className="ac-ar" aria-hidden="true">
+            →
+          </em>
+        </b>
+        <span>{t(`hitrate:models.${model}.what`)}</span>
+      </a>
+      {total && rate !== null ? (
+        <>
+          <div className="ac-cm">
+            <Corner pct={rate * 100} size={48} />
+            <span className="ac-big">
+              {pc(rate)}
+              <small> %</small>
+            </span>
+            <span className="ac-cr">
+              {t("hitrate:page.card.edge")}
+              <b>{pts(total.edge)}</b>
+            </span>
+          </div>
+          <span className="mbar g" aria-hidden="true">
+            <span style={{ width: `${rate * 100}%` }} />
+            {total.base !== null && <i style={{ left: `${total.base * 100}%` }} />}
+          </span>
+          <p className="ac-cref">
+            <i aria-hidden="true" />
+            <span>
+              {t(`hitrate:models.${model}.refShort`)}: <b>{formatPercent(total.base)}</b>
+            </span>
+          </p>
+          <div className="ac-cf">
+            <span>
+              <Trans i18nKey="hitrate:page.card.matches" values={{ n: formatLocaleNumber(total.matches) }} components={{ bold: <b /> }} />
+              {total.n < low && (
+                <>
+                  {" "}
+                  <span className="ac-low">{t("hitrate:lowSample")}</span>
+                </>
+              )}
+            </span>
+            {thisSeason && thisSeason.rate !== null && (
+              <span>
+                <Trans
+                  i18nKey="hitrate:page.card.current"
+                  values={{ season: formatSeason(thisSeason.key), rate: formatPercent(thisSeason.rate) }}
+                  components={{ bold: <b /> }}
+                />
+              </span>
+            )}
+          </div>
+          {!slice.calibrated && (
+            <p className="ac-note" style={{ marginTop: 8 }}>
+              {t("hitrate:uncalibratedNote")}
+            </p>
+          )}
+        </>
+      ) : (
+        <p className="ac-none">{t("hitrate:noData")}</p>
+      )}
+      <div>
+        <button className="fx" type="button" aria-expanded={how} onClick={() => setHow((v) => !v)}>
+          {t("hitrate:overview.how")}
+          <Chev size={14} />
+        </button>
+        {how && (
+          <p className="fx-p">
+            {t(`hitrate:models.${model}.how`)} {t(`hitrate:models.${model}.versus`)}{" "}
+            <Link to={glossaryOf(model)}>{t("hitrate:overview.moreInGlossary")}</Link>
+          </p>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/** Logo de una liga en su placa, junto a su nombre (decorativo). */
+function LeaguePlate({ code, size }: { code: string; size?: number }) {
+  const src = leagueLogo(code);
+  if (!src) return null;
+  return (
+    <span className="plate" style={size ? { width: size, height: size, padding: 4, flex: "none" } : undefined}>
+      <img src={src} alt="" style={size ? { width: "100%", height: "100%" } : undefined} />
+    </span>
+  );
+}
+
 /** Una fila por liga y una columna por modelo: acierto y, debajo, ventaja. La
- * liga con más y con menos acierto de cada modelo, marcadas (solo calibradas y
- * con muestra suficiente). Al pie, cuánto se repite su orden entre temporadas. */
+ * liga con más y con menos acierto de cada modelo, marcadas con ▲ y ▼ (solo
+ * calibradas y con muestra suficiente). Al pie, cuánto se repite su orden entre temporadas. */
 function LeagueMatrix({ index, slice, order }: { index: HitRateIndex; slice: HitRateSlice; order: string[] }) {
   const { t } = useTranslation();
   const low = index.low_sample;
@@ -467,59 +563,70 @@ function LeagueMatrix({ index, slice, order }: { index: HitRateIndex; slice: Hit
 
   return (
     <>
-      <div className="table-scroll hr-table-wrap">
-        <table className="predictions-table hr-table hr-matrix">
-          <caption className="visually-hidden">{t("hitrate:where.leagues.caption")}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t("hitrate:filters.league")}</th>
-              {MODELS.map((m) => (
-                <th key={m} scope="col" className="num" title={t(`hitrate:models.${m}.title`)}>
-                  {t(`hitrate:where.model.${m}`)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {leagues.map((code) => (
-              <tr key={code}>
-                <th scope="row">
-                  <LeagueCell code={code} calibrated={code !== CHAMPIONS_LEAGUE_CODE} />
-                </th>
-                {MODELS.map((m) => {
-                  const g = groups[m].get(code);
-                  if (!g || g.rate === null) return <td key={m} className="num">—</td>;
-                  const mark = extremes[m]?.best === code ? "best" : extremes[m]?.worst === code ? "worst" : null;
-                  return (
-                    <td key={m} className={`num${g.n < low ? " hr-low-cell" : ""}${mark ? ` hr-${mark}` : ""}`}>
-                      {formatPercent(g.rate)}
-                      {mark && (
-                        <span className={`hr-mark hr-mark-${mark}`}>
-                          <span aria-hidden="true">{mark === "best" ? "▲" : "▼"}</span>
-                          <span className="visually-hidden">{t(`hitrate:where.leagues.${mark}`)}</span>
-                        </span>
-                      )}
-                      {g.edge !== null && <span className="hr-ci">{t("hitrate:points", { value: formatSignedPoints(g.edge) })}</span>}
-                      {g.n < low && <span className="hr-tag">{t("hitrate:lowSample")}</span>}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <th scope="row">{t("hitrate:where.leagues.stability")}</th>
-              {MODELS.map((m) => (
-                <td key={m} className="num">
-                  {repeatWord(index.stability?.[m]?.leagues?.rate)}
-                </td>
-              ))}
-            </tr>
-          </tfoot>
-        </table>
+      <div className="ac-mx" role="table" aria-label={t("hitrate:where.leagues.caption")}>
+        <div className="ac-mr h" role="row">
+          <span role="columnheader">{t("hitrate:filters.league")}</span>
+          {MODELS.map((m) => (
+            <span key={m} role="columnheader" title={t(`hitrate:models.${m}.title`)}>
+              {t(`hitrate:where.model.${m}`)}
+            </span>
+          ))}
+        </div>
+        {leagues.map((code) => (
+          <div key={code} className="ac-mr" role="row">
+            <span className="ac-ml" role="rowheader">
+              <LeaguePlate code={code} />
+              <span>
+                {leagueName(code)}
+                {code === CHAMPIONS_LEAGUE_CODE && <small className="ac-nc">{t("hitrate:uncalibrated")}</small>}
+              </span>
+            </span>
+            {MODELS.map((m) => {
+              const g = groups[m].get(code);
+              if (!g || g.rate === null) {
+                return (
+                  <span key={m} className="ac-mc" role="cell">
+                    <b>—</b>
+                  </span>
+                );
+              }
+              const mark = extremes[m]?.best === code ? "best" : extremes[m]?.worst === code ? "worst" : null;
+              const range = rateRange(g);
+              return (
+                <span
+                  key={m}
+                  className={`ac-mc${g.n < low ? " lowc" : ""}${mark ? ` ${mark}` : ""}`}
+                  role="cell"
+                  title={`${t(`hitrate:models.${m}.title`)} · ${leagueName(code)}: ${formatPercent(g.rate)}${range ? ` (${range})` : ""} · ${t("hitrate:columns.n")}: ${formatLocaleNumber(g.n)}`}
+                >
+                  <b>
+                    {formatPercent(g.rate)}
+                    {mark && (
+                      <>
+                        <i aria-hidden="true">{mark === "best" ? "▲" : "▼"}</i>
+                        <span className="visually-hidden"> ({t(`hitrate:where.leagues.${mark}`)})</span>
+                      </>
+                    )}
+                  </b>
+                  {g.edge !== null && <span>{pts(g.edge)}</span>}
+                  {g.n < low && <span className="ac-low">{t("hitrate:lowSample")}</span>}
+                </span>
+              );
+            })}
+          </div>
+        ))}
+        <div className="ac-mr f" role="row">
+          <span className="ac-ml" role="rowheader">
+            {t("hitrate:where.leagues.stability")}
+          </span>
+          {MODELS.map((m) => (
+            <span key={m} className="ac-mc ac-st" role="cell">
+              <em>{repeatWord(index.stability?.[m]?.leagues?.rate)}</em>
+            </span>
+          ))}
+        </div>
       </div>
-      <p className="small muted">{t("hitrate:where.leagues.note")}</p>
+      <p className="ac-note">{t("hitrate:where.leagues.note")}</p>
     </>
   );
 }
@@ -589,114 +696,139 @@ function TeamTable({
     const c = sort.key === "name" ? a.key.localeCompare(b.key, currentLocale()) : value(a) - value(b) || a.key.localeCompare(b.key);
     return sort.desc ? -c : c;
   });
-  const sortBy = (key: TeamSort) =>
-    setSort((s) => (s.key === key ? { key, desc: !s.desc } : { key, desc: key !== "name" }));
-  const header = (key: TeamSort, label: string, num = true) => (
-    <th scope="col" className={num ? "num" : undefined} aria-sort={sort.key === key ? (sort.desc ? "descending" : "ascending") : "none"}>
-      <button type="button" className="hr-sort" onClick={() => sortBy(key)}>
-        {label}
-        {sort.key === key && <span aria-hidden="true">{sort.desc ? " ▼" : " ▲"}</span>}
-      </button>
-    </th>
-  );
+  const sortBy = (key: TeamSort) => setSort((s) => (s.key === key ? { key, desc: !s.desc } : { key, desc: key !== "name" }));
+  const min = index.min_team;
+  const modelTitle = t(`hitrate:models.${model}.title`);
 
   return (
-    <div className="hr-model hr-teams">
-      <h3>{t("hitrate:teams.title")}</h3>
-      <div className="hr-filters">
-        <label className="hr-season">
-          <span>{t("hitrate:teams.model")}</span>
-          <select className="win-prob-season" value={model} onChange={(e) => setModel(e.target.value as HitRateModelKey)}>
-            {MODELS.map((m) => (
-              <option key={m} value={m}>
-                {t(`hitrate:models.${m}.title`)}
-              </option>
-            ))}
-          </select>
-        </label>
+    <>
+      <h3 className="cond ac-h3">{t("hitrate:teams.title")}</h3>
+      <div className="ac-ctl">
+        <span className="ctl-l">{t("hitrate:teams.model")}</span>
+        <div className="dseg" role="group" aria-label={t("hitrate:teams.model")}>
+          {MODELS.map((m) => (
+            <button
+              key={m}
+              type="button"
+              className={model === m ? "on" : undefined}
+              aria-pressed={model === m}
+              title={t(`hitrate:models.${m}.title`)}
+              onClick={() => setModel(m)}
+            >
+              {t(`hitrate:where.model.${m}`)}
+            </button>
+          ))}
+        </div>
         {season === ALL_PARAM && current && (
-          <div className="tab-group" role="group" aria-label={t("hitrate:filters.season")}>
+          <div className="dseg" role="group" aria-label={t("hitrate:filters.season")}>
             {(["current", "all"] as const).map((s) => (
-              <button
-                key={s}
-                type="button"
-                className={scope === s ? "tab-button tab-button-active" : "tab-button"}
-                aria-pressed={scope === s}
-                onClick={() => setScope(s)}
-              >
+              <button key={s} type="button" className={scope === s ? "on" : undefined} aria-pressed={scope === s} onClick={() => setScope(s)}>
                 {t(`hitrate:teams.scope.${s}`, { season: formatSeason(current) })}
               </button>
             ))}
           </div>
         )}
       </div>
-      <p className="small muted">{t("hitrate:teams.note", { n: index.min_team })}</p>
+      <p className="ac-note">
+        {modelTitle}. {t("hitrate:teams.note", { n: min })}
+      </p>
 
       {slice.loading ? (
-        <LoadingView label={t("hitrate:loading")} />
+        <p className="ac-note">{t("hitrate:loading")}</p>
       ) : slice.error ? (
-        <ErrorView message={t("hitrate:error", { error: slice.error })} />
+        <p className="ac-err">{t("hitrate:error", { error: slice.error })}</p>
       ) : rows.length === 0 ? (
-        <p className="hr-empty">{t("hitrate:teams.empty")}</p>
+        <p className="ac-none">{t("hitrate:teams.empty")}</p>
       ) : (
-        <div className="table-scroll hr-table-wrap">
-          <table className="predictions-table hr-table hr-team-table">
-            <caption className="visually-hidden">
-              {t("hitrate:teams.caption", { model: t(`hitrate:models.${model}.title`) })}
-            </caption>
-            <thead>
-              <tr>
-                {header("name", t("hitrate:teams.column.team"), false)}
-                {header("hits", t("hitrate:teams.column.hits"))}
-                {header("matches", t("hitrate:teams.column.matches"))}
-                {header("rate", t("hitrate:teams.column.rate"))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((g) => (
+        <>
+          <div className="ac-tt" role="table" aria-label={t("hitrate:teams.caption", { model: modelTitle })}>
+            <div className="ac-tr h" role="row">
+              {(
+                [
+                  ["name", t("hitrate:teams.column.team")],
+                  ["hits", t("hitrate:teams.column.hits")],
+                  ["matches", t("hitrate:teams.column.matches")],
+                  ["rate", t("hitrate:teams.column.rate")],
+                ] as const
+              ).map(([key, label]) => {
+                const on = sort.key === key;
+                return (
+                  <span key={key} role="columnheader" aria-sort={on ? (sort.desc ? "descending" : "ascending") : "none"}>
+                    <button className={on ? "ts on" : "ts"} type="button" onClick={() => sortBy(key)}>
+                      {label}
+                      {on && <span aria-hidden="true">{sort.desc ? " ▼" : " ▲"}</span>}
+                    </button>
+                  </span>
+                );
+              })}
+            </div>
+            {rows.map((g) => {
+              const isOpen = open === g.key;
+              const few = g.n < min;
+              return (
                 <Fragment key={g.key}>
-                  <tr className={g.n < index.min_team ? "hr-low" : undefined}>
-                    <th scope="row">
-                      <button
-                        type="button"
-                        className="hr-team-toggle"
-                        aria-expanded={open === g.key}
-                        onClick={() => setOpen(open === g.key ? null : g.key)}
-                      >
-                        <span className="hr-team-chevron" aria-hidden="true" />
-                        <TeamName team={g.key} league={g.league} />
+                  <div className={few ? "ac-tr lowt" : "ac-tr"} role="row">
+                    <span role="rowheader">
+                      <button className="bk-tg" type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : g.key)}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m9 18 6-6-6-6" />
+                        </svg>
+                        <Crest team={g.key} league={g.league} size={24} />
+                        <span className="f-ell">{g.key}</span>
                       </button>
-                    </th>
-                    <td className="num">
-                      {formatLocaleNumber(g.hits)}/{formatLocaleNumber(g.n)}
-                      {g.n < index.min_team && <span className="hr-tag">{t("hitrate:lowSample")}</span>}
-                    </td>
-                    <td className="num">{formatLocaleNumber(g.matches)}</td>
-                    <td className="num">
-                      {formatPercent(g.rate)}
-                      {g.low !== null && g.high !== null && <Ci text={rateRange(g.low, g.high)} />}
-                    </td>
-                  </tr>
-                  {open === g.key && (
-                    <tr className="hr-team-detail">
-                      <td colSpan={4}>
+                    </span>
+                    <span role="cell">
+                      {few && <span className="ac-low">{t("hitrate:lowSample")}</span>}
+                      <b>
+                        {formatLocaleNumber(g.hits)}/{formatLocaleNumber(g.n)}
+                      </b>
+                    </span>
+                    <span role="cell">{formatLocaleNumber(g.matches)}</span>
+                    <span className="ac-rt" role="cell">
+                      <span className="ac-ib" aria-hidden="true">
+                        <span style={{ width: `${(g.rate ?? 0) * 100}%` }} />
+                        {g.low !== null && g.high !== null && <i style={{ left: `${g.low * 100}%`, width: `${(g.high - g.low) * 100}%` }} />}
+                      </span>
+                      <span className="ac-tx">
+                        <b>{formatPercent(g.rate)}</b>
+                        <small>{rateRange(g)}</small>
+                      </span>
+                    </span>
+                  </div>
+                  {isOpen && (
+                    <div className="ac-td" role="row">
+                      <div role="cell" aria-colspan={4}>
                         <TeamMatches team={g.key} model={model} league={league} season={teamSeason} />
-                      </td>
-                    </tr>
+                      </div>
+                    </div>
                   )}
                 </Fragment>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              );
+            })}
+          </div>
+          <div className="ac-leg">
+            <span>
+              <i className="b" />
+              {t("hitrate:page.teamLegend.bar")}
+            </span>
+            <span>
+              <i className="t" />
+              {t("hitrate:page.teamLegend.ci")}
+            </span>
+            <span>
+              <span className="ac-low">{t("hitrate:lowSample")}</span>
+              {t("hitrate:page.teamLegend.low")}
+            </span>
+          </div>
+        </>
       )}
-    </div>
+    </>
   );
 }
 
 /** Los partidos de un equipo con un modelo, del más reciente al más antiguo:
- * cada pick con ✓ o ✗, como en las páginas de estadísticas, y si se guardó
- * antes del partido. Misma liga y temporada que su fila de la tabla. */
+ * cada pick con ✓ o ✗ y si se guardó antes del partido. Con una sola
+ * predicción, la fila entera en verde o rojo. Misma liga y temporada que su fila. */
 function TeamMatches({
   team,
   model,
@@ -710,153 +842,345 @@ function TeamMatches({
 }) {
   const { t } = useTranslation();
   const data = useApi(() => getHitRateTeam(team), [team]);
-  if (data.loading) return <LoadingView label={t("hitrate:teams.loading")} />;
-  if (data.error || !data.data) return <ErrorView message={t("hitrate:teams.error", { error: data.error ?? "" })} />;
+  if (data.loading) return <p className="ac-note">{t("hitrate:teams.loading")}</p>;
+  if (data.error || !data.data) return <p className="ac-err">{t("hitrate:teams.error", { error: data.error ?? "" })}</p>;
   const matches = data.data.matches
     .filter((m) => (league === null ? m.league !== CHAMPIONS_LEAGUE_CODE : m.league === league))
     .filter((m) => season === ALL_PARAM || m.season === season)
     .map((m) => ({ match: m, preds: m.preds.filter((p) => p[0] === model) }))
     .filter((m) => m.preds.length > 0)
     .reverse();
-  if (matches.length === 0) return <p className="small muted">{t("hitrate:teams.noMatches")}</p>;
   const mark = (hit: 1 | 0 | "=" | null) => (hit === 1 ? "hit" : hit === 0 ? "miss" : hit === "=" ? "tie" : "none");
 
   return (
     <>
-      <p className="small muted">{t("hitrate:teams.legend")}</p>
-      <table className="market-matches hr-team-matches">
-        <tbody>
-          {matches.map(({ match, preds }) => {
-            // Con una sola predicción por partido, la fila entera en verde o rojo.
-            const single = preds.length === 1 ? mark(preds[0][2]) : null;
-            const rowClass =
-              single === "hit" ? "market-hit" : single === "miss" ? "market-miss" : single ? "market-unknown" : undefined;
-            return (
-              <Fragment key={match.id}>
-                <tr className={rowClass}>
-                  <td className="market-date">{formatShortDate(match.date)}</td>
-                  <td className={match.home === team ? "market-home market-self" : "market-home"}>
-                    <TeamName team={match.home} league={match.league} reverse />
-                  </td>
-                  <td className="market-score">
-                    <Link to={matchPath(match.id)}>{match.score ? `${match.score[0]} - ${match.score[1]}` : "–"}</Link>
-                  </td>
-                  <td className={match.away === team ? "market-away market-self" : "market-away"}>
-                    <TeamName team={match.away} league={match.league} />
-                  </td>
-                </tr>
-                <tr className="hr-picks-row">
-                  <td colSpan={4}>
-                    <ul className="hr-picks">
-                      {preds.map(([, pick, hit, origin], i) => (
-                        <li key={i}>
-                          <span className={`hr-pick-mark is-${mark(hit)}`} aria-hidden="true">
-                            {hit === 1 ? "✓" : hit === 0 ? "✗" : hit === "=" ? "=" : "–"}
-                          </span>
-                          <span className="visually-hidden">{t(`hitrate:teams.mark.${mark(hit)}`)}: </span>
-                          {predictionText(model, pick, match)}
-                          {origin === "f" && <span className="hr-tag">{t("hitrate:teams.frozen")}</span>}
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
-                </tr>
-              </Fragment>
-            );
-          })}
-        </tbody>
-      </table>
+      <p className="ac-note" style={{ margin: "0 0 8px" }}>
+        {t("hitrate:teams.legend")}
+      </p>
+      {matches.length === 0 && <p className="ac-none">{t("hitrate:teams.noMatches")}</p>}
+      {matches.map(({ match, preds }) => {
+        const single = preds.length === 1 ? preds[0][2] : null;
+        const allFrozen = preds.length > 1 && preds.every((p) => p[3] === "f");
+        return (
+          <div key={match.id} className={`ac-am${single === 1 ? " am-y" : single === 0 ? " am-n" : ""}`}>
+            <span className="ac-dt">
+              {formatMatchDate(match.date)}
+              {allFrozen && (
+                <span className="ac-fz" style={{ display: "inline-block", marginTop: 6 }}>
+                  {t("hitrate:teams.frozen")}
+                </span>
+              )}
+            </span>
+            <Link className="hr-m" to={matchPath(match.id)}>
+              <span>
+                <span className={match.home === team ? "f-ell ac-self" : "f-ell"}>{match.home}</span>
+                <Crest team={match.home} league={match.league} size={22} />
+              </span>
+              <span className="score cond num">
+                {match.score ? match.score[0] : "–"}
+                <i>–</i>
+                {match.score ? match.score[1] : "–"}
+              </span>
+              <span>
+                <Crest team={match.away} league={match.league} size={22} />
+                <span className={match.away === team ? "f-ell ac-self" : "f-ell"}>{match.away}</span>
+              </span>
+            </Link>
+            <span className="ac-pk">
+              {preds.map(([, pick, hit, origin], i) => (
+                <span key={i}>
+                  {hit === 1 || hit === 0 ? (
+                    <span className={hit === 1 ? "mk ok" : "mk ko"} role="img" aria-label={t(`hitrate:teams.mark.${mark(hit)}`)} />
+                  ) : (
+                    <span className="ac-eq" role="img" aria-label={t(`hitrate:teams.mark.${mark(hit)}`)}>
+                      {hit === "=" ? "=" : "–"}
+                    </span>
+                  )}
+                  <span>{predictionText(model, pick, match)}</span>
+                  {origin === "f" && !allFrozen && <span className="ac-fz">{t("hitrate:teams.frozen")}</span>}
+                </span>
+              ))}
+            </span>
+          </div>
+        );
+      })}
     </>
   );
 }
 
-/** "+1,5 a +8,3" (en puntos). */
-const edgeRange = (low: number, high: number) =>
-  translate("hitrate:range", { low: formatSignedPoints(low), high: formatSignedPoints(high) });
-
-/** "69,9 a 76,9" (en %). */
-const rateRange = (low: number, high: number) =>
-  translate("hitrate:range", { low: formatFixed(low * 100, 1), high: formatFixed(high * 100, 1) });
-
-function Ci({ text }: { text: string }) {
+/** Un modelo: cifras (acierto, referencia, ventaja, predicciones), cuándo se
+ * hizo la predicción y sus desgloses (liga, tipo, fuerza; temporada plegada). */
+function ModelBlock({
+  model,
+  slice,
+  index,
+  current,
+}: {
+  model: HitRateModelKey;
+  slice: HitRateModelSlice;
+  index: HitRateIndex;
+  current: string | null;
+}) {
   const { t } = useTranslation();
+  const title = t(`hitrate:models.${model}.title`);
+  const low = index.low_sample;
+  const total = totalOf(slice);
+  const head = (
+    <div className="ac-mbh">
+      <h3 className="cond">{title}</h3>
+      <span className="f-note">{t(`hitrate:models.${model}.what`)}</span>
+    </div>
+  );
+
+  if (!total) {
+    return (
+      <div className="ac-mb">
+        {head}
+        <p className="ac-none">{t("hitrate:noData")}</p>
+      </div>
+    );
+  }
+
+  const typeLabel = TYPE_LABEL[model] ?? ((key: string) => key);
+  // El "tipo" de cada modelo con su nombre: por mercado, por estadística...
+  const typeTitle = i18n.exists(`hitrate:models.${model}.typeLabel`) ? t(`hitrate:models.${model}.typeLabel`) : t("hitrate:breakdown.type");
+  const typeColumn = i18n.exists(`hitrate:page.typeColumn.${model}`) ? t(`hitrate:page.typeColumn.${model}`) : t("hitrate:page.column.type");
+  const origins = slice.by_origin ?? [];
+  const thisSeason = currentSeasonOf(slice, current);
+  const summary: HitRow[] = [
+    { key: "total", label: t("hitrate:rows.total"), cell: total, bold: true },
+    ...(thisSeason ? [{ key: "current", label: t("hitrate:rows.currentSeason", { season: formatSeason(thisSeason.key) }), cell: thisSeason }] : []),
+    // Con un solo origen, el total ya lo dice.
+    ...(origins.length > 1 ? origins : []).map((g) => ({ key: g.key, label: t(`hitrate:origin.${g.key}`), cell: g })),
+  ];
+  const breakdowns: { key: string; title: string; column: string; rows: HitRateGroup[]; label: (g: HitRateGroup) => ReactNode; fold?: boolean }[] = [
+    {
+      key: "league",
+      title: t("hitrate:breakdown.league"),
+      column: t("hitrate:page.column.league"),
+      rows: slice.by_league ?? [],
+      label: (g) => (
+        <>
+          <LeaguePlate code={g.key} size={28} />
+          <span style={{ minWidth: 0 }}>
+            {leagueName(g.key)}
+            {g.calibrated === false && <small className="ac-nc">{t("hitrate:uncalibrated")}</small>}
+          </span>
+        </>
+      ),
+    },
+    { key: "type", title: typeTitle, column: typeColumn, rows: slice.by_type ?? [], label: (g) => typeLabel(g.key) },
+    {
+      key: "level",
+      title: t("hitrate:breakdown.level"),
+      column: t("hitrate:page.column.level"),
+      rows: slice.by_level ?? [],
+      label: (g) => (
+        <>
+          <span className={`str-m ${g.key}`}>
+            <span className="str-bars" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          </span>
+          <span style={{ minWidth: 0 }}>{t(`hitrate:levels.${g.key}`)}</span>
+        </>
+      ),
+    },
+    {
+      key: "season",
+      title: t("hitrate:breakdown.season"),
+      column: t("hitrate:page.column.season"),
+      rows: [...(slice.by_season ?? [])].reverse(),
+      label: (g) => formatSeason(g.key),
+      fold: true,
+    },
+  ];
+  const rate = total.rate;
+  const tables = breakdowns.filter((b) => b.rows.length > 1);
+
   return (
-    <span className="hr-ci">
-      <span className="visually-hidden">{t("hitrate:columns.ci")}: </span>
-      {text}
-    </span>
+    <div className="ac-mb">
+      {head}
+      {!slice.calibrated && <p className="ac-note">{t("hitrate:uncalibratedNote")}</p>}
+      <div className="tl">
+        <div>
+          <span className="tl-k">{t("hitrate:page.block.rateTotal")}</span>
+          <span className="tl-v">
+            {rate !== null && <Corner pct={rate * 100} size={44} />}
+            {pc(rate)}
+            {rate !== null && <small> %</small>}
+          </span>
+          <span className="tl-s">{rateRange(total)}</span>
+        </div>
+        <div>
+          <span className="tl-k">{t("hitrate:page.block.reference")}</span>
+          <span className="tl-v" style={{ color: "var(--ink2)" }}>
+            {pc(total.base)}
+            {total.base !== null && <small> %</small>}
+          </span>
+          <span className="tl-s">{t(`hitrate:models.${model}.refShort`)}</span>
+        </div>
+        <div>
+          <span className="tl-k">{t("hitrate:page.block.edge")}</span>
+          <span className="tl-v">
+            {total.edge === null ? "—" : signed(total.edge)}
+            {total.edge !== null && <small> {t("hitrate:page.ptsUnit")}</small>}
+          </span>
+          <span className="tl-s">{edgeRange(total)}</span>
+        </div>
+        <div>
+          <span className="tl-k">{t("hitrate:page.block.predictions")}</span>
+          <span className="tl-v">{formatLocaleNumber(total.n)}</span>
+          <span className="tl-s">
+            {t("hitrate:page.block.matches", { n: formatLocaleNumber(total.matches) })}
+            {total.n < low && (
+              <>
+                {" · "}
+                <span className="ac-low">{t("hitrate:lowSample")}</span>
+              </>
+            )}
+          </span>
+        </div>
+      </div>
+      {origins.length === 1 && <p className="ac-note">{t(`hitrate:originOnly.${origins[0].key}`)}</p>}
+      {summary.length > 1 && (
+        <HitTable
+          title={t("hitrate:page.summaryTable.title")}
+          note={t("hitrate:page.summaryTable.note")}
+          column={t("hitrate:columns.group")}
+          rows={summary}
+          low={low}
+        />
+      )}
+      {tables.map((b) => (
+        <HitTable
+          key={b.key}
+          title={b.title}
+          column={b.column}
+          rows={b.rows.map((g) => ({ key: g.key, label: b.label(g), cell: g }))}
+          low={low}
+          fold={b.fold}
+        />
+      ))}
+      {/* La leyenda, solo con alguna tabla encima. */}
+      {(summary.length > 1 || tables.length > 0) && (
+        <div className="ac-leg">
+          <span>
+            <i className="b" />
+            {t("hitrate:page.legend.bar")}
+          </span>
+          <span>
+            <i className="t" />
+            {t("hitrate:page.legend.ref")}
+          </span>
+          <span>
+            <i className="p" />
+            {t("hitrate:page.legend.full")}
+          </span>
+          <span>
+            <i className="q" />
+            {t("hitrate:page.legend.hollow")}
+          </span>
+        </div>
+      )}
+    </div>
   );
 }
 
-/** n, acierto [Wilson], base y ventaja [remuestreo], fila a fila; y el error
- * medio del modelo y de la liga si lo traen (el predictor, por estadística). */
+interface HitRow {
+  key: string;
+  label: ReactNode;
+  cell: HitRateCell;
+  bold?: boolean;
+}
+
+/** Predicciones, acierto con la raya de la referencia, referencia y ventaja con
+ * su margen, fila a fila; y el error medio del modelo y de la liga si lo traen
+ * (el predictor, por estadística). `fold`: plegada tras un botón. */
 function HitTable({
-  caption,
-  group,
-  low,
+  title,
+  note,
+  column,
   rows,
+  low,
+  fold = false,
 }: {
-  caption: string;
-  group: string;
+  title: string;
+  note?: string;
+  column: string;
+  rows: HitRow[];
   low: number;
-  rows: { key: string; label: ReactNode; cell: HitRateCell }[];
+  fold?: boolean;
 }) {
   const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const scale = edgeScale(rows.map((r) => r.cell));
   const mae = rows.some((r) => r.cell.mae !== undefined);
+  const row = (extra: string) => `ac-hr${extra}${mae ? " mae" : ""}`;
   return (
-    <div className="table-scroll hr-table-wrap">
-      <table className="predictions-table hr-table">
-        <caption className="visually-hidden">{caption}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{group}</th>
-            <th scope="col" className="num">
-              {t("hitrate:columns.n")}
-            </th>
-            <th scope="col" className="num">
-              {t("hitrate:columns.rate")}
-            </th>
-            <th scope="col" className="num">
-              {t("hitrate:columns.base")}
-            </th>
-            <th scope="col" className="num">
-              {t("hitrate:columns.edge")}
-            </th>
-            {mae && (
-              <th scope="col" className="num">
-                {t("hitrate:columns.mae")}
-              </th>
-            )}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(({ key, label, cell }) => (
-            <tr key={key} className={cell.n < low ? "hr-low" : undefined}>
-              <th scope="row">{label}</th>
-              <td className="num">
-                {formatLocaleNumber(cell.n)}
-                {cell.n > 0 && cell.n < low && <span className="hr-tag">{t("hitrate:lowSample")}</span>}
-              </td>
-              <td className="num">
-                {formatPercent(cell.rate)}
-                {cell.low !== null && cell.high !== null && <Ci text={rateRange(cell.low, cell.high)} />}
-              </td>
-              <td className="num">{formatPercent(cell.base)}</td>
-              <td className="num">
-                {cell.edge === null ? "—" : t("hitrate:points", { value: formatSignedPoints(cell.edge) })}
-                {cell.edge_low !== null && cell.edge_high !== null && <Ci text={edgeRange(cell.edge_low, cell.edge_high)} />}
-              </td>
+    <div className="ac-ht">
+      {fold ? (
+        <button className="fx" type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} style={{ margin: "0 0 8px", fontSize: 16 }}>
+          {t("hitrate:breakdown.summary", { title, n: rows.length })}
+          <Chev />
+        </button>
+      ) : (
+        <div className="ac-hc">
+          <h4>{title}</h4>
+          {note && <span className="f-note">{note}</span>}
+        </div>
+      )}
+      {(!fold || open) && (
+        <div role="table" aria-label={title}>
+          <div className={row(" h")} role="row">
+            <span role="columnheader">{column}</span>
+            <span role="columnheader">{t("hitrate:columns.n")}</span>
+            <span role="columnheader">{t("hitrate:page.column.rateRef")}</span>
+            <span role="columnheader">{t("hitrate:columns.base")}</span>
+            <span role="columnheader">{t("hitrate:page.column.edgeCi")}</span>
+            {mae && <span role="columnheader">{t("hitrate:columns.mae")}</span>}
+          </div>
+          {rows.map(({ key, label, cell, bold }) => (
+            <div key={key} className={row(`${cell.n < low ? " lo" : ""}${bold ? " tot" : ""}`)} role="row">
+              <span className="ac-gl" role="rowheader">
+                {label}
+              </span>
+              <span className="ac-n" role="cell">
+                <b>{formatLocaleNumber(cell.n)}</b>
+                {cell.n > 0 && cell.n < low && <span className="ac-low">{t("hitrate:lowSample")}</span>}
+              </span>
+              <span className="ac-ac" role="cell">
+                <span className="mbar g" aria-hidden="true">
+                  <span style={{ width: `${(cell.rate ?? 0) * 100}%` }} />
+                  {cell.base !== null && <i style={{ left: `${cell.base * 100}%` }} />}
+                </span>
+                <span className="ac-tx">
+                  <b>{formatPercent(cell.rate)}</b>
+                  <small>{rateRange(cell)}</small>
+                </span>
+              </span>
+              <span className="num" role="cell">
+                {formatPercent(cell.base)}
+              </span>
+              <span className="ac-ed" role="cell">
+                <EdgeBar cell={cell} scale={scale} />
+                <span className="ac-tx">
+                  <b>{pts(cell.edge)}</b>
+                  <small>{edgeRange(cell)}</small>
+                </span>
+              </span>
               {mae && (
-                <td className="num">
-                  {cell.mae != null && cell.mae_base != null
-                    ? t("hitrate:maePair", { model: formatFixed(cell.mae, 2), league: formatFixed(cell.mae_base, 2) })
-                    : "—"}
-                </td>
+                <span className="ac-mae" role="cell">
+                  <b>{cell.mae != null && cell.mae_base != null ? formatFixed(cell.mae, 2) : "—"}</b>
+                  <span>{cell.mae != null && cell.mae_base != null ? t("hitrate:page.maeLeague", { value: formatFixed(cell.mae_base, 2) }) : ""}</span>
+                </span>
               )}
-            </tr>
+            </div>
           ))}
-        </tbody>
-      </table>
+        </div>
+      )}
     </div>
   );
 }

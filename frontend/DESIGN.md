@@ -289,8 +289,17 @@ desgloses (tabla con barra de acierto y raya de la cuota), promociones con su ev
 hábitos, equipos y tenistas en fichas, y la lista de apuestas (las de la última importación marcadas). Verde y rojo
 solo en dinero y diferencias. Probar **solo** en `http://[::1]:5173` con «Ver con datos de ejemplo».
 
-**Aciertos, Glosario:** según sus tableros del lienzo, con la cabecera común, filtros finos y el sistema de líneas.
-Glosario: añadir Tarjetas y Puntos de tarjeta.
+**Aciertos** (`/football/hit-rate`): tablero Aciertos. Liga en la fila de ligas («Todas» por defecto; la Champions
+con «(no evaluada)») y en la URL como antes. Cabecera común con «Cómo se lee cada cifra» desplegable y, a la
+derecha, la ventaja de cada modelo sobre su referencia (raya en 0, franja del margen al 95 %, cuadro lleno si no es
+suerte y hueco si lo es; cada fila lleva a su sección). Barra fija con la temporada en botones y las secciones
+numeradas. Tarjetas por modelo (córner, acierto, ventaja, barra con la raya de la referencia, partidos y esta
+temporada). 01 Dónde aciertan más: matriz liga × modelo con ▲ y ▼ (sin raya negra encima) y la fila de si se
+repite; equipos con Modelo en botones, orden por columna y sus partidos desplegados. 02–06: cuatro cifras por
+modelo y tablas con barra de acierto, referencia y ventaja con su margen; la de temporadas, plegada.
+
+**Glosario:** según su tablero del lienzo, con la cabecera común, filtros finos y el sistema de líneas. Añadir
+Tarjetas y Puntos de tarjeta.
 
 **Árbitros** (`/football/stats/referees`): **sin tablero en el mockup**. Aplicar el sistema (cabecera, filtros,
 líneas) con el formato del bloque Árbitro de la Ficha.
@@ -303,7 +312,7 @@ líneas) con el formato del bloque Árbitro de la Ficha.
 
 - Fila de ligas igual en todas las páginas: «26/27» (no «Temporada 26/27 (actual)») y nombres cortos (Hypermotion,
   Premier…), también en Alta probabilidad.
-- Aciertos: las marcas de «mejor de la columna» sin rayas negras gruesas (basta la flecha ▲).
+- Aciertos: las marcas de «mejor de la columna» sin rayas negras gruesas (basta la flecha ▲). Hecho.
 - Estados del menú definidos: normal, activo (raya) y hover (`--biro`).
 
 ---

@@ -210,5 +210,76 @@
     "moreCorners": "{{team}} obtient plus de corners",
     "more": "{{team}} obtient plus de {{stat}}",
     "ofTeam": "{{team}} : {{text}}"
+  },
+  "page": {
+    "kicker": "{{scope}} · {{n}} prédictions",
+    "scope": "{{league}} · {{season}}",
+    "allLeagues": "Tous les championnats",
+    "desc": "À quel point les modèles ont raison sur les matchs déjà joués, et s’ils battent leur référence.",
+    "howRead": {
+      "toggle": "Comment lire chaque chiffre",
+      "text": "<bold>Réussite :</bold> le % de prédictions qui se sont réalisées. <bold>Référence :</bold> ce que réussirait une règle simple ou le marché. <bold>Avantage :</bold> la réussite moins la référence, en points ; si sa marge à 95 % touche 0, on ne la distingue pas de la chance. <bold>Peu de données :</bold> moins de {{n}} prédictions. Tout, plus en détail, dans le <glossary>glossaire</glossary>."
+    },
+    "edgePanel": {
+      "title": "Avantage de chaque modèle sur sa référence",
+      "clear": "{{clear}} sur {{total}} avec un avantage net",
+      "model": "Modèle",
+      "edge": "Avantage",
+      "rowTitle": "{{model}} · {{edge}} sur {{reference}}",
+      "rowTitleRange": "{{model}} · {{edge}} ({{range}}) sur {{reference}}",
+      "zero": "0 : comme sa référence",
+      "full": "plein : ce n’est pas la chance",
+      "hollow": "creux : on ne le distingue pas de la chance"
+    },
+    "pts": "{{value}} pts",
+    "ptsUnit": "pts",
+    "seasonAll": "Toutes",
+    "seasonSub": {
+      "current": "en cours",
+      "all": "saisons"
+    },
+    "card": {
+      "edge": "Avantage",
+      "matches": "<bold>{{n}}</bold> matchs",
+      "current": "Cette saison ({{season}}) : <bold>{{rate}}</bold>"
+    },
+    "seeAllLeagues": "Voir tous les championnats →",
+    "teamLegend": {
+      "bar": "Barre : la réussite",
+      "ci": "Crochet : où se trouve presque sûrement (95 %) sa réussite réelle",
+      "low": "hachurée"
+    },
+    "block": {
+      "rateTotal": "Réussite · total",
+      "reference": "Référence",
+      "edge": "Avantage",
+      "predictions": "Prédictions",
+      "matches": "{{n}} matchs"
+    },
+    "summaryTable": {
+      "title": "Selon le moment",
+      "note": "Réussite totale, de cette saison et selon le moment de la prédiction"
+    },
+    "column": {
+      "league": "Championnat",
+      "type": "Type",
+      "level": "Force",
+      "season": "Saison",
+      "rateRef": "Réussite · trait : référence",
+      "edgeCi": "Avantage · marge à 95 %"
+    },
+    "typeColumn": {
+      "result_double": "Probabilité",
+      "probable_picks": "Marché",
+      "high_probability": "Marché",
+      "stats_predictor": "Statistique"
+    },
+    "legend": {
+      "bar": "Barre : la réussite",
+      "ref": "Trait : la référence",
+      "full": "Carré plein : la différence n’est pas la chance",
+      "hollow": "Creux : sa marge touche 0, on ne la distingue pas de la chance"
+    },
+    "maeLeague": "championnat {{value}}"
   }
 }

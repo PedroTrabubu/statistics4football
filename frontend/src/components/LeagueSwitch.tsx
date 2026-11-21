@@ -16,12 +16,15 @@ export function LeagueSwitch({
   onChange,
   allowAll = false,
   aside,
+  noteOf,
 }: {
   leagues: League[] | null;
   value: string | null;
   onChange: (code: string | null) => void;
   allowAll?: boolean;
   aside?: ReactNode;
+  /** Un añadido al nombre de una liga y su explicación (p. ej. la Champions «no evaluada» en Aciertos). */
+  noteOf?: (code: string) => { suffix: string; title: string } | undefined;
 }) {
   const { t } = useTranslation();
   const slot = useLeagueBarSlot();
@@ -32,18 +35,22 @@ export function LeagueSwitch({
       <div className="lgbar-in">
         <div role="group" aria-label={t("common:league.label")}>
           {leagues &&
-            orderLeagues(leagues).map((league) => (
-              <button
-                key={league.id}
-                type="button"
-                aria-pressed={value === league.code}
-                title={leagueName(league.code)}
-                className={value === league.code ? "lgc on" : "lgc"}
-                onClick={() => onChange(league.code)}
-              >
-                {leagueShortName(league.code)}
-              </button>
-            ))}
+            orderLeagues(leagues).map((league) => {
+              const note = noteOf?.(league.code);
+              return (
+                <button
+                  key={league.id}
+                  type="button"
+                  aria-pressed={value === league.code}
+                  title={note ? note.title : leagueName(league.code)}
+                  className={value === league.code ? "lgc on" : "lgc"}
+                  onClick={() => onChange(league.code)}
+                >
+                  {leagueShortName(league.code)}
+                  {note && ` (${note.suffix})`}
+                </button>
+              );
+            })}
           {leagues && allowAll && (
             <button
               type="button"

@@ -210,5 +210,76 @@
     "moreCorners": "{{team}} take more corners",
     "more": "{{team}} get more {{stat}}",
     "ofTeam": "{{team}}: {{text}}"
+  },
+  "page": {
+    "kicker": "{{scope}} · {{n}} predictions",
+    "scope": "{{league}} · {{season}}",
+    "allLeagues": "All leagues",
+    "desc": "How often the models are right in matches already played, and whether they beat their reference.",
+    "howRead": {
+      "toggle": "How to read each figure",
+      "text": "<bold>Hit rate:</bold> the % of predictions that came true. <bold>Reference:</bold> what a simple rule or the market would get right. <bold>Edge:</bold> the hit rate minus the reference, in points; if its 95 % range touches 0, it can’t be told apart from luck. <bold>Little data:</bold> fewer than {{n}} predictions. All of it, in more detail, in the <glossary>glossary</glossary>."
+    },
+    "edgePanel": {
+      "title": "Edge of each model over its reference",
+      "clear": "{{clear}} of {{total}} with a clear edge",
+      "model": "Model",
+      "edge": "Edge",
+      "rowTitle": "{{model}} · {{edge}} over {{reference}}",
+      "rowTitleRange": "{{model}} · {{edge}} ({{range}}) over {{reference}}",
+      "zero": "0: same as its reference",
+      "full": "filled: not luck",
+      "hollow": "hollow: can’t be told apart from luck"
+    },
+    "pts": "{{value}} pts",
+    "ptsUnit": "pts",
+    "seasonAll": "All",
+    "seasonSub": {
+      "current": "current",
+      "all": "seasons"
+    },
+    "card": {
+      "edge": "Edge",
+      "matches": "<bold>{{n}}</bold> matches",
+      "current": "This season ({{season}}): <bold>{{rate}}</bold>"
+    },
+    "seeAllLeagues": "See all leagues →",
+    "teamLegend": {
+      "bar": "Bar: the hit rate",
+      "ci": "Bracket: where its real hit rate almost certainly (95 %) lies",
+      "low": "hatched"
+    },
+    "block": {
+      "rateTotal": "Hit rate · total",
+      "reference": "Reference",
+      "edge": "Edge",
+      "predictions": "Predictions",
+      "matches": "{{n}} matches"
+    },
+    "summaryTable": {
+      "title": "By when",
+      "note": "Total hit rate, this season’s and by when the prediction was made"
+    },
+    "column": {
+      "league": "League",
+      "type": "Type",
+      "level": "Strength",
+      "season": "Season",
+      "rateRef": "Hit rate · line: reference",
+      "edgeCi": "Edge · 95 % range"
+    },
+    "typeColumn": {
+      "result_double": "Probability",
+      "probable_picks": "Market",
+      "high_probability": "Market",
+      "stats_predictor": "Stat"
+    },
+    "legend": {
+      "bar": "Bar: the hit rate",
+      "ref": "Line: the reference",
+      "full": "Filled square: the difference is not luck",
+      "hollow": "Hollow: its range touches 0, can’t be told apart from luck"
+    },
+    "maeLeague": "league {{value}}"
   }
 }

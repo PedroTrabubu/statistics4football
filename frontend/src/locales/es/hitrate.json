@@ -210,5 +210,76 @@
     "moreCorners": "{{team}} saca más córners",
     "more": "{{team}} saca más {{stat}}",
     "ofTeam": "{{team}}: {{text}}"
+  },
+  "page": {
+    "kicker": "{{scope}} · {{n}} predicciones",
+    "scope": "{{league}} · {{season}}",
+    "allLeagues": "Todas las ligas",
+    "desc": "Cuánto aciertan los modelos en partidos ya jugados y si superan a su referencia.",
+    "howRead": {
+      "toggle": "Cómo se lee cada cifra",
+      "text": "<bold>Acierto:</bold> el % de predicciones que se cumplieron. <bold>Referencia:</bold> lo que acertaría una regla sencilla o el mercado. <bold>Ventaja:</bold> el acierto menos la referencia, en puntos; si su margen al 95 % toca el 0, no se distingue de la suerte. <bold>Pocos datos:</bold> menos de {{n}} predicciones. Todo, con más detalle, en el <glossary>glosario</glossary>."
+    },
+    "edgePanel": {
+      "title": "Ventaja de cada modelo sobre su referencia",
+      "clear": "{{clear}} de {{total}} con ventaja clara",
+      "model": "Modelo",
+      "edge": "Ventaja",
+      "rowTitle": "{{model}} · {{edge}} sobre {{reference}}",
+      "rowTitleRange": "{{model}} · {{edge}} ({{range}}) sobre {{reference}}",
+      "zero": "0: igual que su referencia",
+      "full": "lleno: no es suerte",
+      "hollow": "hueco: no se distingue de la suerte"
+    },
+    "pts": "{{value}} pts",
+    "ptsUnit": "pts",
+    "seasonAll": "Todas",
+    "seasonSub": {
+      "current": "en curso",
+      "all": "temporadas"
+    },
+    "card": {
+      "edge": "Ventaja",
+      "matches": "<bold>{{n}}</bold> partidos",
+      "current": "Esta temporada ({{season}}): <bold>{{rate}}</bold>"
+    },
+    "seeAllLeagues": "Ver todas las ligas →",
+    "teamLegend": {
+      "bar": "Barra: el acierto",
+      "ci": "Corchete: dónde estará casi con seguridad (95 %) su acierto real",
+      "low": "rayada"
+    },
+    "block": {
+      "rateTotal": "Acierto · total",
+      "reference": "Referencia",
+      "edge": "Ventaja",
+      "predictions": "Predicciones",
+      "matches": "{{n}} partidos"
+    },
+    "summaryTable": {
+      "title": "Según cuándo",
+      "note": "Acierto total, de esta temporada y según cuándo se hizo la predicción"
+    },
+    "column": {
+      "league": "Liga",
+      "type": "Tipo",
+      "level": "Fuerza",
+      "season": "Temporada",
+      "rateRef": "Acierto · raya: referencia",
+      "edgeCi": "Ventaja · margen al 95 %"
+    },
+    "typeColumn": {
+      "result_double": "Probabilidad",
+      "probable_picks": "Mercado",
+      "high_probability": "Mercado",
+      "stats_predictor": "Estadística"
+    },
+    "legend": {
+      "bar": "Barra: el acierto",
+      "ref": "Raya: la referencia",
+      "full": "Cuadro lleno: la diferencia no es suerte",
+      "hollow": "Hueco: su margen toca el 0, no se distingue de la suerte"
+    },
+    "maeLeague": "liga {{value}}"
   }
 }
