@@ -64,6 +64,9 @@ export function MonthChart({
           const wo = m.withoutPromo.profit;
           const wi = m.withPromo.profit;
           const total = m.total.profit;
+          // La cifra va fuera de la barra: encima de lo más alto si el mes gana, debajo de lo más bajo si pierde
+          // (con la raya del total dentro de la barra, ahí quedaría encima del negro y no se leería).
+          const labelTop = total >= 0 ? y(Math.max(0, wo) + Math.max(0, wi)) - 9 : y(Math.min(0, wo) + Math.min(0, wi)) + 2;
           const on = selected === m.key;
           const title = t("mybets:chart.monthBar", {
             month: monthLabel(m.key),
@@ -86,7 +89,7 @@ export function MonthChart({
               <span className="mch-s wo" style={seg(0, wo)} />
               <span className="mch-s wi" style={seg(wi >= 0 ? Math.max(0, wo) : Math.min(0, wo), wi)} />
               <span className="mch-t" style={{ top: `${y(total)}%` }} />
-              <span className="mch-tl" style={{ top: `${total >= 0 ? y(total) - 9 : y(total) + 2}%` }}>
+              <span className="mch-tl" style={{ top: `${labelTop}%` }}>
                 {axisEuro(Math.round(total))}
               </span>
               <span className="mch-m">{monthLabel(m.key, "short")}</span>

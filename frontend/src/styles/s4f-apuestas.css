@@ -187,5 +187,7 @@
 .s4f .bl-r.new{box-shadow:inset 3px 0 0 var(--ink)}
 /* Cuenta entera apuntada antes de separar por años (versión antigua): en su ficha, como las de cada año. */
 .s4f .rm-whole{margin-top:16px}
-/* Un pick o renglón que no se pudo leer: cuadro rojo en los totales de la importación. */
+/* Apuestas que no se pudieron leer: cuadro rojo en el informe de la importación. */
 .s4f .rep-ch > span.fail > i{background:var(--miss)}
+/* Secciones: si no caben en una línea, pasan a la siguiente en vez de quedar cortadas (en el mockup, desplazables). */
+.s4f .sn{flex-wrap:wrap;overflow-x:visible}

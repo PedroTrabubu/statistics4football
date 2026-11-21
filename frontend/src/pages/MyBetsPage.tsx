@@ -1010,18 +1010,19 @@ function Analysis({
   const hasSpots = spots.wins.length > 0 || spots.losses.length > 0;
   const h = habits(settled);
   const builder = builderSelections(settled);
+  // Rótulos cortos donde el largo no cabe: así las once secciones se ven en una línea.
   const sections = [
     ["anual", t("mybets:sections.year")],
     ["mensual", t("mybets:sections.month")],
     ["evolucion", t("mybets:sections.evolution")],
-    ...(hasSpots ? [["donde-ganas", t("mybets:sections.leaks")]] : []),
+    ...(hasSpots ? [["donde-ganas", t("mybets:sections.leaksShort")]] : []),
     ["dinero-real", t("mybets:sections.realMoney")],
-    ["por-categoria", t("mybets:sections.categories")],
+    ["por-categoria", t("mybets:sections.categoriesShort")],
     ...(promos.length > 0 ? [["promociones", t("mybets:sections.promotions")]] : []),
     ["mas-detalle", t("mybets:sections.more")],
     ["habitos", t("mybets:sections.habits")],
-    ...(teams.length > 0 ? [["equipos", t("mybets:sections.teams")]] : []),
-    ["apuestas", t("mybets:sections.bets")],
+    ...(teams.length > 0 ? [["equipos", t("mybets:sections.teamsShort")]] : []),
+    ["apuestas", t("mybets:sections.betsShort")],
   ];
   const moreHint = [builder.length > 0 ? t("mybets:sub.moreBuilder") : null, fixedPromos.length > 0 ? t("mybets:sub.moreFixed") : null, t("mybets:sub.moreTime")]
     .filter(Boolean)
