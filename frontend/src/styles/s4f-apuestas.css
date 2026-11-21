@@ -6,8 +6,8 @@
 .s4f .seg-b.pos{color:var(--hit)}
 .s4f .seg-b.neg{color:var(--miss)}
 .s4f .seg-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
-.s4f .lowt{display:inline-flex;align-items:center;gap:5px;margin-left:6px;font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
-.s4f .lowt::before{content:"";width:10px;height:10px;border-radius:2px;background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--line)}
+.s4f :where(.mys) .lowt{display:inline-flex;align-items:center;gap:5px;margin-left:6px;font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
+.s4f :where(.mys) .lowt::before{content:"";width:10px;height:10px;border-radius:2px;background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--line)}
 .s4f .imp{display:flex;flex-direction:column;gap:10px}
 .s4f .imp textarea{width:100%;min-height:92px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:4px;color:var(--ink);font:inherit;font-size:13px;line-height:1.45;resize:vertical}
 .s4f .imp textarea:focus{outline:2px solid var(--ink);outline-offset:1px}
@@ -21,8 +21,8 @@
 .s4f .imp-how{display:flex;flex-wrap:wrap;gap:4px 18px}
 .s4f .imp-how .fx{margin-top:0;font-size:13px}
 .s4f .imp-ol{display:grid;gap:6px;margin:6px 0 0;padding-left:20px;font-size:13px;line-height:1.5;color:var(--ink2)}
-.s4f .rep{position:relative;padding:12px 40px 12px 14px;border:1px solid var(--rule);border-left:3px solid var(--ink);font-size:14px;line-height:1.45}
-.s4f .rep.err{border-left-color:var(--miss)}
+.s4f :where(.mys) .rep{position:relative;padding:12px 40px 12px 14px;border:1px solid var(--rule);border-left:3px solid var(--ink);font-size:14px;line-height:1.45}
+.s4f :where(.mys) .rep.err{border-left-color:var(--miss)}
 .s4f .rep-x{position:absolute;top:6px;right:6px;width:28px;height:28px;background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer}
 .s4f .rep-ch{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px}
 .s4f .rep-ch > span{display:inline-flex;align-items:center;gap:6px}
@@ -31,8 +31,8 @@
 .s4f .rep-ch > span.zero > i{background:var(--line)}
 .s4f .rep-ch > span.add > i{background:var(--hit)}
 .s4f .rep-ch > span.warn > i{background:#C98A0B}
-.s4f .rep ul{margin:6px 0 0;padding-left:18px;font-size:13px}
-.s4f .rep textarea{min-height:60px;margin-top:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.s4f :where(.mys) .rep ul{margin:6px 0 0;padding-left:18px;font-size:13px}
+.s4f :where(.mys) .rep textarea{min-height:60px;margin-top:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
 .s4f .exb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:22px;padding:12px 16px;border:1px solid var(--rule);border-left:3px solid #C98A0B;font-size:14px}
 .s4f .exb b{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
 .s4f .exb .btn{margin-left:auto}
@@ -99,7 +99,7 @@
 .s4f .tb-hit > span:last-child{text-align:right}
 .s4f .lk{padding:0;background:none;border:0;color:var(--ink);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .s4f .lk[aria-pressed="true"]{text-decoration-thickness:3px}
-.s4f .cur{margin-left:6px;font-size:11px;font-weight:700;color:var(--hit)}
+.s4f :where(.mys) .cur{margin-left:6px;font-size:11px;font-weight:700;color:var(--hit)}
 .s4f .mg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:28px;margin-top:16px;align-items:start}
 .s4f .mch{position:relative;height:260px;margin:22px 0 0 56px}
 .s4f .mch-y{position:absolute;left:-56px;right:0;height:0;border-top:1px solid var(--rule)}
@@ -171,11 +171,11 @@
 .s4f .bl-legs{display:grid;gap:3px;min-width:0}
 .s4f .bl-pr{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#9A6A00}
 .s4f .bl-w{font-size:12px;color:#9A6A00}
-.s4f .st{display:inline-flex;align-items:center;gap:6px;font-weight:700}
-.s4f .st::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--muted)}
-.s4f .st.won::before{background:var(--hit)}
-.s4f .st.lost::before{background:var(--miss)}
-.s4f .st.pending::before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--muted)}
+.s4f :where(.mys) .st{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.s4f :where(.mys) .st::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--muted)}
+.s4f :where(.mys) .st.won::before{background:var(--hit)}
+.s4f :where(.mys) .st.lost::before{background:var(--miss)}
+.s4f :where(.mys) .st.pending::before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--muted)}
 /* Ajustes del código */
 /* Subir archivo y restaurar copia: el botón es la etiqueta de un input de archivo que lo cubre entero. */
 .s4f label.btn{position:relative;overflow:hidden}
