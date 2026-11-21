@@ -1,7 +1,9 @@
 {
   "page": {
     "lead": "Collez votre historique Winamax ou bet365 et voyez où vous gagnez et où vous perdez de l'argent, année par année : par cote, type de pari, sport, marché, mise et habitudes.",
-    "empty": "Vous n'avez encore importé aucun pari."
+    "empty": "Vous n'avez encore importé aucun pari.",
+    "kicker": "Votre historique · Winamax et bet365",
+    "desc": "Combien vous gagnez ou perdez avec vos paris, et sur quoi : cotes, marchés, habitudes…"
   },
   "import": {
     "privacy": "<bold>Confidentialité :</bold> l'historique est analysé dans votre navigateur et n'est enregistré que là. Il n'est envoyé à aucun serveur. C'est pourquoi il vaut mieux <bold>télécharger une sauvegarde</bold> de temps en temps : si vous effacez les données du navigateur ou changez d'ordinateur, vous les récupérez avec « Restaurer la sauvegarde ».",
@@ -53,7 +55,11 @@
     "total_other": "Vous avez maintenant <bold>{{count}}</bold> paris enregistrés. Dans le tableau ci-dessous, ceux de cette importation portent l'étiquette « Nouveau » ou « Mis à jour ».",
     "notSaved": "Attention : ce navigateur ne permet pas de les enregistrer, ils seront perdus à la fermeture de la page.",
     "combo": "Combiné",
-    "comboTitle": "{{type}} : {{participants}}"
+    "comboTitle": "{{type}} : {{participants}}",
+    "uploadTitle": "Envoyez le .html enregistré depuis Winamax ou bet365",
+    "restoreTitle": "Envoyez une sauvegarde .json",
+    "confirmYes": "Oui, supprimer",
+    "confirmNo": "Annuler"
   },
   "backup": {
     "ready_one": "Sauvegarde de {{count}} pari prête : <file>{{file}}</file>",
@@ -66,7 +72,7 @@
   },
   "backupError": {
     "notJson": "Le fichier n'est pas une sauvegarde valide : ce n'est pas du JSON.",
-    "notBackup": "Le fichier n'est pas une sauvegarde de « Mes paris ».",
+    "notBackup": "Le fichier n’est pas une sauvegarde de « Mon suivi ».",
     "noBets": "La sauvegarde ne contient aucun pari."
   },
   "howTo": {
@@ -169,7 +175,7 @@
     "note": "Par année civile, du 1er janvier au 31 décembre. Chaque pari compte dans l'année où vous l'avez placé ; un pari de fin décembre réglé en janvier pourrait aller à l'année suivante. Le bénéfice inclut les gains obtenus avec des freebets. Cliquez sur une année pour ne voir qu'elle."
   },
   "sections": {
-    "label": "Sections de mes paris",
+    "label": "Sections de mon suivi",
     "year": "Année par année",
     "yearShort": "Par année",
     "month": "Mois par mois",
@@ -584,5 +590,47 @@
   },
   "more": {
     "title": "Plus de détails"
+  },
+  "headline": {
+    "capOwn": "Vos chiffres · tout votre historique",
+    "capExample_one": "Exemple · un historique inventé de {{count}} pari",
+    "capExample_many": "Exemple · un historique inventé de {{count}} paris",
+    "capExample_other": "Exemple · un historique inventé de {{count}} paris",
+    "profit": "Bénéfice net",
+    "profitSub_one": "{{count}} pari réglé",
+    "profitSub_many": "{{count}} paris réglés",
+    "profitSub_other": "{{count}} paris réglés",
+    "win": "Là où vous gagnez le plus",
+    "loss": "Là où vous perdez le plus"
+  },
+  "strip": {
+    "empty": "Importez votre historique Winamax ou bet365",
+    "emptySub": "Collez ou envoyez l’historique que vous enregistrez depuis le site du bookmaker.",
+    "example_one": "Vous voyez {{count}} pari d’exemple",
+    "example_many": "Vous voyez {{count}} paris d’exemple",
+    "example_other": "Vous voyez {{count}} paris d’exemple",
+    "exampleSub": "Importez le vôtre pour le voir avec vos paris.",
+    "own_one": "{{count}} pari enregistré dans ce navigateur",
+    "own_many": "{{count}} paris enregistrés dans ce navigateur",
+    "own_other": "{{count}} paris enregistrés dans ce navigateur",
+    "ownSub": "Importez à nouveau pour ajouter les nouveaux et mettre à jour ceux en attente.",
+    "import": "Importer l’historique",
+    "update": "Importer ou mettre à jour"
+  },
+  "sub": {
+    "year": "Touchez une année pour ne voir que celle-ci",
+    "month": "Touchez un mois pour ne voir que celui-ci",
+    "winloss": "Marché, mise et cote · au moins {{n}} paris",
+    "realMoney": "D’après le relevé de chaque bookmaker",
+    "breakdown": "Barre : votre réussite · trait : ce qu’impliquaient les cotes",
+    "promotions": "Supercotes, boosts et opérations",
+    "habits": "Séries et mises",
+    "teams": "Du plus au moins de paris",
+    "list": "Les plus récents d’abord",
+    "insights": "Ce que disent vos paris",
+    "evidence": "Bande : intervalle de la réussite réelle · trait : réussite nécessaire",
+    "moreBuilder": "Créer un pari",
+    "moreFixed": "mise sans promotions fixes",
+    "moreTime": "jour de la semaine et heure"
   }
 }

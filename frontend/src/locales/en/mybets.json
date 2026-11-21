@@ -1,7 +1,9 @@
 {
   "page": {
     "lead": "Paste your Winamax or bet365 history and see where you win and where you lose money, year by year: by odds, bet type, sport, market, stake and habits.",
-    "empty": "You haven't imported any bets yet."
+    "empty": "You haven't imported any bets yet.",
+    "kicker": "Your history · Winamax and bet365",
+    "desc": "How much you win or lose with your bets, and on what: odds, markets, habits…"
   },
   "import": {
     "privacy": "<bold>Privacy:</bold> your history is analysed in your browser and stored only there. It isn't sent to any server. That's why it's worth <bold>downloading a backup</bold> now and then: if you clear your browser data or change computer, you can get it back with ‘Restore backup’.",
@@ -43,7 +45,11 @@
     "total_other": "You now have <bold>{{count}}</bold> saved bets. In the table below, the ones from this import are tagged ‘New’ or ‘Updated’.",
     "notSaved": "Note: this browser doesn't allow saving them, so they'll be lost when you close the page.",
     "combo": "Accumulator",
-    "comboTitle": "{{type}}: {{participants}}"
+    "comboTitle": "{{type}}: {{participants}}",
+    "uploadTitle": "Upload the .html saved from Winamax or bet365",
+    "restoreTitle": "Upload a .json backup",
+    "confirmYes": "Yes, delete",
+    "confirmNo": "Cancel"
   },
   "backup": {
     "ready_one": "Backup of {{count}} bet ready: <file>{{file}}</file>",
@@ -55,7 +61,7 @@
   },
   "backupError": {
     "notJson": "The file isn't a valid backup: it's not JSON.",
-    "notBackup": "The file isn't a ‘My bets’ backup.",
+    "notBackup": "The file isn’t a ‘My tracking’ backup.",
     "noBets": "The backup doesn't contain any bets."
   },
   "howTo": {
@@ -151,7 +157,7 @@
     "note": "By calendar year, from 1 January to 31 December. Each bet counts in the year you placed it; one from late December that was settled in January could go into the following year. Profit includes winnings from free bets. Click a year to see only that year."
   },
   "sections": {
-    "label": "My bets sections",
+    "label": "My tracking sections",
     "year": "Year by year",
     "yearShort": "By year",
     "month": "Month by month",
@@ -550,5 +556,43 @@
   },
   "more": {
     "title": "More detail"
+  },
+  "headline": {
+    "capOwn": "Your figures · your whole history",
+    "capExample_one": "Example · a made-up history of {{count}} bet",
+    "capExample_other": "Example · a made-up history of {{count}} bets",
+    "profit": "Net profit",
+    "profitSub_one": "{{count}} settled bet",
+    "profitSub_other": "{{count}} settled bets",
+    "win": "Where you win most",
+    "loss": "Where you lose most"
+  },
+  "strip": {
+    "empty": "Import your Winamax or bet365 history",
+    "emptySub": "Paste or upload the history you save from the bookmaker’s website.",
+    "example_one": "You’re looking at {{count}} example bet",
+    "example_other": "You’re looking at {{count}} example bets",
+    "exampleSub": "Import yours to see it with your own bets.",
+    "own_one": "{{count}} bet saved in this browser",
+    "own_other": "{{count}} bets saved in this browser",
+    "ownSub": "Import again to add the new ones and update the pending ones.",
+    "import": "Import history",
+    "update": "Import or update"
+  },
+  "sub": {
+    "year": "Tap a year to see only that year",
+    "month": "Tap a month to see only that month",
+    "winloss": "Market, stake and odds · at least {{n}} bets",
+    "realMoney": "From each bookmaker’s statement",
+    "breakdown": "Bar: your hit rate · tick: what the odds implied",
+    "promotions": "Boosted odds, boosts and offers",
+    "habits": "Streaks and stakes",
+    "teams": "Most bets first",
+    "list": "Most recent first",
+    "insights": "What your bets say",
+    "evidence": "Band: interval of the real hit rate · tick: hit rate needed",
+    "moreBuilder": "Bet builder",
+    "moreFixed": "stake without fixed promotions",
+    "moreTime": "day of the week and time"
   }
 }

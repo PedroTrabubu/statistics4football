@@ -1,7 +1,9 @@
 {
   "page": {
     "lead": "Pega tu historial de Winamax o de bet365 y mira en qué ganas y en qué pierdes dinero, año a año: por cuota, tipo de apuesta, deporte, mercado, importe y hábitos.",
-    "empty": "Todavía no has importado ninguna apuesta."
+    "empty": "Todavía no has importado ninguna apuesta.",
+    "kicker": "Tu historial · Winamax y bet365",
+    "desc": "Cuánto ganas o pierdes con tus apuestas, y en qué: cuotas, mercados, hábitos…"
   },
   "import": {
     "privacy": "<bold>Privacidad:</bold> el historial se analiza en tu navegador y se guarda solo en él. No se envía a ningún servidor. Por eso conviene <bold>descargar una copia</bold> de vez en cuando: si borras los datos del navegador o cambias de ordenador, con «Restaurar copia» las recuperas.",
@@ -53,7 +55,11 @@
     "total_other": "Ahora tienes <bold>{{count}}</bold> apuestas guardadas. En la tabla de abajo, las de esta importación llevan la etiqueta «Nueva» o «Actualizada».",
     "notSaved": "Ojo: este navegador no permite guardarlas, se perderán al cerrar la página.",
     "combo": "Combinada",
-    "comboTitle": "{{type}}: {{participants}}"
+    "comboTitle": "{{type}}: {{participants}}",
+    "uploadTitle": "Sube el .html guardado de Winamax o bet365",
+    "restoreTitle": "Sube una copia .json",
+    "confirmYes": "Sí, borrar",
+    "confirmNo": "Cancelar"
   },
   "backup": {
     "ready_one": "Copia de {{count}} apuesta preparada: <file>{{file}}</file>",
@@ -66,7 +72,7 @@
   },
   "backupError": {
     "notJson": "El archivo no es una copia válida: no es JSON.",
-    "notBackup": "El archivo no es una copia de «Mis apuestas».",
+    "notBackup": "El archivo no es una copia de «Mi seguimiento».",
     "noBets": "La copia no contiene apuestas."
   },
   "howTo": {
@@ -169,7 +175,7 @@
     "note": "Por año natural, del 1 de enero al 31 de diciembre. Cada apuesta cuenta en el año en que la hiciste; una de finales de diciembre que se resolvió en enero podría ir al año siguiente. El beneficio incluye lo ganado con freebets. Pulsa un año para ver solo ese año."
   },
   "sections": {
-    "label": "Secciones de mis apuestas",
+    "label": "Secciones de mi seguimiento",
     "year": "Año a año",
     "yearShort": "Por año",
     "month": "Mes a mes",
@@ -584,5 +590,47 @@
   },
   "more": {
     "title": "Más detalle"
+  },
+  "headline": {
+    "capOwn": "Tus cifras · todo tu historial",
+    "capExample_one": "Ejemplo · un historial inventado de {{count}} apuesta",
+    "capExample_many": "Ejemplo · un historial inventado de {{count}} apuestas",
+    "capExample_other": "Ejemplo · un historial inventado de {{count}} apuestas",
+    "profit": "Beneficio neto",
+    "profitSub_one": "{{count}} apuesta resuelta",
+    "profitSub_many": "{{count}} apuestas resueltas",
+    "profitSub_other": "{{count}} apuestas resueltas",
+    "win": "Dónde más ganas",
+    "loss": "Dónde más pierdes"
+  },
+  "strip": {
+    "empty": "Importa tu historial de Winamax o bet365",
+    "emptySub": "Pega o sube el historial que guardas desde la web de la casa.",
+    "example_one": "Estás viendo {{count}} apuesta de ejemplo",
+    "example_many": "Estás viendo {{count}} apuestas de ejemplo",
+    "example_other": "Estás viendo {{count}} apuestas de ejemplo",
+    "exampleSub": "Importa el tuyo para verlo con tus apuestas.",
+    "own_one": "{{count}} apuesta guardada en este navegador",
+    "own_many": "{{count}} apuestas guardadas en este navegador",
+    "own_other": "{{count}} apuestas guardadas en este navegador",
+    "ownSub": "Importa de nuevo para añadir las nuevas y actualizar las pendientes.",
+    "import": "Importar historial",
+    "update": "Importar o actualizar"
+  },
+  "sub": {
+    "year": "Pulsa un año para ver solo ese año",
+    "month": "Pulsa un mes para ver solo ese mes",
+    "winloss": "Mercado, importe y cuota · al menos {{n}} apuestas",
+    "realMoney": "Del extracto de cada casa",
+    "breakdown": "Barra: tu acierto · raya: lo que implicaban las cuotas",
+    "promotions": "Supercuotas, aumentos y operaciones",
+    "habits": "Rachas e importes",
+    "teams": "De más a menos apuestas",
+    "list": "Las más recientes primero",
+    "insights": "Lo que dicen tus apuestas",
+    "evidence": "Franja: intervalo del acierto real · raya: acierto necesario",
+    "moreBuilder": "Crea tu apuesta",
+    "moreFixed": "importe sin promociones fijas",
+    "moreTime": "día de la semana y hora"
   }
 }

@@ -134,10 +134,10 @@ El % va fuera, a la derecha; el escudo fuera, junto al nombre.
 ### Navegación
 - **Fila 1:** logo + selector de idioma (ES/EN/FR) + tema. Sin línea entre filas salvo 1 px gris.
 - **Fila 2 (menú):** Partidos · Clasificación · Porcentajes · Picks probables · Alta probabilidad · Rachas ·
-  Mis apuestas · Glosario · Aciertos. 18 px estrecha 75 %, la activa con raya de 3 px debajo; hover en `--biro`.
+  Mi seguimiento · Glosario · Aciertos. 18 px estrecha 75 %, la activa con raya de 3 px debajo; hover en `--biro`.
   La Ficha marca **Partidos**.
 - **Fila de ligas** (texto, sin logos): 13 px gris, la activa negra con raya de 2 px; temporada («26/27») a la
-  derecha. En todas las secciones **salvo** Mis apuestas, Glosario y Ficha.
+  derecha. En todas las secciones **salvo** Mi seguimiento, Glosario y Ficha.
 - **Submenú** (solo Porcentajes): grupos con nombre en versalitas y enlaces de 13 px, la activa con ■ delante. Va fijo
   arriba junto con los filtros («A compacta», ~104 px). Al cambiar de estadística se conservan equipo, periodo,
   búsqueda y posición.
@@ -277,9 +277,20 @@ frase (lo normal en la liga, la rareza punteada, desde cuándo), cuadritos de lo
 logarítmica, próximo partido y fecha. Jornadas jugadas: jornada con flechas y rejilla, y las rachas de cada partido
 plegadas por partido (el primero abierto). Resumen y Tabla con barras y raya de lo habitual.
 
-**Mis apuestas, Aciertos, Glosario:** según sus tableros del lienzo, con la cabecera común,
-filtros finos y el sistema de líneas. Mis apuestas: importar fuera de la cabecera (franja debajo); con apuestas, la
-cabecera enseña **sus** cifras; sin apuestas, las del ejemplo. Glosario: añadir Tarjetas y Puntos de tarjeta.
+**Mi seguimiento** (`/football/my-bets`, antes «Mis apuestas»): tablero Apuestas. Cabecera común con tres cifras
+(beneficio neto, dónde más ganas, dónde más pierdes): con apuestas propias, las **suyas**; sin ellas o viendo el
+ejemplo, las del ejemplo con su rótulo. Importar va fuera de la cabecera: franja con el estado y «Importar o
+actualizar» que despliega el cuadro (pegar, subir .html, copia de seguridad, borrar con confirmación en la propia
+página, sin `window.confirm`; el informe con sus cuadritos). Barra fija con Año, Casa y Deporte en botones, el mes
+elegido como «Mes: … ✕» y las secciones numeradas. Resumen grande con barra acertadas/falladas y, al lado, el
+recuadro de la Supercuota (sin ella, con y sin promoción en dos fichas). Secciones con título grande y nota a la
+derecha: año a año, mes a mes (gráfico apilado y tabla), evolución, dónde ganas y dónde pierdes, dinero real,
+desgloses (tabla con barra de acierto y raya de la cuota), promociones con su evidencia, «Más detalle» plegado,
+hábitos, equipos y tenistas en fichas, y la lista de apuestas (las de la última importación marcadas). Verde y rojo
+solo en dinero y diferencias. Probar **solo** en `http://[::1]:5173` con «Ver con datos de ejemplo».
+
+**Aciertos, Glosario:** según sus tableros del lienzo, con la cabecera común, filtros finos y el sistema de líneas.
+Glosario: añadir Tarjetas y Puntos de tarjeta.
 
 **Árbitros** (`/football/stats/referees`): **sin tablero en el mockup**. Aplicar el sistema (cabecera, filtros,
 líneas) con el formato del bloque Árbitro de la Ficha.

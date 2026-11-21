@@ -43,6 +43,11 @@ export function moneyClass(n: number | null): string {
   return n === null || n === 0 ? "" : n > 0 ? "ev-positive" : "ev-negative";
 }
 
+/** El mismo color en el rediseño: "pos" (verde), "neg" (rojo) o "" (cero o sin dato). */
+export function toneClass(n: number | null): string {
+  return n === null || n === 0 ? "" : n > 0 ? "pos" : "neg";
+}
+
 /** "+12 %"; lo que se redondea a 0 sin serlo, "≈ 0 %" (nunca "-0 %"). */
 export function roiPct(roi: number | null, digits = 0): string {
   if (roi === null) return "—";
