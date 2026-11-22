@@ -614,9 +614,6 @@
       "low_many": "{{count}} partidos no tienen picks de fuerza baja en esta jornada.",
       "low_other": "{{count}} partidos no tienen picks de fuerza baja en esta jornada."
     },
-    "playedBelow_one": "{{count}} partido de esta jornada ya jugado está abajo, con su resultado.",
-    "playedBelow_many": "{{count}} partidos de esta jornada ya jugados están abajo, con su resultado.",
-    "playedBelow_other": "{{count}} partidos de esta jornada ya jugados están abajo, con su resultado.",
     "strengthLabel": "Fuerza",
     "strengthPrefix": "Fuerza:",
     "strengthAll": "Todas",
@@ -784,7 +781,11 @@
     "teamCount_one": "{{count}} equipo",
     "teamCount_many": "{{count}} equipos",
     "teamCount_other": "{{count}} equipos",
-    "rankSep": "Menos de {{n}} picks en esta columna: al final, como orientativo"
+    "rankSep": "Menos de {{n}} picks en esta columna: al final, como orientativo",
+    "playedTitle": "Ya jugados",
+    "playedNote_one": "{{count}} partido de esta jornada, con sus picks acertados o fallados",
+    "playedNote_many": "{{count}} partidos de esta jornada, con sus picks acertados o fallados",
+    "playedNote_other": "{{count}} partidos de esta jornada, con sus picks acertados o fallados"
   },
   "row": {
     "met": "Se cumplió",

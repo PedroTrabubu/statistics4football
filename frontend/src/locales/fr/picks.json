@@ -614,9 +614,6 @@
       "low_many": "{{count}} matchs n'ont pas de sélection de force faible sur cette journée.",
       "low_other": "{{count}} matchs n'ont pas de sélection de force faible sur cette journée."
     },
-    "playedBelow_one": "{{count}} match de cette journée déjà joué figure plus bas, avec son résultat.",
-    "playedBelow_many": "{{count}} matchs de cette journée déjà joués figurent plus bas, avec leur résultat.",
-    "playedBelow_other": "{{count}} matchs de cette journée déjà joués figurent plus bas, avec leur résultat.",
     "strengthLabel": "Force",
     "strengthPrefix": "Force :",
     "strengthAll": "Toutes",
@@ -784,7 +781,11 @@
     "teamCount_one": "{{count}} équipe",
     "teamCount_many": "{{count}} équipes",
     "teamCount_other": "{{count}} équipes",
-    "rankSep": "Moins de {{n}} sélections dans cette colonne : en fin de liste, à titre indicatif"
+    "rankSep": "Moins de {{n}} sélections dans cette colonne : en fin de liste, à titre indicatif",
+    "playedTitle": "Déjà joués",
+    "playedNote_one": "{{count}} match de cette journée, avec ses sélections réussies ou ratées",
+    "playedNote_many": "{{count}} matchs de cette journée, avec leurs sélections réussies ou ratées",
+    "playedNote_other": "{{count}} matchs de cette journée, avec leurs sélections réussies ou ratées"
   },
   "row": {
     "met": "Réalisé",

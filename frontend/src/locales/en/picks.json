@@ -580,8 +580,6 @@
       "low_one": "{{count}} match has no low-strength picks this matchday.",
       "low_other": "{{count}} matches have no low-strength picks this matchday."
     },
-    "playedBelow_one": "{{count}} match from this matchday has already been played and is below, with its result.",
-    "playedBelow_other": "{{count}} matches from this matchday have already been played and are below, with their results.",
     "strengthLabel": "Strength",
     "strengthPrefix": "Strength:",
     "strengthAll": "All",
@@ -739,7 +737,10 @@
     "plotTitle": "{{band}} · {{scope}}: edge {{edge}} pts (CI {{low}} to {{high}})",
     "teamCount_one": "{{count}} team",
     "teamCount_other": "{{count}} teams",
-    "rankSep": "Fewer than {{n}} picks in this column: at the bottom, for guidance only"
+    "rankSep": "Fewer than {{n}} picks in this column: at the bottom, for guidance only",
+    "playedTitle": "Already played",
+    "playedNote_one": "{{count}} match from this matchday, with its picks hit or missed",
+    "playedNote_other": "{{count}} matches from this matchday, with their picks hit or missed"
   },
   "row": {
     "met": "Happened",

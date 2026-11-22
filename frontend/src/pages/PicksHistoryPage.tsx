@@ -212,6 +212,15 @@ export function PicksHistoryPage() {
     return [...byId.values()];
   }, [jornadaList, weekList]);
   const upcoming = useMemo(() => (nextList && nextHistory ? upcomingPicks(nextList, nextHistory) : null), [nextList, nextHistory]);
+  // Los partidos de esa jornada que ya se han jugado, con sus picks comprobados:
+  // van debajo de los pendientes (salen de la temporada cargada si es la de la jornada).
+  const playedNext = useMemo(
+    () =>
+      check.results && current && current.key === nextKey && nextMatchday !== null
+        ? check.results.filter((r) => r.match.matchday === nextMatchday)
+        : null,
+    [check.results, current, nextKey, nextMatchday],
+  );
   // Duelo de córners de cada partido, ya guardado en el backend: el de la
   // temporada elegida (jornadas) y el de la de la próxima jornada.
   const seasonDuels = useApi(() => (league && season ? getLeagueCornerDuels(league.id, season) : Promise.resolve(null)), [league?.id, season]);
@@ -334,6 +343,7 @@ export function PicksHistoryPage() {
           matchday={nextMatchday}
           info={nextInfo?.matchdays.find((m) => m.matchday === nextMatchday) ?? null}
           upcoming={upcoming}
+          played={playedNext}
           duels={nextDuels}
           error={nextMatches.error ?? nextHistoryApi.error}
           history={nextHistory}
@@ -519,6 +529,7 @@ function NextMatchday({
   matchday,
   info,
   upcoming,
+  played,
   duels,
   error,
   history,
@@ -531,6 +542,8 @@ function NextMatchday({
   matchday: number;
   info: MatchdayInfo | null;
   upcoming: { match: Match; picks: ProbablePick[]; duelPicks: ProbablePick[] }[] | null;
+  /** Los de la jornada ya jugados, con sus picks comprobados (null si no están cargados). */
+  played: MatchPicksResult[] | null;
   /** El duelo de córners guardado de cada partido (null mientras carga). */
   duels: Map<number, DuelForecast> | null;
   error: string | null;
@@ -544,10 +557,10 @@ function NextMatchday({
   onDay: (day: string | null) => void;
 }) {
   const { t } = useTranslation();
-  const dayOf = (m: Match) => dayKey(parseApiDate(m.date));
+  const dayOf = (m: { date: string }) => dayKey(parseApiDate(m.date));
   const perDay = new Map<string, number>();
-  for (const u of upcoming ?? []) {
-    const key = dayOf(u.match);
+  for (const m of [...(upcoming ?? []).map((u) => u.match), ...(played ?? []).map((r) => r.match)]) {
+    const key = dayOf(m);
     perDay.set(key, (perDay.get(key) ?? 0) + 1);
   }
   const ofDay = (upcoming ?? []).filter((u) => day === null || dayOf(u.match) === day);
@@ -556,7 +569,19 @@ function NextMatchday({
   const visible = ofDay.filter((u) => strength === null || u.picks.some((p) => p.strength === strength));
   const pickOfMatch = useMatchPicks(upcoming?.map((u) => u.match) ?? null);
   const hidden = ofDay.length - visible.length;
-  const playedAlready = info ? info.played : 0;
+  // Los ya jugados, debajo: del día elegido y, con un filtro de fuerza, solo con esos picks (como en Jornadas jugadas).
+  const keep = (r: PickResult) => strength === null || r.pick.strength === strength;
+  const playedRows = (played ?? [])
+    .filter((r) => day === null || dayOf(r.match) === day)
+    .sort((a, b) => a.match.date.localeCompare(b.match.date))
+    .map((r) => ({
+      ...r,
+      picks: r.picks.filter(keep),
+      duelPicks: r.duelPicks.filter((d) => keep(d) && agreesWithDuel(d.pick, duels?.get(r.match.id))),
+    }))
+    .filter((r) => strength === null || r.picks.length > 0);
+  const pickOfPlayed = useMatchPicks(played?.map((r) => r.match) ?? null);
+  const total = (upcoming?.length ?? 0) + (played?.length ?? 0);
 
   // Con los partidos de los proximos dias puede entrar la jornada siguiente.
   const matchdays = [...new Set((upcoming ?? []).map((u) => u.match.matchday ?? matchday))].sort((a, b) => a - b);
@@ -580,7 +605,7 @@ function NextMatchday({
         <div className="dseg" role="group" aria-label={t("common:dayTabs.label")}>
           <button type="button" className={day === null ? "on" : undefined} aria-pressed={day === null} onClick={() => onDay(null)}>
             <b>{t("common:dayTabs.all")}</b>
-            <span>{upcoming ? matchCount(upcoming.length) : "…"}</span>
+            <span>{upcoming ? matchCount(total) : "…"}</span>
           </button>
           {days.map((key, i) => {
             const label = dayLabel(key, i);
@@ -656,10 +681,26 @@ function NextMatchday({
           )}
         </>
       )}
-      {playedAlready > 0 && upcoming !== null && (
-        <p className="f-note" style={{ marginTop: 18 }}>
-          {t(`${P}playedBelow`, { count: playedAlready })}
-        </p>
+      {upcoming !== null && playedRows.length > 0 && (
+        <>
+          <div className="pa-g" style={{ marginTop: 44 }}>
+            <h3 className="cond">{t(`${P}playedTitle`)}</h3>
+            <span className="f-note">{t(`${P}playedNote`, { count: playedRows.length })}</span>
+          </div>
+          <div className="pm-grid">
+            {playedRows.map(({ match, picks: matchPicks, duelPicks }) => (
+              <PickCard
+                key={match.id}
+                match={match}
+                results={matchPicks}
+                duel={duels?.get(match.id) ?? null}
+                duelPicks={duelPicks}
+                strength={strength}
+                matchPicks={pickOfPlayed}
+              />
+            ))}
+          </div>
+        </>
       )}
     </>
   );

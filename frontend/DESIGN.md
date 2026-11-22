@@ -259,7 +259,8 @@ se cumplieron con su córner, los de fuerza alta y el pick del partido); tempora
 jornada; sin «Todas» en Jornadas jugadas); vistas en pestañas de texto y, en Jornadas jugadas, la jornada en la misma
 barra fija (flechas y rejilla con el acierto de cada una). Día y Fuerza con botones; tarjetas por partido en 2
 columnas (predecibilidad con escala mini, pick del partido, picks en filas, duelo de córners); jugadas con fondo
-verde/rojo suave + ✓/✗. El recuadro del «Pick del partido» **sin fondo gris ni raya negra gruesa**: blanco con línea
+verde/rojo suave + ✓/✗. En Próxima jornada, los partidos de esa jornada ya jugados van debajo de los pendientes,
+bajo «Ya jugados», con su resultado y sus picks comprobados. El recuadro del «Pick del partido» **sin fondo gris ni raya negra gruesa**: blanco con línea
 fina encima. Las (i) de las tarjetas usan la ficha `.pop` (cabecera con título y valor, apartados con cifras):
 `PopCard` en `components/s4f/InfoCard.tsx`. Resumen: tablas de acierto con barra y raya de la liga, y la
 predecibilidad en un gráfico de ventaja con su intervalo (eje común, raya en 0).
