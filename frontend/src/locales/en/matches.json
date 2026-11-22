@@ -551,5 +551,14 @@
     "accuracyLink": "See in Accuracy",
     "accuracyTitle": "The result the model rated most likely happened in {{hits}} of {{count}} matches of {{league}} {{season}}; the odds favourite, in {{base}}.",
     "accuracyTitleNoBase": "The result the model rated most likely happened in {{hits}} of {{count}} matches of {{league}} {{season}}."
+  },
+  "groups": {
+    "upcoming": "To be played",
+    "played": "Already played",
+    "count_one": "{{count}} match",
+    "count_other": "{{count}} matches"
+  },
+  "day": {
+    "allSub": "by matchday"
   }
 }

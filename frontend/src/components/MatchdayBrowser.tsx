@@ -1,11 +1,11 @@
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getLeagueResultProbabilities, getLeagueResults, getMatches } from "../api/client";
+import { getMatches } from "../api/client";
 import type { League, LeagueMatchdays, Match, ResultProbabilities } from "../api/types";
 import { formatDateRange, formatMatchday, formatSeason } from "../lib/format";
-import { CHAMPIONS_LEAGUE_CODE } from "../lib/leagues";
+import { useCardData } from "../lib/matchCards";
+import { nextPendingMatchday } from "../lib/matchdays";
 import { outcomeOf } from "../lib/resultProbabilities";
-import { standingsBefore } from "../lib/standings";
 import { useApi } from "../lib/useApi";
 import { MatchCard } from "./s4f/MatchCard";
 import { EmptyView, ErrorView, LoadingView } from "./StatusView";
@@ -42,19 +42,86 @@ function favouriteOf(p: ResultProbabilities | undefined): number {
 
 const OUTCOME_INDEX = { home: 0, draw: 1, away: 2 } as const;
 
+/** Las tarjetas de una lista de partidos: primero los que faltan por jugar y,
+ * si también hay jugados, debajo con su rótulo («Por jugar» / «Ya jugados»).
+ * `level`: el nivel de esos rótulos (2 sin otro título encima, 3 bajo el de una liga). */
+export function MatchGroups({
+  matches,
+  probsById,
+  positions,
+  level = 2,
+}: {
+  matches: Match[];
+  probsById: Map<number, ResultProbabilities>;
+  positions?: Map<number, number>;
+  level?: 2 | 3;
+}) {
+  const { t } = useTranslation();
+  const upcoming = matches.filter((m) => m.status !== "historical");
+  const played = matches.filter((m) => m.status === "historical");
+  const cards = (list: Match[]) => (
+    <div className="pa">
+      {list.map((m) => (
+        <MatchCard key={m.id} match={m} probs={probsById.get(m.id)} positions={positions} />
+      ))}
+    </div>
+  );
+  if (upcoming.length === 0 || played.length === 0) return cards(matches);
+  const Heading = level === 2 ? "h2" : "h3";
+  const head = (title: string, count: number) => (
+    <div className="pa-g">
+      <Heading className="cond">{title}</Heading>
+      <span className="f-note">{t("matches:groups.count", { count })}</span>
+    </div>
+  );
+  return (
+    <>
+      {head(t("matches:groups.upcoming"), upcoming.length)}
+      {cards(upcoming)}
+      {head(t("matches:groups.played"), played.length)}
+      {cards(played)}
+    </>
+  );
+}
+
+/** Leyenda del 1X2 de las tarjetas: local, empate, visitante y si el favorito se cumplió. */
+export function ProbLegend() {
+  const { t } = useTranslation();
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 18px", marginTop: 18, fontSize: 13, color: "var(--muted)" }}>
+      <span style={{ fontWeight: 700, color: "var(--ink)" }}>{t("matches:winProb.sourceEloDc")}</span>
+      {(["home", "draw", "away"] as const).map((k, i) => (
+        <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+          <span className={`sw ${["sl", "sd", "sv"][i]}`} />
+          {t(`matches:browser.legend.${k}`)}
+        </span>
+      ))}
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+        <span className="mk ok" />
+        {t("matches:browser.legend.hit")}
+      </span>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+        <span className="mk ko" />
+        {t("matches:browser.legend.miss")}
+      </span>
+    </div>
+  );
+}
+
 /** Partidos de una liga por jornada (frontend/DESIGN.md §5): barra fija con
  * la jornada (flechas, botón con todas las jornadas y «Volver a la jornada»)
  * y, a la derecha, un cuadrito por partido (verde/rojo si el favorito del
- * modelo se cumplió); la leyenda del 1X2 y las tarjetas. Se abre en la
- * jornada actual. */
-export function MatchdayBrowser({ league, calendar }: { league: League; calendar: CalendarState }) {
+ * modelo se cumplió); la leyenda del 1X2 y las tarjetas, primero las que
+ * faltan por jugar. Se abre en la próxima jornada con partidos pendientes. */
+export function MatchdayBrowser({ league, calendar, level = 2 }: { league: League; calendar: CalendarState; level?: 2 | 3 }) {
   const { t } = useTranslation();
   const [matchday, setMatchday] = useState<number | undefined>(undefined);
   const [menu, setMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const info = calendar.data;
-  const champions = league.code === CHAMPIONS_LEAGUE_CODE;
-  const selected = matchday ?? info?.current ?? undefined;
+  // La jornada de partida: la próxima con partidos pendientes (la actual si no queda ninguna).
+  const home = useMemo(() => (info ? nextPendingMatchday(info) : null), [info]);
+  const selected = matchday ?? home ?? undefined;
   const index = info?.matchdays.findIndex((m) => m.matchday === selected) ?? -1;
   const current = index >= 0 ? info?.matchdays[index] : undefined;
   const last = (info?.matchdays.length ?? 0) - 1;
@@ -66,24 +133,9 @@ export function MatchdayBrowser({ league, calendar }: { league: League; calendar
         : Promise.resolve([] as Match[]),
     [league.id, info?.season, selected],
   );
-  const probs = useApi(
-    () => (info?.season ? getLeagueResultProbabilities(league.id, info.season) : Promise.resolve(null)),
-    [league.id, info?.season],
-  );
-  // El puesto de cada equipo antes de la jornada (no en la Champions).
-  const results = useApi(
-    () => (info?.season && !champions ? getLeagueResults(league.id, info.season) : Promise.resolve(null)),
-    [league.id, info?.season, champions],
-  );
 
   const ordered = useMemo(() => [...(matches.data ?? [])].sort((a, b) => a.date.localeCompare(b.date)), [matches.data]);
-  const probsById = useMemo(() => new Map((probs.data?.predictions ?? []).map((p) => [p.match_id, p])), [probs.data]);
-  const positions = useMemo(() => {
-    if (!results.data || ordered.length === 0) return undefined;
-    const map = new Map<number, number>();
-    standingsBefore(ordered[0], results.data).forEach((row, i) => row.played > 0 && map.set(row.id, i + 1));
-    return map;
-  }, [results.data, ordered]);
+  const { probsById, positions } = useCardData(league, info?.season, ordered);
 
   // Un cuadrito por partido: verde/rojo si el favorito se cumplió o no; tinta si
   // se jugó sin porcentajes; vacío si aún no se ha jugado.
@@ -168,9 +220,9 @@ export function MatchdayBrowser({ league, calendar }: { league: League; calendar
                 <Arrow />
               </button>
             </div>
-            {info.current !== null && selected !== info.current && (
-              <button className="ghost" type="button" onClick={() => go(info.current ?? undefined)} style={{ minHeight: 40 }}>
-                {t("matches:browser.backTo", { label: backLabel(info.current) })}
+            {home !== null && selected !== home && (
+              <button className="ghost" type="button" onClick={() => go(home)} style={{ minHeight: 40 }}>
+                {t("matches:browser.backTo", { label: backLabel(home) })}
               </button>
             )}
             {menu && (
@@ -190,7 +242,7 @@ export function MatchdayBrowser({ league, calendar }: { league: League; calendar
                     return (
                       <button
                         key={m.matchday}
-                        className={`jc${state}${m.matchday === selected ? " on" : ""}${m.matchday === info.current ? " cur" : ""}`}
+                        className={`jc${state}${m.matchday === selected ? " on" : ""}${m.matchday === home ? " cur" : ""}`}
                         type="button"
                         aria-current={m.matchday === selected}
                         aria-label={cellLabel}
@@ -239,38 +291,14 @@ export function MatchdayBrowser({ league, calendar }: { league: League; calendar
         </p>
       )}
 
-      {anyProbs && (
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 18px", marginTop: 18, fontSize: 13, color: "var(--muted)" }}>
-          <span style={{ fontWeight: 700, color: "var(--ink)" }}>{t("matches:winProb.sourceEloDc")}</span>
-          {(["home", "draw", "away"] as const).map((k, i) => (
-            <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
-              <span className={`sw ${["sl", "sd", "sv"][i]}`} />
-              {t(`matches:browser.legend.${k}`)}
-            </span>
-          ))}
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <span className="mk ok" />
-            {t("matches:browser.legend.hit")}
-          </span>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <span className="mk ko" />
-            {t("matches:browser.legend.miss")}
-          </span>
-        </div>
-      )}
+      {anyProbs && <ProbLegend />}
 
       {(calendar.loading || matches.loading) && <LoadingView label={t("common:loading.matches")} />}
       {matches.error && <ErrorView message={t("common:error.api", { error: matches.error })} />}
       {!calendar.loading && !matches.loading && !matches.error && info && ordered.length === 0 && (
         <EmptyView message={t("matches:browser.empty")} />
       )}
-      {!matches.loading && ordered.length > 0 && (
-        <div className="pa">
-          {ordered.map((m) => (
-            <MatchCard key={m.id} match={m} probs={probsById.get(m.id)} positions={positions} />
-          ))}
-        </div>
-      )}
+      {!matches.loading && ordered.length > 0 && <MatchGroups matches={ordered} probsById={probsById} positions={positions} level={level} />}
     </>
   );
 }

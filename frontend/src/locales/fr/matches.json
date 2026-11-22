@@ -577,5 +577,15 @@
     "accuracyLink": "Voir dans Réussite",
     "accuracyTitle": "Le résultat que le modèle jugeait le plus probable s’est produit dans {{hits}} matchs sur {{count}} de {{league}} {{season}} ; le favori des cotes, dans {{base}}.",
     "accuracyTitleNoBase": "Le résultat que le modèle jugeait le plus probable s’est produit dans {{hits}} matchs sur {{count}} de {{league}} {{season}}."
+  },
+  "groups": {
+    "upcoming": "À jouer",
+    "played": "Déjà joués",
+    "count_one": "{{count}} match",
+    "count_many": "{{count}} matchs",
+    "count_other": "{{count}} matchs"
+  },
+  "day": {
+    "allSub": "par journée"
   }
 }

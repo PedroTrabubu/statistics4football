@@ -577,5 +577,15 @@
     "accuracyLink": "Ver en Aciertos",
     "accuracyTitle": "El resultado que el modelo veía más probable se cumplió en {{hits}} de {{count}} partidos de {{league}} {{season}}; el favorito de las cuotas, en el {{base}}.",
     "accuracyTitleNoBase": "El resultado que el modelo veía más probable se cumplió en {{hits}} de {{count}} partidos de {{league}} {{season}}."
+  },
+  "groups": {
+    "upcoming": "Por jugar",
+    "played": "Ya jugados",
+    "count_one": "{{count}} partido",
+    "count_many": "{{count}} partidos",
+    "count_other": "{{count}} partidos"
+  },
+  "day": {
+    "allSub": "por jornada"
   }
 }

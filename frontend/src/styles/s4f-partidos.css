@@ -38,3 +38,13 @@
 .s4f .gl-fb .gl-q input{min-height:36px}
 .s4f .fb .mchip{min-height:32px}
 }
+/* Ajustes del código (no están en el mockup) */
+/* «Por jugar» y «Ya jugados»: rótulo de cada grupo de tarjetas cuando una lista tiene de los dos. */
+.s4f .pa-g{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-top:30px}
+.s4f .pa-g > :is(h2,h3){font-size:28px;line-height:1}
+.s4f .pa-g + .pa{margin-top:10px}
+/* Cabecera de cada liga en «Todas» y en la vista de un día: logo y nombre. */
+.s4f .lg-h{display:flex;align-items:center;gap:12px;min-width:0}
+.s4f .lg-h .plate{flex:none;width:36px;height:36px;padding:5px}
+.s4f .lg-h .plate img{width:100%;height:100%;object-fit:contain}
+.s4f .lg-h h2{font-size:32px;line-height:1}

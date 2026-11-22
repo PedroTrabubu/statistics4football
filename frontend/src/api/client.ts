@@ -125,6 +125,8 @@ export interface MatchFilters {
   matchday?: number;
   /** ISO; los partidos desde esa fecha (incluida). */
   date_from?: string;
+  /** ISO; los partidos hasta esa fecha (incluida). */
+  date_to?: string;
   limit?: number;
   offset?: number;
 }
