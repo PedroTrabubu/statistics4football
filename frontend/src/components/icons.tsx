@@ -192,3 +192,59 @@ export function IconSearch(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+/** Clasificación: una lista numerada. */
+export function IconStandings(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base(props)}>
+      <path d="M10 6h11M10 12h11M10 18h11" />
+      <path d="M4 5.5 5 5v4.5" />
+      <path d="M6.2 18.5H3.8c0-1.3 2.4-1.8 2.4-3.2 0-.8-.6-1.3-1.3-1.3-.6 0-1 .3-1.2.7" />
+    </svg>
+  );
+}
+
+/** Árbitros: una tarjeta. */
+export function IconReferee(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base(props)}>
+      <rect x="6.5" y="3" width="11" height="16" rx="1.8" transform="rotate(12 12 11)" />
+      <path d="M4 21h7" />
+    </svg>
+  );
+}
+
+/** Picks probables: una lista con marcas. */
+export function IconListChecks(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base(props)}>
+      <path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8" />
+    </svg>
+  );
+}
+
+export function IconChevronRight(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base(props)}>
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  );
+}
+
+/** Plegar el menú lateral. */
+export function IconChevronsLeft(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base(props)}>
+      <path d="m11 17-5-5 5-5M18 17l-5-5 5-5" />
+    </svg>
+  );
+}
+
+/** Desplegar el menú lateral. */
+export function IconChevronsRight(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base(props)}>
+      <path d="m6 17 5-5-5-5M13 17l5-5-5-5" />
+    </svg>
+  );
+}

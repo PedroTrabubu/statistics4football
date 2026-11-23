@@ -14,5 +14,11 @@
   "marketsGroup": "Markets: {{group}}",
   "percentages": "Percentages",
   "sections": "Sections",
-  "home": "Stats4Football, home"
+  "home": "Stats4Football, home",
+  "statsBlock": "Stats",
+  "predictionsBlock": "Predictions",
+  "groupShots": "Corners & shots",
+  "groupCards": "Cards & fouls",
+  "collapse": "Collapse menu",
+  "expand": "Expand menu"
 }

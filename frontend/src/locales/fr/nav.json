@@ -14,5 +14,11 @@
   "marketsGroup": "Marchés : {{group}}",
   "percentages": "Pourcentages",
   "sections": "Rubriques",
-  "home": "Stats4Football, accueil"
+  "home": "Stats4Football, accueil",
+  "statsBlock": "Statistiques",
+  "predictionsBlock": "Pronostics",
+  "groupShots": "Corners et tirs",
+  "groupCards": "Cartons et fautes",
+  "collapse": "Replier le menu",
+  "expand": "Déplier le menu"
 }

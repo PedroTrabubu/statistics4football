@@ -4,6 +4,7 @@ import "./styles/tokens.css";
 import "./index.css";
 import "./styles/redesign.css";
 import "./styles/s4f.css";
+import "./styles/s4f-shell.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";

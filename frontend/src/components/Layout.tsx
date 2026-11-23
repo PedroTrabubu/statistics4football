@@ -1,124 +1,263 @@
-import { type CSSProperties, useEffect, useState } from "react";
+import { type ComponentType, type SVGProps, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink, Outlet, useMatch } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useMatch } from "react-router-dom";
 import { LeagueBarSlot } from "../lib/leagueBar";
-import { MARKET_GROUPS, SIDEBAR_MARKETS, findMarket, marketGroupLabel } from "../lib/markets";
+import { type MarketDef, SIDEBAR_MARKETS, findMarket, marketGroupLabel } from "../lib/markets";
 import { ROUTES, ROUTE_PATTERNS, SHOW_BETTING, marketFromUrl, statPath } from "../lib/routes";
 import { AppMark } from "./AppMark";
+import {
+  IconBook,
+  IconCheck,
+  IconChevronRight,
+  IconChevronsLeft,
+  IconChevronsRight,
+  IconClose,
+  IconListChecks,
+  IconMatches,
+  IconMenu,
+  IconPercent,
+  IconReferee,
+  IconStandings,
+  IconStreak,
+  IconTarget,
+  IconTicket,
+  IconWallet,
+} from "./icons";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { SiteFooter } from "./SiteFooter";
 import { ThemeSwitch } from "./ThemeSwitch";
 
-/** Menú principal (frontend/DESIGN.md §4), en este orden. `label`: clave de su
- * texto en nav. Porcentajes abarca todas las estadísticas y Árbitros. Picks
- * (combinadas), solo con VITE_SHOW_BETTING. */
-const NAV_ITEMS = [
-  { to: ROUTES.matches, label: "nav:matches" },
-  { to: ROUTES.standings, label: "nav:standings" },
-  { to: ROUTES.stats, label: "nav:percentages" },
-  { to: ROUTES.probablePicks, label: "nav:probablePicks" },
-  ...(SHOW_BETTING ? [{ to: ROUTES.picks, label: "nav:picks" }] : []),
-  { to: ROUTES.highProbability, label: "nav:highProbability" },
-  { to: ROUTES.streaks, label: "nav:streaks" },
-  { to: ROUTES.myBets, label: "nav:myBets" },
-  { to: ROUTES.glossary, label: "nav:glossary" },
-  { to: ROUTES.hitRate, label: "nav:hitRate" },
+type Icon = ComponentType<SVGProps<SVGSVGElement>>;
+interface Item {
+  to: string;
+  label: string;
+  icon: Icon;
+}
+
+/** Bloques del menú lateral (frontend/DESIGN.md §4). Porcentajes va aparte: lleva sus mercados debajo. */
+const STATS_AFTER: Item[] = [
+  { to: ROUTES.streaks, label: "nav:streaks", icon: IconStreak },
+  { to: ROUTES.referees, label: "nav:referees", icon: IconReferee },
+];
+const PREDICTIONS: Item[] = [
+  { to: ROUTES.probablePicks, label: "nav:probablePicks", icon: IconListChecks },
+  ...(SHOW_BETTING ? [{ to: ROUTES.picks, label: "nav:picks", icon: IconTicket }] : []),
+  { to: ROUTES.highProbability, label: "nav:highProbability", icon: IconTarget },
+  { to: ROUTES.hitRate, label: "nav:hitRate", icon: IconCheck },
 ];
 
-/** Esqueleto de la herramienta: barra de la marca (logo, idioma, tema), menú
- * en una fila, fila de ligas (la pinta cada página en su hueco) y, en
- * Porcentajes, el submenú de estadísticas fijo arriba. Debajo, la página y el
- * pie. */
+/** Grupos de mercados del lateral: Goles y Resultado como en markets; las
+ * estadísticas se parten en dos para que se lean de un vistazo. */
+type NavGroup = "goals" | "result" | "shots" | "cards";
+const NAV_GROUPS: NavGroup[] = ["goals", "result", "shots", "cards"];
+const SHOTS = ["corners", "tiros", "tiros-puerta"];
+
+function navGroupOf(market: MarketDef): NavGroup {
+  if (market.group !== "stats") return market.group;
+  return SHOTS.includes(market.family?.key ?? market.slug) ? "shots" : "cards";
+}
+
+function navGroupLabel(group: NavGroup): string {
+  return group === "shots" ? "nav:groupShots" : group === "cards" ? "nav:groupCards" : "";
+}
+
+const COLLAPSED_KEY = "s4f.sidebar";
+
+function readCollapsed(): boolean {
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) === "collapsed";
+  } catch {
+    return false;
+  }
+}
+
+function saveCollapsed(collapsed: boolean) {
+  try {
+    if (collapsed) localStorage.setItem(COLLAPSED_KEY, "collapsed");
+    else localStorage.removeItem(COLLAPSED_KEY);
+  } catch {
+    /* Sin almacenamiento: se pliega solo en esta visita. */
+  }
+}
+
+const itemClass = (active: boolean, extra = "") => `sh-i${active ? " on" : ""}${extra}`;
+
+/** Esqueleto de la herramienta: barra fija arriba (logo, idioma, tema) y
+ * menú lateral con las secciones por bloques; en Porcentajes, sus mercados
+ * en grupos que se abren de uno en uno. El lateral se pliega a iconos (se
+ * recuerda en el navegador) y en el móvil se abre con la hamburguesa. */
 export function Layout() {
   const { t } = useTranslation();
+  const location = useLocation();
   const [leagueSlot, setLeagueSlot] = useState<HTMLDivElement | null>(null);
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+
   const currentMarket = findMarket(marketFromUrl(useMatch(ROUTE_PATTERNS.stat)?.params.stat));
   const inStats = useMatch(`${ROUTES.stats}/*`) !== null;
-  // Los filtros de Porcentajes van fijos justo debajo del submenú: su altura
-  // (cambia al partirse en dos líneas) va en --sbh.
-  const [submenu, setSubmenu] = useState<HTMLElement | null>(null);
-  const [submenuHeight, setSubmenuHeight] = useState(0);
-  useEffect(() => {
-    if (!submenu) return;
-    const observer = new ResizeObserver(() => setSubmenuHeight(submenu.offsetHeight));
-    observer.observe(submenu);
-    return () => observer.disconnect();
-  }, [submenu]);
+  const onReferees = useMatch(ROUTES.referees) !== null;
+  const inPercentages = inStats && !onReferees;
+
+  // Acordeón: abierto el grupo del mercado en el que se está; al abrir otro, se
+  // cierra el anterior. Al cambiar de grupo de mercado, vuelve a abrirse el suyo.
+  const currentGroup = currentMarket ? navGroupOf(currentMarket) : "goals";
+  const [accordion, setAccordion] = useState<{ base: NavGroup; open: NavGroup | null }>({
+    base: currentGroup,
+    open: currentGroup,
+  });
+  const openGroup = accordion.base === currentGroup ? accordion.open : currentGroup;
+  const setOpenGroup = (open: NavGroup | null) => setAccordion({ base: currentGroup, open });
+
+  // En el móvil, el menú abierto pertenece a la página en la que se abrió: al cambiar de página, se cierra.
+  const [drawerAt, setDrawerAt] = useState<string | null>(null);
+  const drawer = drawerAt === location.pathname;
+
+  const toggleCollapsed = () => {
+    setCollapsed((now) => {
+      saveCollapsed(!now);
+      return !now;
+    });
+  };
+
+  const isActive = (market: MarketDef) =>
+    currentMarket !== undefined &&
+    (currentMarket.slug === market.slug ||
+      (market.family !== undefined && currentMarket.family?.key === market.family.key));
+
+  const link = ({ to, label, icon: ItemIcon }: Item) => (
+    <NavLink key={to} to={to} className={({ isActive: on }) => itemClass(on)} aria-label={collapsed ? t(label) : undefined}>
+      <ItemIcon aria-hidden="true" />
+      <span className="sh-tx">{t(label)}</span>
+    </NavLink>
+  );
+
+  const rootClass = `s4f${collapsed ? " side-off" : ""}${drawer ? " side-drawer" : ""}`;
 
   return (
-    <div
-      className="s4f"
-      style={inStats && submenuHeight ? ({ "--sbh": `${submenuHeight}px` } as CSSProperties) : undefined}
-    >
+    <div className={rootClass}>
       {/* index.html lleva el título de la web; React 19 sube este a <head>. */}
       <title>Stats4Football</title>
-      <header className="s4f-head">
-        <div className="s4f-brandbar">
-          <NavLink to={ROUTES.matches} className="s4f-brand" aria-label={t("nav:home")}>
-            <AppMark />
-            <span className="cond">Stats4Football</span>
-          </NavLink>
-          <div className="s4f-switches">
-            <LanguageSwitch />
-            <ThemeSwitch />
-          </div>
+      <header className="sh-top">
+        <button
+          type="button"
+          className="ghost sh-burger"
+          aria-label={drawer ? t("nav:closeMenu") : t("nav:openMenu")}
+          aria-expanded={drawer}
+          aria-controls="sh-side"
+          onClick={() => setDrawerAt(drawer ? null : location.pathname)}
+        >
+          {drawer ? <IconClose aria-hidden="true" /> : <IconMenu aria-hidden="true" />}
+        </button>
+        <NavLink to={ROUTES.matches} className="s4f-brand" aria-label={t("nav:home")}>
+          <AppMark />
+          <span className="cond">Stats4Football</span>
+        </NavLink>
+        <div className="s4f-switches">
+          <LanguageSwitch />
+          <ThemeSwitch />
         </div>
-        <nav className="s4f-nav" aria-label={t("nav:sections")}>
-          <div className="s4f-nav-in">
-            {NAV_ITEMS.map(({ to, label }) => (
-              <NavLink key={to} to={to} className={({ isActive }) => (isActive ? "sec on" : "sec")}>
-                {t(label)}
-              </NavLink>
-            ))}
-          </div>
-        </nav>
       </header>
 
-      <div className="lgslot" ref={setLeagueSlot} />
+      <div className="sh">
+        <aside className="sh-side" id="sh-side" aria-label={t("nav:sections")}>
+          <nav className="sh-nav">
+            {link({ to: ROUTES.matches, label: "nav:matches", icon: IconMatches })}
 
-      {inStats && (
-        <nav className="sbm" ref={setSubmenu} aria-label={t("nav:percentages")}>
-          <div className="sbm-in">
-            <div className="sbm-w">
-              {MARKET_GROUPS.map((group) => (
-                <span key={group} className="sbm-gr">
-                  <span className="sbm-g">{marketGroupLabel(group)}</span>
-                  {SIDEBAR_MARKETS.filter((market) => market.group === group).map((market) => {
-                    // Una familia (Córners, Tarjetas...) queda activa en cualquiera de sus variantes.
-                    const active =
-                      currentMarket !== undefined &&
-                      (currentMarket.slug === market.slug ||
-                        (market.family !== undefined && currentMarket.family?.key === market.family.key));
-                    return (
-                      <NavLink
-                        key={market.slug}
-                        to={statPath(market.slug)}
-                        className={active ? "sbm-a on" : "sbm-a"}
-                        aria-current={active ? "page" : undefined}
+            <p className="sh-g">{t("nav:statsBlock")}</p>
+            {link({ to: ROUTES.standings, label: "nav:standings", icon: IconStandings })}
+            {/* `end`: Árbitros cuelga de /stats pero tiene su propia entrada. */}
+            <NavLink
+              to={ROUTES.stats}
+              end
+              className={() => itemClass(inPercentages, inPercentages ? " open" : "")}
+              aria-label={collapsed ? t("nav:percentages") : undefined}
+            >
+              <IconPercent aria-hidden="true" />
+              <span className="sh-tx">{t("nav:percentages")}</span>
+              <IconChevronRight className="sh-ch" width={14} height={14} strokeWidth={2} aria-hidden="true" />
+            </NavLink>
+            {inPercentages && (
+              <div className="sh-sub">
+                {NAV_GROUPS.map((group) => {
+                  const open = openGroup === group;
+                  const markets = SIDEBAR_MARKETS.filter((market) => navGroupOf(market) === group);
+                  const label = navGroupLabel(group);
+                  return (
+                    <div key={group}>
+                      <button
+                        type="button"
+                        className="sh-sg"
+                        aria-expanded={open}
+                        onClick={() => setOpenGroup(open ? null : group)}
                       >
-                        {market.label}
-                      </NavLink>
-                    );
-                  })}
-                  {group === "stats" && (
-                    <NavLink to={ROUTES.referees} className={({ isActive }) => (isActive ? "sbm-a on" : "sbm-a")}>
-                      {t("nav:referees")}
-                    </NavLink>
-                  )}
-                </span>
-              ))}
-            </div>
+                        <span>{label ? t(label) : marketGroupLabel(group as "goals" | "result")}</span>
+                        <IconChevronRight width={12} height={12} strokeWidth={2.2} aria-hidden="true" />
+                      </button>
+                      {open &&
+                        markets.map((market) => {
+                          const active = isActive(market);
+                          return (
+                            <NavLink
+                              key={market.slug}
+                              to={statPath(market.slug)}
+                              className={active ? "sh-a on" : "sh-a"}
+                              aria-current={active ? "page" : undefined}
+                            >
+                              {market.label}
+                            </NavLink>
+                          );
+                        })}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {STATS_AFTER.map(link)}
+
+            <p className="sh-g">{t("nav:predictionsBlock")}</p>
+            {PREDICTIONS.map(link)}
+
+            <div className="sh-sep" />
+            {link({ to: ROUTES.myBets, label: "nav:myBets", icon: IconWallet })}
+          </nav>
+          <div className="sh-foot">
+            <NavLink
+              to={ROUTES.glossary}
+              className={({ isActive: on }) => (on ? "sh-gl on" : "sh-gl")}
+              aria-label={collapsed ? t("nav:glossary") : undefined}
+            >
+              <IconBook width={16} height={16} aria-hidden="true" />
+              <span className="sh-tx">{t("nav:glossary")}</span>
+            </NavLink>
+            <button
+              type="button"
+              className="sh-tg"
+              aria-label={collapsed ? t("nav:expand") : t("nav:collapse")}
+              aria-expanded={!collapsed}
+              aria-controls="sh-side"
+              onClick={toggleCollapsed}
+            >
+              {collapsed ? <IconChevronsRight aria-hidden="true" /> : <IconChevronsLeft aria-hidden="true" />}
+            </button>
           </div>
-        </nav>
-      )}
+        </aside>
+        <button
+          type="button"
+          className="sh-scrim"
+          aria-label={t("nav:closeMenu")}
+          tabIndex={-1}
+          onClick={() => setDrawerAt(null)}
+        />
 
-      <LeagueBarSlot.Provider value={leagueSlot}>
-        <main className="s4f-main">
-          <Outlet />
-        </main>
-      </LeagueBarSlot.Provider>
-
-      <SiteFooter />
+        <div className="sh-main">
+          <div className="lgslot" ref={setLeagueSlot} />
+          <LeagueBarSlot.Provider value={leagueSlot}>
+            <main>
+              <Outlet />
+            </main>
+          </LeagueBarSlot.Provider>
+          <SiteFooter />
+        </div>
+      </div>
     </div>
   );
 }

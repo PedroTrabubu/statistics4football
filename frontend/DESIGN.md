@@ -77,14 +77,14 @@ El tema se sigue fijando con `<html data-theme="light|dark">` y `src/lib/theme.t
 | Título de página | 56 px (48 si es largo, > 22 caracteres) | estrecha, interlínea .92 |
 | Cifra grande de cabecera | 38–46 px | estrecha; el «%» al 55 % del tamaño |
 | Título de sección plegable (Ficha) | 26 px | estrecha |
-| Menú principal | 18 px | `font-stretch: 75%`, 700 |
+| Secciones del menú lateral | 17 px | `font-stretch: 75%`, 700 |
 | Texto | 15 px (14 en controles) | 400 / 600 |
-| Notas, fila de ligas, submenú | 13 px | 500 |
+| Notas, fila de ligas, mercados del lateral | 13–13,5 px | 500 |
 | Versalitas (antetítulos, nombres de filtros, cabeceras de columna) | 10,5–12 px | 700, mayúsculas, `letter-spacing .05–.08em`, `--muted` |
 
 ### Medidas
 
-- Ancho máximo de contenido **1264 px**, margen lateral `clamp(16px, 4vw, 32px)`.
+- Contenido **a todo el ancho** de su columna (junto al menú lateral), con 32 px de margen (16 px en móvil).
 - Radios: 4 px en controles, 2–3 px en barras y cuadritos. Nada de radios grandes.
 - Sin sombras salvo en los (i) desplegados.
 
@@ -131,16 +131,19 @@ function corner(p: number) {               // p en 0..100 → path del verde y c
 ```
 El % va fuera, a la derecha; el escudo fuera, junto al nombre.
 
-### Navegación
-- **Fila 1:** logo + selector de idioma (ES/EN/FR) + tema. Sin línea entre filas salvo 1 px gris.
-- **Fila 2 (menú):** Partidos · Clasificación · Porcentajes · Picks probables · Alta probabilidad · Rachas ·
-  Mi seguimiento · Glosario · Aciertos. 18 px estrecha 75 %, la activa con raya de 3 px debajo; hover en `--biro`.
-  La Ficha marca **Partidos**.
-- **Fila de ligas** (texto, sin logos): 13 px gris, la activa negra con raya de 2 px; temporada («26/27») a la
-  derecha. En todas las secciones **salvo** Mi seguimiento, Glosario y Ficha.
-- **Submenú** (solo Porcentajes): grupos con nombre en versalitas y enlaces de 13 px, la activa con ■ delante. Va fijo
-  arriba junto con los filtros («A compacta», ~104 px). Al cambiar de estadística se conservan equipo, periodo,
-  búsqueda y posición.
+### Navegación (armazón: `Layout` + `styles/s4f-shell.css`)
+- **Barra superior fija** (56 px): logo + selector de idioma (ES/EN/FR) + tema. Nada más (la liga va en cada página).
+  Lo que se queda fijo al bajar (filtros, pestañas, índice de la Ficha) va justo debajo (`--sbh: 56px`).
+- **Menú lateral** (240 px, fijo bajo la barra): Partidos · ESTADÍSTICAS (Clasificación, Porcentajes, Rachas,
+  Árbitros) · PRONÓSTICOS (Picks probables, Alta probabilidad, Aciertos) · Mi seguimiento. Secciones en estrecha 75 %
+  17 px con icono de línea; la activa en tinta con raya de 3 px a la izquierda. Bloques con rótulo en versalitas.
+  La Ficha marca **Partidos**. Pie fijo abajo: Glosario y el botón «« / »» de plegar.
+- **Mercados de Porcentajes** (solo dentro de Porcentajes): grupos Goles · Resultado · Córners y tiros · Tarjetas y
+  faltas, en **acordeón** (uno abierto; de inicio, el del mercado actual). Enlaces de 13,5 px, el activo con ■.
+  Al cambiar de estadística se conservan equipo, periodo, búsqueda y posición.
+- **Plegado:** el lateral queda solo con iconos (64 px) y el contenido gana el ancho; se recuerda en el navegador.
+- **Móvil:** hamburguesa en la barra superior que abre el mismo lateral por encima del contenido.
+- **Fila de ligas** (texto): de momento arriba del contenido; pasa a la cabecera de cada página (logos), con sus ligas.
 
 ### Cabecera de página (una sola para toda la web)
 - Filete de 3 px arriba; **sin líneas a los lados ni debajo**; fondo blanco.

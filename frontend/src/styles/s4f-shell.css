@@ -1,0 +1,78 @@
+/* Armazón (frontend/DESIGN.md §4): barra fija arriba + menú lateral. Solo tokens de la base: sin colores nuevos. */
+
+/* Lo que se queda fijo al bajar (filtros, pestañas) va justo debajo de la barra superior. */
+.s4f{--sbh:56px}
+.s4f :is(.ac-fb,.fb,.vbar,.snav,.pbar){top:var(--sbh) !important}
+
+/* Barra superior */
+.s4f .sh-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;height:56px;padding:0 24px 0 26px;background:var(--bg);border-bottom:1px solid var(--rule)}
+.s4f .sh-top .s4f-brand .cond{font-size:26px}
+.s4f .sh-top .s4f-switches{margin-left:auto}
+.s4f .sh-top .ghost{min-height:36px;min-width:36px;padding:0 10px;font-size:13px}
+.s4f .sh-burger{display:none}
+
+/* Columnas: lateral + contenido a todo el ancho */
+.s4f .sh{display:grid;grid-template-columns:240px minmax(0,1fr);align-items:start;transition:grid-template-columns .2s ease}
+.s4f .sh-main{min-width:0;padding:22px 32px 0}
+.s4f .sh-main .s4f-foot{margin-top:72px}
+.s4f .sh-main .s4f-foot-in{max-width:none;margin:0;padding:36px 0 48px}
+/* Fila de ligas (paso intermedio: irá a la cabecera de cada página). */
+.s4f .sh-main .lgbar-in{max-width:none;padding:0}
+.s4f .sh-main .lgslot:not(:empty){margin:-10px 0 14px}
+
+/* Lateral: fijo bajo la barra; si la lista no cabe, solo se desplaza la lista y el pie queda abajo. */
+.s4f .sh-side{position:sticky;top:56px;display:flex;flex-direction:column;height:calc(100vh - 56px);overflow:hidden;padding:16px 0 12px;background:var(--bg);border-right:1px solid var(--rule)}
+.s4f .sh-nav{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;padding:0 8px 8px 16px}
+.s4f .sh-g{margin:20px 0 4px;padding:0 10px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.s4f .sh-sep{flex:none;height:1px;margin:16px 10px 10px;background:var(--rule)}
+.s4f .sh-i{position:relative;display:flex;align-items:center;gap:12px;flex:none;min-height:38px;padding:0 10px;border-radius:3px;color:var(--ink2);font-size:17px;font-stretch:75%;font-weight:700;letter-spacing:.005em;text-decoration:none;white-space:nowrap;transition:background-color .15s ease,color .15s ease}
+.s4f .sh-i > svg{flex:none;color:var(--muted)}
+.s4f .sh-i:hover{background:var(--hover);color:var(--ink)}
+.s4f .sh-i.on{color:var(--ink)}
+.s4f .sh-i.on > svg{color:var(--ink)}
+.s4f .sh-i.on::before{content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:3px;background:var(--ink)}
+.s4f .sh-i .sh-ch{margin-left:auto;transition:transform .2s ease}
+.s4f .sh-i.open .sh-ch{transform:rotate(90deg)}
+/* Mercados de Porcentajes en grupos (acordeón: uno abierto). */
+.s4f .sh-sub{display:flex;flex-direction:column;flex:none;margin:0 0 6px 30px}
+.s4f .sh-sg{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:30px;margin-top:4px;padding:0 6px 0 0;background:none;border:0;color:var(--muted);font:inherit;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:left;cursor:pointer}
+.s4f .sh-sg:hover{color:var(--ink)}
+.s4f .sh-sg svg{flex:none;transition:transform .2s ease}
+.s4f .sh-sg[aria-expanded="true"] svg{transform:rotate(90deg)}
+.s4f .sh-a{position:relative;display:flex;align-items:center;min-height:28px;color:var(--ink2);font-size:13.5px;font-weight:500;text-decoration:none;white-space:nowrap}
+.s4f .sh-a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.s4f .sh-a.on{color:var(--ink);font-weight:700}
+.s4f .sh-a.on::before{content:"";position:absolute;left:-14px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:1px;background:var(--ink)}
+/* Pie del lateral: Glosario y el botón de plegar. */
+.s4f .sh-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:10px 10px 0 26px;border-top:1px solid var(--rule)}
+.s4f .sh-gl{display:inline-flex;align-items:center;gap:8px;min-height:36px;color:var(--muted);font-size:13px;font-weight:600;text-decoration:none}
+.s4f .sh-gl:hover,.s4f .sh-gl.on{color:var(--ink)}
+.s4f .sh-tg{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;padding:0;background:none;border:1px solid transparent;border-radius:4px;color:var(--muted);cursor:pointer;transition:border-color .15s ease,color .15s ease}
+.s4f .sh-tg:hover{border-color:var(--line);color:var(--ink)}
+.s4f .sh-scrim{display:none}
+
+/* Lateral plegado: solo iconos (64 px); el contenido gana el ancho. */
+@media (min-width:900px){
+.s4f.side-off .sh{grid-template-columns:64px minmax(0,1fr)}
+.s4f.side-off .sh-nav{padding:0 8px 8px}
+.s4f.side-off :is(.sh-tx,.sh-ch,.sh-sub,.sh-g){display:none}
+.s4f.side-off .sh-i{justify-content:center;padding:0}
+.s4f.side-off .sh-i.on::before{left:-8px}
+.s4f.side-off .sh-i + .sh-g + .sh-i{margin-top:10px}
+.s4f.side-off .sh-foot{flex-direction:column;gap:6px;padding:10px 0 0}
+}
+
+/* Móvil: el lateral se abre con la hamburguesa, encima del contenido. */
+@media (max-width:899px){
+.s4f .sh-top{padding:0 12px}
+.s4f .sh-burger{display:inline-flex}
+.s4f .sh{display:block}
+.s4f .sh-side{position:fixed;top:56px;bottom:0;left:0;z-index:40;width:min(300px,86vw);height:auto;transform:translateX(-105%);transition:transform .2s ease}
+.s4f.side-drawer .sh-side{transform:none}
+.s4f .sh-tg{display:none}
+.s4f.side-drawer .sh-scrim{display:block;position:fixed;inset:56px 0 0;z-index:35;padding:0;background:rgba(0,0,0,.35);border:0}
+.s4f .sh-main{padding:16px 16px 0}
+}
+@media (prefers-reduced-motion:reduce){
+.s4f .sh,.s4f .sh-side{transition:none}
+}
