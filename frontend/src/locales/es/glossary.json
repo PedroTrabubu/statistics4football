@@ -116,10 +116,6 @@
       "term": "Error medio (predictor)",
       "def": "Cuánto se desvía, de media, lo que el predictor esperaba de un equipo de lo que sacó de verdad. Se compara con lo que daría la media de la liga: si el predictor se equivoca menos, aporta algo. Es su medida principal; menos es mejor."
     },
-    "origin": {
-      "term": "Guardado antes del partido / Calculado con datos anteriores",
-      "def": "Guardado antes del partido: la predicción se guardó antes de empezar y no se ha tocado. Calculado con datos anteriores: se calculó después, pero solo con los partidos jugados antes, como si se hubiera hecho en su momento."
-    },
     "uncalibrated": {
       "term": "Liga no evaluada",
       "def": "La Champions no entró en las pruebas de estos modelos: sus cifras se enseñan, pero no cuentan en los totales."

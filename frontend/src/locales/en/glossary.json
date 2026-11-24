@@ -115,10 +115,6 @@
       "term": "Mean error (predictor)",
       "def": "How far, on average, what the predictor expected from a team was from what it really got. It is compared with what the league average would give: if the predictor is wrong by less, it adds something. It is its main measure; lower is better."
     },
-    "origin": {
-      "term": "Saved before the match / Calculated with earlier data",
-      "def": "Saved before the match: the prediction was saved before kick-off and has not been touched. Calculated with earlier data: it was calculated afterwards, but only with the matches played before, as if it had been made at the time."
-    },
     "uncalibrated": {
       "term": "League not evaluated",
       "def": "The Champions League was not part of these models' tests: its figures are shown, but they do not count in the totals."

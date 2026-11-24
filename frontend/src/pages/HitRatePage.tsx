@@ -840,17 +840,9 @@ function TeamMatches({
       {matches.length === 0 && <p className="ac-none">{t("hitrate:teams.noMatches")}</p>}
       {matches.map(({ match, preds }) => {
         const single = preds.length === 1 ? preds[0][2] : null;
-        const allFrozen = preds.length > 1 && preds.every((p) => p[3] === "f");
         return (
           <div key={match.id} className={`ac-am${single === 1 ? " am-y" : single === 0 ? " am-n" : ""}`}>
-            <span className="ac-dt">
-              {formatMatchDate(match.date)}
-              {allFrozen && (
-                <span className="ac-fz" style={{ display: "inline-block", marginTop: 6 }}>
-                  {t("hitrate:teams.frozen")}
-                </span>
-              )}
-            </span>
+            <span className="ac-dt">{formatMatchDate(match.date)}</span>
             <Link className="hr-m" to={matchPath(match.id)}>
               <span>
                 <span className={match.home === team ? "f-ell ac-self" : "f-ell"}>{match.home}</span>
@@ -867,7 +859,7 @@ function TeamMatches({
               </span>
             </Link>
             <span className="ac-pk">
-              {preds.map(([, pick, hit, origin], i) => (
+              {preds.map(([, pick, hit], i) => (
                 <span key={i}>
                   {hit === 1 || hit === 0 ? (
                     <span className={hit === 1 ? "mk ok" : "mk ko"} role="img" aria-label={t(`hitrate:teams.mark.${mark(hit)}`)} />
@@ -877,7 +869,6 @@ function TeamMatches({
                     </span>
                   )}
                   <span>{predictionText(model, pick, match)}</span>
-                  {origin === "f" && !allFrozen && <span className="ac-fz">{t("hitrate:teams.frozen")}</span>}
                 </span>
               ))}
             </span>
@@ -925,13 +916,10 @@ function ModelBlock({
   // El "tipo" de cada modelo con su nombre: por mercado, por estadística...
   const typeTitle = i18n.exists(`hitrate:models.${model}.typeLabel`) ? t(`hitrate:models.${model}.typeLabel`) : t("hitrate:breakdown.type");
   const typeColumn = i18n.exists(`hitrate:page.typeColumn.${model}`) ? t(`hitrate:page.typeColumn.${model}`) : t("hitrate:page.column.type");
-  const origins = slice.by_origin ?? [];
   const thisSeason = currentSeasonOf(slice, current);
   const summary: HitRow[] = [
     { key: "total", label: t("hitrate:rows.total"), cell: total, bold: true },
     ...(thisSeason ? [{ key: "current", label: t("hitrate:rows.currentSeason", { season: formatSeason(thisSeason.key) }), cell: thisSeason }] : []),
-    // Con un solo origen, el total ya lo dice.
-    ...(origins.length > 1 ? origins : []).map((g) => ({ key: g.key, label: t(`hitrate:origin.${g.key}`), cell: g })),
   ];
   const breakdowns: { key: string; title: string; column: string; rows: HitRateGroup[]; label: (g: HitRateGroup) => ReactNode; fold?: boolean }[] = [
     {
@@ -1024,7 +1012,6 @@ function ModelBlock({
           </span>
         </div>
       </div>
-      {origins.length === 1 && <p className="ac-note">{t(`hitrate:originOnly.${origins[0].key}`)}</p>}
       {summary.length > 1 && (
         <HitTable
           title={t("hitrate:page.summaryTable.title")}

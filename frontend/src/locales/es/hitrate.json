@@ -104,14 +104,6 @@
     "total": "Total",
     "currentSeason": "Esta temporada ({{season}})"
   },
-  "origin": {
-    "reconstructed": "Calculado con datos anteriores",
-    "frozen": "Guardado antes del partido"
-  },
-  "originOnly": {
-    "reconstructed": "Todas calculadas con los datos anteriores a cada partido.",
-    "frozen": "Todas guardadas antes del partido."
-  },
   "noData": "Sin datos en esta liga y temporada.",
   "breakdown": {
     "summary": "{{title}} ({{n}})",
@@ -190,8 +182,7 @@
     "loading": "Cargando sus partidos…",
     "error": "No se pudieron cargar sus partidos: {{error}}",
     "noMatches": "Sin partidos con este modelo en esta liga y temporada.",
-    "legend": "✓ se cumplió · ✗ no se cumplió · = no cuenta (empate en la estadística o en la referencia). Todo se calculó solo con datos anteriores a cada partido; «guardado antes» marca lo que se guardó antes de empezar y no se ha tocado.",
-    "frozen": "guardado antes",
+    "legend": "✓ se cumplió · ✗ no se cumplió · = no cuenta (empate en la estadística o en la referencia).",
     "mark": {
       "hit": "Se cumplió",
       "miss": "No se cumplió",

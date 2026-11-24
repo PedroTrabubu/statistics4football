@@ -104,14 +104,6 @@
     "total": "Total",
     "currentSeason": "This season ({{season}})"
   },
-  "origin": {
-    "reconstructed": "Calculated with earlier data",
-    "frozen": "Saved before the match"
-  },
-  "originOnly": {
-    "reconstructed": "All calculated with the data from before each match.",
-    "frozen": "All saved before the match."
-  },
   "noData": "No data for this league and season.",
   "breakdown": {
     "summary": "{{title}} ({{n}})",
@@ -190,8 +182,7 @@
     "loading": "Loading its matches…",
     "error": "Couldn't load its matches: {{error}}",
     "noMatches": "No matches with this model in this league and season.",
-    "legend": "✓ came true · ✗ did not · = does not count (tie in the stat or in the reference). Everything was calculated only with data from before each match; “saved before” marks what was saved before kick-off and left untouched.",
-    "frozen": "saved before",
+    "legend": "✓ came true · ✗ did not · = does not count (tie in the stat or in the reference).",
     "mark": {
       "hit": "Came true",
       "miss": "Did not come true",

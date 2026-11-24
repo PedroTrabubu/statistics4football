@@ -17,7 +17,7 @@ const SECTIONS = [
   {
     key: "hitRate",
     id: "aciertos",
-    terms: ["rate", "sample", "interval", "base", "edge", "side", "mae", "origin", "uncalibrated", "repeat", "ranking"],
+    terms: ["rate", "sample", "interval", "base", "edge", "side", "mae", "uncalibrated", "repeat", "ranking"],
   },
 ] as const;
 

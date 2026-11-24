@@ -116,10 +116,6 @@
       "term": "Erreur moyenne (prédicteur)",
       "def": "L'écart moyen entre ce que le prédicteur attendait d'une équipe et ce qu'elle a vraiment obtenu. On le compare à ce que donnerait la moyenne du championnat : si le prédicteur se trompe moins, il apporte quelque chose. C'est sa mesure principale ; plus bas, c'est mieux."
     },
-    "origin": {
-      "term": "Enregistré avant le match / Calculé avec les données antérieures",
-      "def": "Enregistré avant le match : la prédiction a été enregistrée avant le coup d'envoi et n'a pas été modifiée. Calculé avec les données antérieures : elle a été calculée après coup, mais seulement avec les matchs joués avant, comme si elle avait été faite à ce moment-là."
-    },
     "uncalibrated": {
       "term": "Championnat non évalué",
       "def": "La Ligue des champions n'a pas fait partie des tests de ces modèles : ses chiffres sont affichés, mais ne comptent pas dans les totaux."

@@ -104,14 +104,6 @@
     "total": "Total",
     "currentSeason": "Cette saison ({{season}})"
   },
-  "origin": {
-    "reconstructed": "Calculé avec les données antérieures",
-    "frozen": "Enregistré avant le match"
-  },
-  "originOnly": {
-    "reconstructed": "Toutes calculées avec les données d'avant chaque match.",
-    "frozen": "Toutes enregistrées avant le match."
-  },
   "noData": "Pas de données pour ce championnat et cette saison.",
   "breakdown": {
     "summary": "{{title}} ({{n}})",
@@ -190,8 +182,7 @@
     "loading": "Chargement de ses matchs…",
     "error": "Impossible de charger ses matchs : {{error}}",
     "noMatches": "Aucun match avec ce modèle dans ce championnat et cette saison.",
-    "legend": "✓ réalisé · ✗ non réalisé · = ne compte pas (égalité sur la statistique ou sur la référence). Tout a été calculé uniquement avec les données d'avant chaque match ; « enregistré avant » marque ce qui a été enregistré avant le coup d'envoi et n'a pas été modifié.",
-    "frozen": "enregistré avant",
+    "legend": "✓ réalisé · ✗ non réalisé · = ne compte pas (égalité sur la statistique ou sur la référence).",
     "mark": {
       "hit": "Réalisé",
       "miss": "Non réalisé",
