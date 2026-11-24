@@ -11,13 +11,14 @@ import { formatSeason, parseApiDate } from "../lib/format";
 import { leagueName, leagueParam, orderLeagues, parseLeagueParam, useSelectedLeagueCode } from "../lib/leagues";
 import { leagueLogo } from "../lib/logos";
 import { useCardData } from "../lib/matchCards";
-import { QUERY } from "../lib/routes";
+import { ALL_PARAM, QUERY } from "../lib/routes";
 import { dayKey, dayLabel, upcomingDays } from "../lib/streaks";
 import { useApi } from "../lib/useApi";
 
 /** Los partidos de los próximos días (hoy incluido, también los ya jugados) de las ligas que se ven. */
 interface WeekState {
   data: Match[] | null;
+  loading: boolean;
   error: string | null;
 }
 
@@ -74,13 +75,23 @@ export function MatchesPage() {
   );
 
   // Día: «Todos» (por jornada) o uno de los próximos días (?day=2026-11-22).
+  // Sin ?day=, hoy si hay partidos (de las ligas que se ven); si no, todos.
+  // «Todos» elegido a mano va en la URL (?day=all).
   const days = useMemo(() => upcomingDays(), []);
   const dayParam = searchParams.get(QUERY.day);
-  const day = dayParam && days.includes(dayParam) ? dayParam : null;
   const shown = useMemo(() => (leagues ? (league ? [league] : leagueCode === null ? orderLeagues(leagues) : []) : null), [leagues, league, leagueCode]);
   const week = useWeek(shown, days);
-  const dayBar = <DayBar days={days} week={week} value={day} onChange={(d) => writeParams({ [QUERY.day]: d })} />;
-  const dayView = day !== null && shown ? <DayMatches leagues={shown} week={week} day={day} showLeague={!league} /> : null;
+  const today = days[0];
+  const todayHasMatches = !week.loading && (week.data ?? []).some((m) => dayOf(m) === today);
+  const day = dayParam === ALL_PARAM ? null : dayParam && days.includes(dayParam) ? dayParam : todayHasMatches ? today : null;
+  // Mientras no se sabe si hoy hay partidos, ni los de hoy ni la jornada.
+  const deciding = dayParam === null && week.loading && (shown?.length ?? 0) > 0;
+  const dayBar = <DayBar days={days} week={week} value={deciding ? undefined : day} onChange={(d) => writeParams({ [QUERY.day]: d ?? ALL_PARAM })} />;
+  const dayView = deciding ? (
+    <LoadingView label={t("common:loading.matches")} />
+  ) : day !== null && shown ? (
+    <DayMatches leagues={shown} week={week} day={day} showLeague={!league} />
+  ) : null;
 
   // La key reinicia temporada y jornada al cambiar de liga.
   if (league) return <LeagueMatches key={league.id} league={league} leagueSwitch={leagueSwitch} dayBar={dayBar} dayView={dayView} />;
@@ -113,13 +124,24 @@ function useWeek(leagues: League[] | null, days: string[]): WeekState {
     const to = new Date(y, m - 1, d + days.length).toISOString();
     return Promise.all(leagues.map((l) => getMatches({ league_id: l.id, date_from: from, date_to: to, limit: 100 }))).then((lists) => lists.flat());
   }, [ids, days[0]]);
-  return { data: week.data, error: week.error };
+  return { data: week.data, loading: week.loading, error: week.error };
 }
 
 const dayOf = (m: Match) => dayKey(parseApiDate(m.date));
 
 /** Día: «Todos» (cada liga por jornada) y los próximos días con cuántos partidos tiene cada uno. */
-function DayBar({ days, week, value, onChange }: { days: string[]; week: WeekState; value: string | null; onChange: (day: string | null) => void }) {
+function DayBar({
+  days,
+  week,
+  value,
+  onChange,
+}: {
+  days: string[];
+  week: WeekState;
+  /** undefined: aún sin elegir (se está viendo si hoy hay partidos). */
+  value: string | null | undefined;
+  onChange: (day: string | null) => void;
+}) {
   const { t } = useTranslation();
   const perDay = new Map<string, number>();
   for (const m of week.data ?? []) perDay.set(dayOf(m), (perDay.get(dayOf(m)) ?? 0) + 1);

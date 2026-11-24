@@ -227,7 +227,8 @@ enlace a Aciertos con esa liga y temporada; sale de `/hit-rate/slice`, `result_1
 (#basico). Fuera «Programado/Jugado» y «vs».
 Se abre en **«Todas»** (sin ?league=; no cambia la liga elegida en el resto de la web): DÍA arriba (sin fijar), la
 leyenda una vez, un bloque por liga con su logo, nombre, temporada y su barra fija de la jornada (lo jugado a la
-derecha de la barra, sin el acierto) y el pie del modelo una vez al final. DÍA: «Todos» (por jornada) y hoy y los
+derecha de la barra, sin el acierto) y el pie del modelo una vez al final. DÍA (de partida, **hoy** si hay partidos de
+las ligas que se ven; si no, «Todos»; «Todos» elegido a mano va en la URL, ?day=all): «Todos» (por jornada) y hoy y los
 6 días siguientes con cuántos partidos tienen; un día enseña sus partidos de cada liga, jugados o no. La jornada de
 partida es la próxima con partidos pendientes. En cada lista, primero **«Por jugar»** y debajo **«Ya jugados»** (los
 rótulos solo si hay de los dos). Puesto de cada equipo = clasificación antes de la jornada (no en Champions).
