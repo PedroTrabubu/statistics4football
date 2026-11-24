@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { getLeagues, getRecommendationHistory, getRecommendations } from "../api/client";
 import type {
+  League,
   Recommendation,
   RecommendationHistoryItem,
   RecommendationHistorySummary,
@@ -10,11 +11,14 @@ import type {
 import { HitRateLink } from "../components/HitRateLink";
 import { LeagueSwitch } from "../components/LeagueSwitch";
 import { PageHero } from "../components/PageHero";
+import { LeagueHead } from "../components/s4f/LeagueHead";
+import { MatchdayNav, type MatchdayItem } from "../components/s4f/MatchdayNav";
 import { Corner } from "../components/s4f/Corner";
 import { Crest } from "../components/s4f/Crest";
 import { EmptyView, ErrorView, LoadingView } from "../components/StatusView";
 import {
   formatCardTime,
+  formatDateRange,
   formatLocaleNumber,
   formatMatchDate,
   formatMatchday,
@@ -25,7 +29,7 @@ import {
   selectionLabel,
   withPercent,
 } from "../lib/format";
-import { leagueName, onlyValidated, useSelectedLeagueCode } from "../lib/leagues";
+import { leagueName, onlyValidated, orderLeagues, useSelectedLeagueCode } from "../lib/leagues";
 import { matchPath } from "../lib/routes";
 import { sampleLabel, sampleTier } from "../lib/sampleLevel";
 import { dayKey, dayLabel, upcomingDays } from "../lib/streaks";
@@ -33,14 +37,8 @@ import { marginOf, pts } from "../lib/highProbability";
 import { useApi } from "../lib/useApi";
 import "../styles/s4f-alta.css";
 
-/** Próxima jornada y jornadas jugadas; el resumen y la tabla por equipo están en Aciertos (06 y 01). */
-type Tab = "proxima" | "jornadas";
-
-/** Las mismas vistas (y sus textos) que Picks probables. */
-const VIEWS: { key: Tab; text: string }[] = [
-  { key: "proxima", text: "next" },
-  { key: "jornadas", text: "played" },
-];
+/** La próxima jornada en el selector (las jugadas van por "temporada|jornada"). */
+const NEXT = "next";
 
 const R = "recommendations:";
 
@@ -63,12 +61,12 @@ function selectionTeam(label: string, home: string, away: string): string | null
 }
 
 /** Alta probabilidad (frontend/DESIGN.md §5): como mucho una selección por
- * partido. Próximas selecciones por día, las ya jugadas por jornada, el
- * resumen (por liga y mercado) y la tabla por equipo; abajo, el margen sobre
- * el mercado liga a liga. */
+ * partido. Sin pestañas: se recorren las jornadas como en Partidos (la próxima,
+ * con sus selecciones por día, y las jugadas); con todas las ligas, un bloque
+ * por liga, porque cada una va por su jornada. El resumen y la tabla por
+ * equipo están en Aciertos (06 y 01). */
 export function RecommendationsPage() {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<Tab>("proxima");
   const [rule, setRule] = useState(false);
   const [selectedCode, setLeagueCode] = useSelectedLeagueCode();
   const { data: allLeagues } = useApi(() => getLeagues(), []);
@@ -76,15 +74,7 @@ export function RecommendationsPage() {
   const leagueId = leagues?.find((l) => l.code === leagueCode)?.id;
   const { data: heroData } = useApi(() => getRecommendationHistory({ league_id: leagueId, limit: 1 }), [leagueId]);
   const summary = heroData?.summary;
-  // Al cambiar de vista con la página bajada, se vuelve al principio del
-  // contenido (un marcador justo antes de la barra, que es fija).
-  const anchor = useRef<HTMLDivElement>(null);
-  const changeTab = (next: Tab) => {
-    setTab(next);
-    if (!anchor.current) return;
-    const top = anchor.current.getBoundingClientRect().top + window.scrollY;
-    if (window.scrollY > top) window.scrollTo({ top });
-  };
+  const shown = leagues ? (leagueCode === null ? orderLeagues(leagues) : leagues.filter((l) => l.code === leagueCode)) : null;
 
   return (
     <div>
@@ -96,24 +86,15 @@ export function RecommendationsPage() {
 
       <LeagueSwitch leagues={leagues} value={leagueCode} onChange={setLeagueCode} allowAll />
 
-      <div ref={anchor} aria-hidden="true" style={{ height: 20 }} />
-      <div className="vbar">
-        <div className="vtabs" role="tablist" aria-label={t("picks:probablePage.viewLabel")}>
-          {VIEWS.map((v) => (
-            <button key={v.key} type="button" role="tab" aria-selected={tab === v.key} className={tab === v.key ? "vtab on" : "vtab"} onClick={() => changeTab(v.key)}>
-              {t(`picks:probablePage.view.${v.text}.label`)}
-            </button>
-          ))}
-        </div>
-        <HitRateLink section="highProbability" league={leagueCode} />
-      </div>
-
-      {leagues &&
-        (tab === "proxima" ? (
-          <UpcomingHighProbability leagueId={leagueId} onShowHistory={() => changeTab("jornadas")} />
-        ) : (
-          <HighProbabilityHistory leagueId={leagueId} allLeagues={leagueCode === null} />
-        ))}
+      {shown &&
+        (leagueCode !== null
+          ? shown.map((l) => <LeagueHighProbability key={l.id} league={l} compact={false} />)
+          : shown.map((l) => (
+              <section key={l.id} style={{ marginTop: 40 }} aria-label={leagueName(l.code)}>
+                <LeagueHead code={l.code} />
+                <LeagueHighProbability league={l} compact />
+              </section>
+            )))}
 
       <div className="page-foot">
         <button className="fx" type="button" aria-expanded={rule} onClick={() => setRule((v) => !v)}>
@@ -128,6 +109,7 @@ export function RecommendationsPage() {
           </p>
         )}
         {pending && <p className="f-note">{pending}</p>}
+        {leagueCode === null && <HitRateLink section="highProbability" league={null} />}
       </div>
     </div>
   );
@@ -184,10 +166,19 @@ function MarketBar({ value, mark, tone = false }: { value: number; mark: number 
   );
 }
 
-/** Próximos partidos: sin selecciones, el aviso lleva al resumen. */
-function UpcomingHighProbability({ leagueId, onShowHistory }: { leagueId: number | undefined; onShowHistory: () => void }) {
+/** Próximos partidos: sin selecciones, el aviso lleva a la última jornada jugada. */
+function UpcomingHighProbability({
+  state,
+  compact,
+  onShowHistory,
+}: {
+  state: { data: Recommendation[] | null; loading: boolean; error: string | null };
+  /** Con todas las ligas: sin selecciones, una línea corta. */
+  compact: boolean;
+  onShowHistory: (() => void) | null;
+}) {
   const { t } = useTranslation();
-  const { data: recommendations, loading, error } = useApi(() => getRecommendations({ league_id: leagueId, limit: 100 }), [leagueId]);
+  const { data: recommendations, loading, error } = state;
   // Un dia concreto (clave "2026-10-27") o null: todos.
   const [day, setDay] = useState<string | null>(null);
 
@@ -196,12 +187,14 @@ function UpcomingHighProbability({ leagueId, onShowHistory }: { leagueId: number
   if (!recommendations || recommendations.length === 0) {
     return (
       <>
-        <p className="lead2" style={{ marginTop: 24 }}>
-          {t(`${R}emptyHighProbability`)}
+        <p className={compact ? "f-note" : "lead2"} style={{ marginTop: compact ? 16 : 24 }}>
+          {t(compact ? `${R}noneYet` : `${R}emptyHighProbability`)}
         </p>
-        <button className="fx" type="button" onClick={onShowHistory}>
-          {t(`${R}seeHistory`)}
-        </button>
+        {onShowHistory && (
+          <button className="fx" type="button" onClick={onShowHistory}>
+            {t(`${R}seeHistory`)}
+          </button>
+        )}
       </>
     );
   }
@@ -325,71 +318,105 @@ function UpcomingCard({ rec, index }: { rec: Recommendation; index: number }) {
   );
 }
 
-function HighProbabilityHistory({ leagueId, allLeagues }: { leagueId: number | undefined; allLeagues: boolean }) {
-  const { t } = useTranslation();
-  const { data, loading, error } = useApi(() => getRecommendationHistory({ league_id: leagueId, limit: 100 }), [leagueId]);
-
-  if (loading) return <LoadingView label={t(`${R}history.loading`)} />;
-  if (error) return <ErrorView message={t("common:error.api", { error })} />;
-  if (!data || data.summary.total === 0) return <EmptyView message={t(`${R}history.empty`)} />;
-  return <PlayedGroups items={data.items} allLeagues={allLeagues} />;
+interface PlayedGroup {
+  key: string;
+  season: string;
+  matchday: number;
+  rows: RecommendationHistoryItem[];
+  won: number;
+  total: number;
 }
 
-/** Las selecciones ya jugadas, por jornada (y liga, con todas): de la última a la primera. */
-function PlayedGroups({ items, allLeagues }: { items: RecommendationHistoryItem[]; allLeagues: boolean }) {
-  const { t } = useTranslation();
-  const groups: { key: string; title: string; season: string; matchday: number; league: string; rows: RecommendationHistoryItem[] }[] = [];
-  const index = new Map<string, number>();
+/** Las selecciones jugadas por temporada y jornada, de la más antigua a la última. */
+function groupPlayed(items: RecommendationHistoryItem[]): PlayedGroup[] {
+  const byKey = new Map<string, PlayedGroup>();
   for (const rec of items) {
     const season = seasonOf(rec.date);
-    const key = `${rec.league_code}|${season}|${rec.matchday ?? ""}`;
-    if (!index.has(key)) {
-      index.set(key, groups.length);
-      groups.push({
-        key,
-        title: joinParts(
-          allLeagues ? leagueName(rec.league_code) : null,
-          formatMatchday(rec.matchday, rec.league_code) ?? t(`${R}played.noMatchday`),
-          season,
-        ),
-        season,
-        matchday: rec.matchday ?? 0,
-        league: rec.league_code,
-        rows: [],
-      });
-    }
-    groups[index.get(key)!].rows.push(rec);
+    const key = `${season}|${rec.matchday ?? 0}`;
+    const g = byKey.get(key) ?? { key, season, matchday: rec.matchday ?? 0, rows: [], won: 0, total: 0 };
+    g.rows.push(rec);
+    if (rec.outcome === "won") g.won += 1;
+    if (rec.outcome !== "pending") g.total += 1;
+    byKey.set(key, g);
   }
-  groups.sort((a, b) => b.season.localeCompare(a.season) || b.matchday - a.matchday || a.league.localeCompare(b.league));
+  return [...byKey.values()].sort((a, b) => a.season.localeCompare(b.season) || a.matchday - b.matchday);
+}
+
+/** Una liga: la barra fija con la jornada (las jugadas con selecciones y, al
+ * final, la próxima) y, debajo, sus selecciones por jugar o las ya jugadas. */
+function LeagueHighProbability({ league, compact }: { league: League; compact: boolean }) {
+  const { t } = useTranslation();
+  const upcoming = useApi(() => getRecommendations({ league_id: league.id, limit: 100 }), [league.id]);
+  const history = useApi(() => getRecommendationHistory({ league_id: league.id, limit: 100 }), [league.id]);
+  const [chosen, setChosen] = useState(NEXT);
+  const anchor = useRef<HTMLDivElement>(null);
+  const groups = useMemo(() => groupPlayed(history.data?.items ?? []), [history.data]);
+
+  const recs = upcoming.data ?? [];
+  const dates = recs.map((r) => r.date).sort();
+  const nextMd = Math.min(...recs.map((r) => r.matchday ?? Infinity));
+  const nextLabel = t("picks:probablePage.view.next.label");
+  const lastSeason = groups.length ? groups[groups.length - 1].season : undefined;
+  const items: MatchdayItem[] = [
+    ...groups.map((g) => {
+      const label = formatMatchday(g.matchday, league.code) ?? t(`${R}played.noMatchday`);
+      return {
+        key: g.key,
+        label,
+        sub: g.season,
+        cell: String(g.matchday),
+        rate: g.total ? g.won / g.total : null,
+        title: `${label} · ${g.season} · ${g.won}/${g.total}`,
+        group: g.season,
+      };
+    }),
+    {
+      key: NEXT,
+      label: nextLabel,
+      sub: dates.length ? formatDateRange(dates[0], dates[dates.length - 1]) : undefined,
+      cell: Number.isFinite(nextMd) ? String(nextMd) : "›",
+      next: true,
+      title: nextLabel,
+      group: dates.length ? seasonOf(dates[0]) : lastSeason,
+    },
+  ];
+  const picked = items.some((i) => i.key === chosen) ? chosen : NEXT;
+  const group = groups.find((g) => g.key === picked);
+  const last = groups[groups.length - 1];
+  const change = (key: string) => {
+    setChosen(key);
+    if (!anchor.current) return;
+    const top = anchor.current.getBoundingClientRect().top + window.scrollY - 70;
+    if (window.scrollY > top) window.scrollTo({ top });
+  };
+  const lead = group
+    ? t("picks:probablePage.hitsOfPct", { hits: group.won, total: group.total, pct: withPercent(String(group.total ? Math.round((group.won / group.total) * 100) : 0)) })
+    : t("picks:probablePage.jornada.pending");
+
   return (
     <>
-      <p className="f-note" style={{ marginTop: 18 }}>
-        {t(`${R}played.note`, { count: items.length })}
-      </p>
-      {groups.map((g) => {
-        const won = g.rows.filter((r) => r.outcome === "won").length;
-        const total = g.rows.filter((r) => r.outcome !== "pending").length;
-        return (
-          <section key={g.key} className="grp">
-            <div className="grp-h">
-              <h3 className="cond">{g.title}</h3>
-              <span>
-                <span className="f-qs" aria-hidden="true">
-                  {g.rows.map((r, i) => (
-                    <span key={i} className={r.outcome === "won" ? "f-q h" : r.outcome === "lost" ? "f-q m" : "f-q"} />
-                  ))}
-                </span>
-                <span>
-                  <Trans i18nKey={`${R}played.won`} values={{ won, total }} components={{ bold: <b className="num" /> }} />
-                </span>
-              </span>
-            </div>
-            {g.rows.map((rec, i) => (
-              <ResultRow key={`${rec.match_id}-${rec.market}-${rec.selection}-${i}`} rec={rec} allLeagues={allLeagues} />
-            ))}
-          </section>
-        );
-      })}
+      <div ref={anchor} aria-hidden="true" style={{ height: compact ? 0 : 20 }} />
+      <div className="vbar">
+        <MatchdayNav
+          items={items}
+          value={picked}
+          onChange={change}
+          lead={lead}
+          legend={{ done: t(`${R}played.legendDone`), next: nextLabel }}
+        />
+        {/* Con todas las ligas, una sola vez al pie. */}
+        {!compact && <HitRateLink section="highProbability" league={league.code} />}
+      </div>
+      {group ? (
+        <section className="grp" style={{ marginTop: 18 }}>
+          {history.error && <ErrorView message={t("common:error.api", { error: history.error })} />}
+          {group.rows.map((rec, i) => (
+            <ResultRow key={`${rec.match_id}-${rec.market}-${rec.selection}-${i}`} rec={rec} allLeagues={false} />
+          ))}
+        </section>
+      ) : (
+        <UpcomingHighProbability state={upcoming} compact={compact} onShowHistory={last ? () => change(last.key) : null} />
+      )}
     </>
   );
 }

@@ -275,7 +275,6 @@
     }
   },
   "played": {
-    "tag": "Calculated with earlier data",
     "note": "The streaks of {{min}} matches or more that the table would have shown before each match this season, calculated only with earlier matches, and whether they carried on in that match.",
     "matchdayLabel": "Matchday",
     "matchday": "Matchday {{n}}",
@@ -289,13 +288,14 @@
     "broke": "✗ Broken",
     "empty": "No streaks in matches played this season yet.",
     "summaryShort": "<bold>{{hits}} of {{count}}</bold> carried on",
-    "menuHead": "Matchdays played · {{season}}",
+    "menuHead": "Season {{season}}",
     "cellTitle": "Matchday {{n}}: {{hits}} of {{count}} carried on",
     "expandAll": "Expand all",
     "collapseAll": "Collapse all",
     "continuedShort": "Carried on",
     "brokeShort": "Broken",
-    "seeMatch": "See the match page →"
+    "seeMatch": "See the match page →",
+    "legendDone": "Streaks that continued"
   },
   "teams": {
     "note": "Each row: the team's streaks that the table would have shown before each match and how many carried on. “Little data”: fewer than {{n}} streaks.",

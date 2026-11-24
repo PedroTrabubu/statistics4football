@@ -82,7 +82,8 @@
     "note_one": "The most recent one",
     "note_other": "The {{count}} most recent, newest first",
     "won": "Won <bold>{{won}} of {{total}}</bold>",
-    "noMatchday": "No matchday"
+    "noMatchday": "No matchday",
+    "legendDone": "Selections that came true"
   },
   "breakdown": {
     "league": {
@@ -102,5 +103,6 @@
     "legend": "Bar: the hit rate; tick: what the market expected. Green if it beats it; red if not."
   },
   "marginLegend": "Line: zero, the same as the market. Square: the margin; band: its 95% interval. If the band crosses zero, that margin can’t be told apart from chance.",
-  "allLeagues": "All leagues"
+  "allLeagues": "All leagues",
+  "noneYet": "No selections yet."
 }

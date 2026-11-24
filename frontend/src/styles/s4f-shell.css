@@ -106,3 +106,4 @@
 /* Enlace discreto a Aciertos, a la derecha de la barra de pestañas (Picks, Alta, Rachas). */
 .s4f .acc-lnk{margin-left:auto;font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;white-space:nowrap}
 .s4f .acc-lnk:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.s4f .page-foot .acc-lnk{margin-left:0}

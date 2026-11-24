@@ -281,7 +281,6 @@
     }
   },
   "played": {
-    "tag": "Calculado con datos anteriores",
     "note": "Las rachas de {{min}} partidos o más que habría mostrado la tabla antes de cada partido de esta temporada, calculadas solo con los partidos anteriores, y si siguieron en ese partido.",
     "matchdayLabel": "Jornada",
     "matchday": "Jornada {{n}}",
@@ -295,13 +294,14 @@
     "broke": "✗ Se cortó",
     "empty": "Todavía no hay rachas en partidos jugados de esta temporada.",
     "summaryShort": "Siguieron <bold>{{hits}} de {{count}}</bold>",
-    "menuHead": "Jornadas jugadas · {{season}}",
+    "menuHead": "Temporada {{season}}",
     "cellTitle": "Jornada {{n}}: siguieron {{hits}} de {{count}}",
     "expandAll": "Desplegar todos",
     "collapseAll": "Plegar todos",
     "continuedShort": "Siguió",
     "brokeShort": "Se cortó",
-    "seeMatch": "Ver la ficha del partido →"
+    "seeMatch": "Ver la ficha del partido →",
+    "legendDone": "Rachas que siguieron"
   },
   "teams": {
     "note": "Cada fila: las rachas del equipo que habría mostrado la tabla antes de cada partido y cuántas siguieron. «Pocos datos»: menos de {{n}} rachas.",

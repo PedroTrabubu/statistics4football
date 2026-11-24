@@ -281,7 +281,6 @@
     }
   },
   "played": {
-    "tag": "Calculé avec les données antérieures",
     "note": "Les séries de {{min}} matchs ou plus que le tableau aurait affichées avant chaque match de cette saison, calculées uniquement avec les matchs antérieurs, et si elles ont continué lors de ce match.",
     "matchdayLabel": "Journée",
     "matchday": "Journée {{n}}",
@@ -295,13 +294,14 @@
     "broke": "✗ Interrompue",
     "empty": "Pas encore de séries dans les matchs joués cette saison.",
     "summaryShort": "<bold>{{hits}} sur {{count}}</bold> ont continué",
-    "menuHead": "Journées jouées · {{season}}",
+    "menuHead": "Saison {{season}}",
     "cellTitle": "Journée {{n}} : {{hits}} sur {{count}} ont continué",
     "expandAll": "Tout déplier",
     "collapseAll": "Tout replier",
     "continuedShort": "Continuée",
     "brokeShort": "Interrompue",
-    "seeMatch": "Voir la fiche du match →"
+    "seeMatch": "Voir la fiche du match →",
+    "legendDone": "Séries qui se sont prolongées"
   },
   "teams": {
     "note": "Chaque ligne : les séries de l'équipe que le tableau aurait affichées avant chaque match et combien ont continué. « Peu de données » : moins de {{n}} séries.",

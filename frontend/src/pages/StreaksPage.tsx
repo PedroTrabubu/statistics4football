@@ -1,4 +1,4 @@
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import { getLeagues } from "../api/client";
@@ -7,10 +7,11 @@ import { LeagueSwitch } from "../components/LeagueSwitch";
 import { PageHero } from "../components/PageHero";
 import { Corner } from "../components/s4f/Corner";
 import { Crest } from "../components/s4f/Crest";
-import { EmptyView, ErrorView, LoadingView } from "../components/StatusView";
+import { MatchdayNav, type MatchdayItem } from "../components/s4f/MatchdayNav";
+import { ErrorView, LoadingView } from "../components/StatusView";
 import { StreakSearch } from "../components/streaks/StreakStudy";
 import { t } from "../i18n";
-import { formatKickoff, formatLocaleNumber, formatMatchDate, formatSeason, joinParts, parseApiDate, withPercent } from "../lib/format";
+import { formatDateRange, formatKickoff, formatLocaleNumber, formatMatchDate, formatSeason, joinParts, parseApiDate, withPercent } from "../lib/format";
 import { leagueName, leagueParam, orderLeagues, parseLeagueParam, useSelectedLeagueCode } from "../lib/leagues";
 import { leagueLogo } from "../lib/logos";
 import { QUERY, ROUTES, matchPath } from "../lib/routes";
@@ -60,10 +61,11 @@ const CONTEXT_OPTIONS: ContextFilter[] = ["any", "all", "home", "away"];
 /** Filas visibles de golpe; el resto, con "Ver más". */
 const PAGE_SIZE = 60;
 
-/** Pestañas: las de ahora y las jugadas (con el estudio de «¿Se prolongan?»;
- * su resumen y por equipo están en Aciertos, sección 07). */
+/** Sin pestañas: se recorren las jornadas como en Partidos. La próxima (las
+ * rachas activas) y, hacia atrás, las jugadas con si siguieron (del estudio de
+ * «¿Se prolongan?»; su resumen y por equipo están en Aciertos, sección 07). */
 type View = "next" | "played";
-const VIEWS: View[] = ["next", "played"];
+const NEXT = "next";
 
 
 /** Rareza en dos partes: "1 de cada" y "1500" (redondeado a dos cifras). */
@@ -138,7 +140,8 @@ export function StreaksPage() {
     [selected?.map((l) => l.id).join()],
   );
 
-  const [tab, setTab] = useState<View>("next");
+  // La jornada elegida: "next" (la próxima) o el número de una jugada.
+  const [chosen, setChosen] = useState(NEXT);
   const [day, setDay] = useState<string>("all");
   const [chip, setChip] = useState(ALL_CHIP);
   const [context, setContext] = useState<ContextFilter>("any");
@@ -179,10 +182,57 @@ export function StreaksPage() {
   const study = useStudy(data ?? [], data !== null);
   const headline = useMemo(() => selectStreaks(upcomingPool), [upcomingPool]);
 
-  // Al cambiar de vista con la página bajada, se vuelve al principio del contenido.
+  // Las jornadas del selector: las jugadas de esta temporada con rachas (del
+  // estudio, cuando acaba) y, al final, la próxima.
+  const playedByMatchday = useMemo(() => {
+    const seasons = new Set((data ?? []).map((d) => d.seasons[0]));
+    const groups = new Map<number, StudyEvent[]>();
+    for (const e of study.result?.events ?? []) {
+      if (!seasons.has(e.result.season) || e.result.matchday == null) continue;
+      const list = groups.get(e.result.matchday) ?? [];
+      list.push(e);
+      groups.set(e.result.matchday, list);
+    }
+    return groups;
+  }, [data, study.result]);
+  const navItems = useMemo<MatchdayItem[]>(() => {
+    const season = data?.[0]?.seasons[0];
+    const played = [...playedByMatchday.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([n, es]) => {
+        const hits = es.filter((e) => e.hit).length;
+        return {
+          key: String(n),
+          label: t("streaks:played.matchday", { n }),
+          sub: season ? formatSeason(season) : undefined,
+          cell: String(n),
+          rate: hits / es.length,
+          title: t("streaks:played.cellTitle", { n, hits, count: es.length }),
+        };
+      });
+    const upcoming = (data ?? []).flatMap((d) => d.upcoming);
+    const dates = upcoming.map((m) => m.date).sort();
+    const nextMd = Math.min(...upcoming.map((m) => m.matchday ?? Infinity));
+    const label = t("streaks:tabs.next.label");
+    return [
+      ...played,
+      {
+        key: NEXT,
+        label,
+        sub: dates.length ? formatDateRange(dates[0], dates[dates.length - 1]) : undefined,
+        cell: Number.isFinite(nextMd) ? String(nextMd) : "›",
+        next: true,
+        title: label,
+      },
+    ];
+  }, [playedByMatchday, data, t]);
+  const pickedKey = navItems.some((i) => i.key === chosen) ? chosen : NEXT;
+  const tab: View = pickedKey === NEXT ? "next" : "played";
+
+  // Al cambiar de jornada con la página bajada, se vuelve al principio del contenido.
   const anchor = useRef<HTMLDivElement>(null);
-  const changeTab = (next: View) => {
-    setTab(next);
+  const changeMatchday = (key: string) => {
+    setChosen(key);
     if (!anchor.current) return;
     const top = anchor.current.getBoundingClientRect().top + window.scrollY;
     if (window.scrollY > top) window.scrollTo({ top });
@@ -202,21 +252,21 @@ export function StreaksPage() {
 
       <div ref={anchor} aria-hidden="true" style={{ height: 20 }} />
       <div className="vbar">
-        <div className="vtabs" role="tablist" aria-label={t("streaks:tabs.label")}>
-          {VIEWS.map((v) => (
-            <button key={v} type="button" role="tab" aria-selected={tab === v} className={tab === v ? "vtab on" : "vtab"} onClick={() => changeTab(v)}>
-              {t(`streaks:tabs.${v}.label`)}
-            </button>
-          ))}
-        </div>
+        <MatchdayNav
+          items={navItems}
+          value={pickedKey}
+          onChange={changeMatchday}
+          menuHead={data?.[0]?.seasons[0] ? t("streaks:played.menuHead", { season: formatSeason(data[0].seasons[0]) }) : undefined}
+          legend={{ done: t("streaks:played.legendDone"), next: t("streaks:tabs.next.label") }}
+        />
         <HitRateLink section="streaks" league={leagueCode} />
       </div>
 
-      {tab !== "next" &&
+      {tab === "played" &&
         (error ? (
           <ErrorView message={t("common:error.api", { error })} />
         ) : data ? (
-          <StudyViews data={data} study={study} query={query} onQuery={setQuery} />
+          <StudyViews key={pickedKey} data={data} study={study} matchday={Number(pickedKey)} query={query} onQuery={setQuery} />
         ) : (
           <LoadingView label={t("streaks:page.loading")} />
         ))}
@@ -516,11 +566,13 @@ function StreakLine({ row }: { row: StreakRow }) {
 function StudyViews({
   data,
   study,
+  matchday,
   query,
   onQuery,
 }: {
   data: LeagueStreaks[];
   study: StudyState;
+  matchday: number;
   query: string;
   onQuery: (v: string) => void;
 }) {
@@ -529,78 +581,36 @@ function StudyViews({
   if (!result) {
     return <LoadingView label={t("streaks:study.loading", { pct: withPercent(String(Math.round(progress * 100))) })} />;
   }
-  return <PlayedView events={result.events} data={data} query={query} onQuery={onQuery} />;
+  return <PlayedView events={result.events} data={data} matchday={matchday} query={query} onQuery={onQuery} />;
 }
-
-const Arrow = ({ back }: { back?: boolean }) => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d={back ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6"} />
-  </svg>
-);
-
-const STEP_STYLE: CSSProperties = { minWidth: 44, background: "transparent", border: 0, color: "var(--ink)", cursor: "pointer" };
 
 /** Las rachas que habría mostrado la tabla antes de cada partido de esta
  * temporada, por jornada y partido, y si siguieron o se cortaron. */
 function PlayedView({
   events,
   data,
+  matchday,
   query,
   onQuery,
 }: {
   events: StudyEvent[];
   data: LeagueStreaks[];
+  /** La jornada elegida en la barra fija. */
+  matchday: number;
   query: string;
   onQuery: (v: string) => void;
 }) {
   const { t } = useTranslation();
   const current = useMemo(() => new Set(data.map((d) => d.seasons[0])), [data]);
   const several = data.length > 1;
-  // Las de esta temporada por jornada: todas (la rejilla) y las del buscador.
-  const seasonEvents = useMemo(() => events.filter((e) => current.has(e.result.season) && e.result.matchday != null), [events, current]);
-  const byMatchday = useMemo(() => {
-    const groups = new Map<number, StudyEvent[]>();
-    for (const e of seasonEvents) {
-      if (!matchesSearch(e.entity, query)) continue;
-      const list = groups.get(e.result.matchday!) ?? [];
-      list.push(e);
-      groups.set(e.result.matchday!, list);
-    }
-    return groups;
-  }, [seasonEvents, query]);
-  const allMatchdays = useMemo(() => [...new Set(seasonEvents.map((e) => e.result.matchday!))].sort((a, b) => a - b), [seasonEvents]);
-  const matchdays = [...byMatchday.keys()].sort((a, b) => b - a);
-  const [chosen, setChosen] = useState<number | null>(null);
-  const [menu, setMenu] = useState(false);
   const [open, setOpen] = useState<Record<number, boolean>>({});
   const [allOpen, setAllOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!menu) return;
-    const onDown = (e: PointerEvent) => {
-      if (!menuRef.current?.contains(e.target as Node)) setMenu(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [menu]);
-  const matchday = chosen !== null && byMatchday.has(chosen) ? chosen : (matchdays[0] ?? null);
-  const searching = query.trim() !== "";
-  const go = (n: number | undefined) => {
-    if (n === undefined) return;
-    setChosen(n);
-    setMenu(false);
-    setOpen({});
-  };
-
-  if (matchday === null && !searching) return <EmptyView message={t("streaks:played.empty")} />;
-  const list = matchday === null ? [] : byMatchday.get(matchday)!;
+  // Las de esa jornada de esta temporada (y del buscador).
+  const list = useMemo(
+    () => events.filter((e) => current.has(e.result.season) && e.result.matchday === matchday && matchesSearch(e.entity, query)),
+    [events, current, matchday, query],
+  );
   const hits = list.filter((e) => e.hit).length;
-  const index = matchday === null ? -1 : matchdays.indexOf(matchday);
   // Por partido, del primero al último; dentro, de la más rara a la menos.
   const byMatch = new Map<number, StudyEvent[]>();
   for (const e of [...list].sort((a, b) => a.result.date.localeCompare(b.result.date) || a.result.id - b.result.id || a.chance - b.chance)) {
@@ -610,8 +620,6 @@ function PlayedView({
   }
   const matches = [...byMatch.values()];
   const firstId = matches[0]?.[0].result.id;
-  const season = data[0]?.seasons[0];
-
   return (
     <>
       <p className="f-note" style={{ marginTop: 26, maxWidth: 900 }}>
@@ -619,67 +627,8 @@ function PlayedView({
       </p>
       <div className="ctl" style={{ marginTop: 18 }}>
         <StreakSearch value={query} onChange={onQuery} />
-        {matchday !== null && (
+        {list.length > 0 && (
           <>
-            <div ref={menuRef} style={{ position: "relative", display: "inline-flex" }}>
-              <div role="group" aria-label={t("streaks:played.matchdayLabel")} style={{ display: "inline-flex", alignItems: "stretch", border: "1px solid var(--line)", borderRadius: 4 }}>
-                <button
-                  className={index < matchdays.length - 1 ? "jnav" : "jnav off"}
-                  type="button"
-                  aria-label={t("matches:browser.previous")}
-                  disabled={index >= matchdays.length - 1}
-                  onClick={() => go(matchdays[index + 1])}
-                  style={STEP_STYLE}
-                >
-                  <Arrow back />
-                </button>
-                <button className="jbtn" type="button" style={{ minWidth: 190 }} aria-haspopup="true" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
-                  <span className="cond num" style={{ fontSize: 26, lineHeight: 1 }}>
-                    {t("streaks:played.matchday", { n: matchday })}
-                  </span>
-                  {season && <span style={{ fontSize: 13, fontWeight: 600, color: "var(--muted)" }}>{formatSeason(season)}</span>}
-                </button>
-                <button
-                  className={index > 0 ? "jnav" : "jnav off"}
-                  type="button"
-                  aria-label={t("matches:browser.next")}
-                  disabled={index <= 0}
-                  onClick={() => go(matchdays[index - 1])}
-                  style={STEP_STYLE}
-                >
-                  <Arrow />
-                </button>
-              </div>
-              {menu && (
-                <div className="kmenu" role="dialog" aria-label={t("matches:browser.choose")} style={{ minWidth: 0, padding: 14 }}>
-                  {season && (
-                    <p style={{ paddingBottom: 10, fontSize: 13, fontWeight: 700, color: "var(--muted)" }}>
-                      {t("streaks:played.menuHead", { season: formatSeason(season) })}
-                    </p>
-                  )}
-                  <div className="jgrid" style={{ gridTemplateColumns: "repeat(6, 44px)" }}>
-                    {allMatchdays.map((n) => {
-                      const es = byMatchday.get(n) ?? [];
-                      const h = es.filter((e) => e.hit).length;
-                      const has = es.length > 0;
-                      return (
-                        <button
-                          key={n}
-                          className={`jc${n === matchday ? " on" : ""}${has ? "" : " pend"}`}
-                          type="button"
-                          aria-current={n === matchday}
-                          title={has ? t("streaks:played.cellTitle", { n, hits: h, count: es.length }) : t("streaks:played.matchday", { n })}
-                          onClick={() => has && go(n)}
-                          style={{ "--w": es.length ? (h / es.length).toFixed(2) : 0 } as CSSProperties}
-                        >
-                          {n}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
             <span style={{ fontSize: 15 }}>
               <Trans i18nKey="streaks:played.summaryShort" values={{ hits, count: list.length }} components={{ bold: <b className="num" /> }} />{" "}
               <span className="f-note">({pct(hits / list.length)})</span>
@@ -698,9 +647,9 @@ function PlayedView({
           </>
         )}
       </div>
-      {matchday === null ? (
+      {list.length === 0 ? (
         <p className="pm-empty" style={{ marginTop: 18 }}>
-          {t("streaks:search.emptyPlayed", { query: query.trim() })}
+          {query.trim() ? t("streaks:search.emptyPlayed", { query: query.trim() }) : t("streaks:played.empty")}
         </p>
       ) : (
         <div style={{ marginTop: 16, borderTop: "1px solid var(--ink)" }}>

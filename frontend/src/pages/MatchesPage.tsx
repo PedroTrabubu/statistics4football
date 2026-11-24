@@ -6,10 +6,10 @@ import type { League, Match } from "../api/types";
 import { LeagueSwitch } from "../components/LeagueSwitch";
 import { MatchdayBrowser, MatchesBar, MatchGroups, MetaRow, ModelNote, ProbLegend } from "../components/MatchdayBrowser";
 import { PageHero } from "../components/PageHero";
+import { LeagueHead } from "../components/s4f/LeagueHead";
 import { ErrorView, LoadingView } from "../components/StatusView";
 import { formatSeason, parseApiDate } from "../lib/format";
 import { leagueName, leagueParam, orderLeagues, parseLeagueParam, useSelectedLeagueCode } from "../lib/leagues";
-import { leagueLogo } from "../lib/logos";
 import { useCardData } from "../lib/matchCards";
 import { ALL_PARAM, QUERY } from "../lib/routes";
 import { dayKey, dayLabel, upcomingDays } from "../lib/streaks";
@@ -172,24 +172,6 @@ function DayBar({
           );
         })}
       </div>
-    </div>
-  );
-}
-
-/** Nombre de una liga con su logo, encima de sus partidos en «Todas». */
-function LeagueHead({ code, children }: { code: string; children?: ReactNode }) {
-  const logo = leagueLogo(code);
-  return (
-    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "10px 16px", paddingBottom: 10 }}>
-      <div className="lg-h">
-        {logo && (
-          <span className="plate" aria-hidden="true">
-            <img src={logo} alt="" />
-          </span>
-        )}
-        <h2 className="cond">{leagueName(code)}</h2>
-      </div>
-      {children}
     </div>
   );
 }
