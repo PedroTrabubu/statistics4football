@@ -48,3 +48,23 @@
 .s4f .lg-h .plate{flex:none;width:36px;height:36px;padding:5px}
 .s4f .lg-h .plate img{width:100%;height:100%;object-fit:contain}
 .s4f .lg-h h2{font-size:32px;line-height:1}
+/* Barra fija: la jornada y el día; lo jugado, a la derecha si la página tiene varias ligas. */
+.s4f .pbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;background:var(--bg);border-bottom:1px solid var(--rule)}
+.s4f .pbar .fl-g{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%}
+.s4f .pbar .fl-l{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.s4f .pbar .dseg{min-width:0;overflow-x:auto;scrollbar-width:none}
+/* Lo jugado de la jornada: cuadritos, partidos, favorito y acierto de la temporada. */
+.s4f .pg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-left:auto;font-size:14px;color:var(--muted)}
+.s4f .pg .prog{margin-right:4px}
+.s4f .pg b{font-weight:600;color:var(--ink)}
+.s4f .pg-acc{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.s4f .pg-acc:hover{text-decoration-color:currentColor}
+/* Bajo la barra: la leyenda del 1X2 a la izquierda y lo jugado a la derecha. */
+.s4f .rc-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;min-height:34px;margin-top:14px;font-size:13px;color:var(--muted)}
+.s4f .rc-meta .pt-leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.s4f .rc-meta .pt-leg > span{display:inline-flex;align-items:center;gap:8px}
+/* Pie de la lista: de dónde salen los porcentajes. */
+.s4f .pm-note{margin-top:28px;font-size:13px;color:var(--muted)}
+.s4f .pm-note a{color:var(--ink);font-weight:600;text-underline-offset:3px}
+.s4f .pbar.pday{position:static}
+.s4f .pbar .dseg button{flex:none;white-space:nowrap}

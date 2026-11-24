@@ -4,8 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { getLeagueMatchdays, getLeagues, getMatches } from "../api/client";
 import type { League, Match } from "../api/types";
 import { LeagueSwitch } from "../components/LeagueSwitch";
-import { MatchdayBrowser, MatchGroups, ProbLegend } from "../components/MatchdayBrowser";
-import { AccuracyCard, NextMatchCard } from "../components/MatchesHero";
+import { MatchdayBrowser, MatchesBar, MatchGroups, MetaRow, ModelNote, ProbLegend } from "../components/MatchdayBrowser";
 import { PageHero } from "../components/PageHero";
 import { ErrorView, LoadingView } from "../components/StatusView";
 import { formatSeason, parseApiDate } from "../lib/format";
@@ -23,10 +22,11 @@ interface WeekState {
 }
 
 /** Partidos (frontend/DESIGN.md §5): se abre con todas las ligas, un bloque por
- * liga con su logo; con una liga, la cabecera lleva el próximo partido y el
- * acierto del 1X2 y la temporada va en la fila de ligas. Día: «Todos» enseña
- * cada liga por jornada (la próxima con partidos pendientes); un día, sus
- * partidos. En cada lista, primero los que faltan por jugar y luego los ya jugados. */
+ * liga con su logo; con una liga, la temporada va junto a las ligas y la barra
+ * fija lleva la jornada y el día. Día: «Todos» enseña cada liga por jornada (la
+ * próxima con partidos pendientes); un día, sus partidos. En cada lista, primero
+ * los que faltan por jugar y luego los ya jugados; la leyenda arriba y el pie
+ * del modelo abajo, una vez por página. */
 export function MatchesPage() {
   const { t } = useTranslation();
   const [storedCode, setStoredCode] = useSelectedLeagueCode();
@@ -88,8 +88,17 @@ export function MatchesPage() {
     <>
       <PageHero title={t("nav:matches")} />
       {leagueSwitch()}
-      {dayBar}
-      {dayView ?? (shown && shown.map((l) => <LeagueBlock key={l.id} league={l} />))}
+      {/* Sin fijar: cada liga lleva debajo su barra fija de la jornada. */}
+      <div className="pbar pday">{dayBar}</div>
+      {dayView ?? (
+        <>
+          <MetaRow>
+            <ProbLegend />
+          </MetaRow>
+          {shown && shown.map((l) => <LeagueBlock key={l.id} league={l} />)}
+          <ModelNote />
+        </>
+      )}
     </>
   );
 }
@@ -115,8 +124,8 @@ function DayBar({ days, week, value, onChange }: { days: string[]; week: WeekSta
   const perDay = new Map<string, number>();
   for (const m of week.data ?? []) perDay.set(dayOf(m), (perDay.get(dayOf(m)) ?? 0) + 1);
   return (
-    <div className="ctl" style={{ marginTop: 20 }}>
-      <span className="ctl-l">{t("common:dayTabs.label")}</span>
+    <div className="fl-g">
+      <span className="fl-l">{t("common:dayTabs.label")}</span>
       <div className="dseg" role="group" aria-label={t("common:dayTabs.label")}>
         <button type="button" className={value === null ? "on" : undefined} aria-pressed={value === null} onClick={() => onChange(null)}>
           <b>{t("common:dayTabs.all")}</b>
@@ -172,11 +181,14 @@ function DayMatches({ leagues, week, day, showLeague }: { leagues: League[]; wee
   if (ofDay.length === 0) return <p className="pm-empty" style={{ marginTop: 22 }}>{t("common:dayTabs.noMatches")}</p>;
   return (
     <>
-      <ProbLegend />
+      <MetaRow>
+        <ProbLegend />
+      </MetaRow>
       {leagues.map((l) => {
         const matches = ofDay.filter((m) => m.league_id === l.id).sort((a, b) => a.date.localeCompare(b.date));
         return matches.length > 0 ? <LeagueDay key={l.id} league={l} matches={matches} showLeague={showLeague} /> : null;
       })}
+      <ModelNote />
     </>
   );
 }
@@ -205,7 +217,7 @@ function SeasonSelect({ seasons, value, onChange }: { seasons: string[]; value: 
   );
 }
 
-/** Una liga: cabecera con sus dos fichas, temporada en la fila de ligas, el día y la jornada (o los partidos del día). */
+/** Una liga: la temporada junto a las ligas; la barra fija con la jornada y el día (o solo el día y sus partidos). */
 function LeagueMatches({
   league,
   leagueSwitch,
@@ -223,20 +235,17 @@ function LeagueMatches({
   const info = calendar.data;
   return (
     <>
-      <PageHero
-        title={t("nav:matches")}
-        aside={
-          <>
-            <NextMatchCard league={league} />
-            {info?.season && <AccuracyCard league={league} season={info.season} />}
-          </>
-        }
-      />
+      <PageHero title={t("nav:matches")} />
       {leagueSwitch(info?.season ? <SeasonSelect seasons={info.seasons} value={info.season} onChange={setSeason} /> : undefined)}
-      {dayBar}
-      <div aria-hidden="true" style={{ height: 20 }} />
-      {/* La key vuelve a la próxima jornada al cambiar de temporada. */}
-      {dayView ?? <MatchdayBrowser key={info?.season ?? ""} league={league} calendar={calendar} />}
+      {dayView ? (
+        <>
+          <MatchesBar>{dayBar}</MatchesBar>
+          {dayView}
+        </>
+      ) : (
+        // La key vuelve a la próxima jornada al cambiar de temporada.
+        <MatchdayBrowser key={info?.season ?? ""} league={league} calendar={calendar} dayBar={dayBar} single />
+      )}
     </>
   );
 }

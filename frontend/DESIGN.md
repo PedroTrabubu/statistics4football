@@ -217,17 +217,20 @@ Todas desactivadas con `prefers-reduced-motion`.
 **Portada:** se elimina como entrada. `/` lleva a **Partidos**. Sus textos (qué es la web, que no es una casa de
 apuestas, juego responsable) van al pie y, más adelante, a una página «Cómo funciona». `LandingPage` se retira.
 
-**Partidos** (`/football/matches`): cabecera con «Próximo partido» (equipos, hora, barra 1X2) y «Acierto del 1X2»
-(córner + % + barra con raya del favorito del mercado); fila de ligas; barra fija con «‹ Jornada 13 · 20–23 nov ›»
-que abre una rejilla de 38 jornadas (raya = jugadas, punto = actual) y 10 cuadritos de progreso («x/10 jugados ·
-Favorito n/10»); leyenda del modelo; **tarjetas de partido**. Fuera «Programado/Jugado» y «vs».
-La temporada, en la fila de ligas (como en Porcentajes). Se abre en **«Todas»** (sin ?league=; no cambia la liga
-elegida en el resto de la web): un bloque por liga con su logo, su nombre, su temporada y su barra. Encima, **Día**
-con botones como en Picks y Alta: «Todos» (por jornada) y hoy y los 6 días siguientes con cuántos partidos tienen;
-un día enseña sus partidos de cada liga, jugados o no. La jornada de partida es la próxima con partidos pendientes.
-En cada lista, primero **«Por jugar»** y debajo **«Ya jugados»** (los rótulos solo si hay de los dos). Puesto de
-cada equipo = clasificación antes de la jornada (no en Champions). El acierto sale de Aciertos
-(`/hit-rate/slice`, `result_1x2`); sin datos, la ficha no se pinta.
+**Partidos** (`/football/matches`): cabecera de una fila (título · ligas · temporada), sin fichas (fuera «Próximo
+partido», que repetía «Por jugar», y la ficha del acierto). Con una liga, **barra fija** con «‹ Jornada 13 · 20–23 nov ›»
+(abre una rejilla de 38 jornadas: raya = jugadas, punto = actual) y **DÍA** al lado. Debajo, una fila: a la izquierda
+la **leyenda corta** (Local · Empate · Visitante · ✓ Acertó el favorito · ✗ Falló) y a la derecha lo jugado:
+10 cuadritos · «x/10 jugados · Favorito n/10 · **Temporada 52,7 %**» (acierto del 1X2 del modelo en la temporada,
+enlace a Aciertos con esa liga y temporada; sale de `/hit-rate/slice`, `result_1x2`; sin datos, no sale). Luego las
+**tarjetas de partido** y, al pie, «Porcentajes del modelo (Elo + Dixon-Coles). **Cómo se calcula**» → Glosario
+(#basico). Fuera «Programado/Jugado» y «vs».
+Se abre en **«Todas»** (sin ?league=; no cambia la liga elegida en el resto de la web): DÍA arriba (sin fijar), la
+leyenda una vez, un bloque por liga con su logo, nombre, temporada y su barra fija de la jornada (lo jugado a la
+derecha de la barra, sin el acierto) y el pie del modelo una vez al final. DÍA: «Todos» (por jornada) y hoy y los
+6 días siguientes con cuántos partidos tienen; un día enseña sus partidos de cada liga, jugados o no. La jornada de
+partida es la próxima con partidos pendientes. En cada lista, primero **«Por jugar»** y debajo **«Ya jugados»** (los
+rótulos solo si hay de los dos). Puesto de cada equipo = clasificación antes de la jornada (no en Champions).
 
 **Ficha del partido** (`/football/matches/:id`):
 - Cabecera común en una fila: escudo 64 · nombre (estrecha hasta 46 px) · hora/marcador · nombre · escudo; antetítulo

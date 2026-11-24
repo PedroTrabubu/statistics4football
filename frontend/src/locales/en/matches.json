@@ -486,7 +486,7 @@
     "previous": "Previous matchday",
     "matchday": "Matchday",
     "next": "Next matchday",
-    "estimated": "Matchdays inferred from the dates: this league's source doesn't provide them, and in seasons with many postponements some may not match the official numbering.",
+    "estimated": "Matchdays inferred from the dates: some may not match the official ones.",
     "empty": "No matches loaded for this season.",
     "theMatchday": "matchday {{n}}",
     "backTo": "Back to {{label}}",
@@ -496,15 +496,17 @@
     "menuPlayed": "Matches played",
     "menuCurrent": "Current matchday",
     "cellLabel": "{{label}} · {{range}} · {{played}}/{{total}} played",
-    "playedAria": "{{played}} of {{total}} matches played",
     "favourite": "Favourite {{hits}}/{{count}}",
+    "seasonRate": "Season {{pct}}",
     "legend": {
-      "home": "Home win",
+      "home": "Home",
       "draw": "Draw",
-      "away": "Away win",
-      "hit": "The favourite came through",
-      "miss": "It did not"
-    }
+      "away": "Away",
+      "hit": "Favourite won",
+      "miss": "Missed"
+    },
+    "modelNote": "Model percentages (Elo + Dixon-Coles).",
+    "howCalc": "How it is calculated"
   },
   "carousel": {
     "title": "Other matches in matchday {{n}}",
@@ -540,17 +542,6 @@
     "draw": "Draw",
     "aria": "{{home}} v {{away}}",
     "probs": "Model: home win {{home}}, draw {{draw}}, away win {{away}}"
-  },
-  "hero": {
-    "next": "Next match · {{day}}",
-    "nextAria": "{{home}} v {{away}}, {{when}}. See the match page",
-    "accuracy": "1X2 accuracy · {{season}}",
-    "accuracyCount": "{{hits}} of {{count}}",
-    "played": "played",
-    "accuracyTick": "Tick: the market favourite, {{pct}}.",
-    "accuracyLink": "See in Accuracy",
-    "accuracyTitle": "The result the model rated most likely happened in {{hits}} of {{count}} matches of {{league}} {{season}}; the odds favourite, in {{base}}.",
-    "accuracyTitleNoBase": "The result the model rated most likely happened in {{hits}} of {{count}} matches of {{league}} {{season}}."
   },
   "groups": {
     "upcoming": "To be played",

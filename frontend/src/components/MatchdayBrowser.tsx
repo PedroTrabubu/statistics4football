@@ -1,11 +1,14 @@
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getMatches } from "../api/client";
+import { Link } from "react-router-dom";
+import { getHitRateSlice, getMatches } from "../api/client";
 import type { League, LeagueMatchdays, Match, ResultProbabilities } from "../api/types";
-import { formatDateRange, formatMatchday, formatSeason } from "../lib/format";
+import { formatDateRange, formatFixed, formatMatchday, formatSeason, withPercent } from "../lib/format";
+import { leagueParam } from "../lib/leagues";
 import { useCardData } from "../lib/matchCards";
 import { nextPendingMatchday } from "../lib/matchdays";
 import { outcomeOf } from "../lib/resultProbabilities";
+import { QUERY, ROUTES, withQuery } from "../lib/routes";
 import { useApi } from "../lib/useApi";
 import { MatchCard } from "./s4f/MatchCard";
 import { EmptyView, ErrorView, LoadingView } from "./StatusView";
@@ -88,32 +91,84 @@ export function MatchGroups({
 export function ProbLegend() {
   const { t } = useTranslation();
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 18px", marginTop: 18, fontSize: 13, color: "var(--muted)" }}>
-      <span style={{ fontWeight: 700, color: "var(--ink)" }}>{t("matches:winProb.sourceEloDc")}</span>
+    <span className="pt-leg">
       {(["home", "draw", "away"] as const).map((k, i) => (
-        <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+        <span key={k}>
           <span className={`sw ${["sl", "sd", "sv"][i]}`} />
           {t(`matches:browser.legend.${k}`)}
         </span>
       ))}
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+      <span>
         <span className="mk ok" />
         {t("matches:browser.legend.hit")}
       </span>
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+      <span>
         <span className="mk ko" />
         {t("matches:browser.legend.miss")}
       </span>
-    </div>
+    </span>
+  );
+}
+
+/** Fila bajo la barra fija: la leyenda a la izquierda y lo jugado de la jornada a la derecha. */
+export function MetaRow({ children }: { children: ReactNode }) {
+  return <div className="rc-meta">{children}</div>;
+}
+
+/** Barra fija de Partidos: la jornada y el día (o solo el día). */
+export function MatchesBar({ children }: { children: ReactNode }) {
+  return <div className="pbar">{children}</div>;
+}
+
+/** Pie de la lista: de dónde salen los porcentajes y dónde se explica. */
+export function ModelNote() {
+  const { t } = useTranslation();
+  return (
+    <p className="pm-note">
+      {t("matches:browser.modelNote")} <Link to={`${ROUTES.glossary}#basico`}>{t("matches:browser.howCalc")}</Link>
+    </p>
+  );
+}
+
+/** Cuánto acertó el 1X2 del modelo en la temporada (el resultado que veía más
+ * probable), con enlace a Aciertos con esa liga y temporada. Sin datos, nada. */
+function SeasonRate({ league, season }: { league: League; season: string }) {
+  const { t } = useTranslation();
+  const slice = useApi(() => getHitRateSlice(league.code, season).catch(() => null), [league.code, season]);
+  const model = slice.data?.models.result_1x2;
+  const total = model?.available ? model.total : undefined;
+  if (!total || total.rate === null || total.n === 0) return null;
+  return (
+    <>
+      <span>·</span>
+      <Link className="pg-acc num" to={withQuery(ROUTES.hitRate, { [QUERY.league]: leagueParam({ code: league.code }), [QUERY.season]: season })}>
+        {t("matches:browser.seasonRate", { pct: withPercent(formatFixed(total.rate * 100, 1)) })}
+      </Link>
+    </>
   );
 }
 
 /** Partidos de una liga por jornada (frontend/DESIGN.md §5): barra fija con
  * la jornada (flechas, botón con todas las jornadas y «Volver a la jornada»)
- * y, a la derecha, un cuadrito por partido (verde/rojo si el favorito del
- * modelo se cumplió); la leyenda del 1X2 y las tarjetas, primero las que
- * faltan por jugar. Se abre en la próxima jornada con partidos pendientes. */
-export function MatchdayBrowser({ league, calendar, level = 2 }: { league: League; calendar: CalendarState; level?: 2 | 3 }) {
+ * y el día (`dayBar`); debajo, la leyenda del 1X2 y lo jugado (un cuadrito por
+ * partido, verde/rojo si el favorito del modelo se cumplió, y el acierto de la
+ * temporada); las tarjetas, primero las que faltan por jugar, y el pie del
+ * modelo. Con `single` (la única liga de la página) van la leyenda, el acierto
+ * y el pie; si no, lo jugado va a la derecha de la barra. Se abre en la próxima
+ * jornada con partidos pendientes. */
+export function MatchdayBrowser({
+  league,
+  calendar,
+  level = 2,
+  dayBar,
+  single = false,
+}: {
+  league: League;
+  calendar: CalendarState;
+  level?: 2 | 3;
+  dayBar?: ReactNode;
+  single?: boolean;
+}) {
   const { t } = useTranslation();
   const [matchday, setMatchday] = useState<number | undefined>(undefined);
   const [menu, setMenu] = useState(false);
@@ -172,26 +227,31 @@ export function MatchdayBrowser({ league, calendar, level = 2 }: { league: Leagu
   const backLabel = (n: number) =>
     label(n) === t("common:matchday", { n }) ? t("matches:browser.theMatchday", { n }) : label(n);
 
+  const progress = current && (
+    <span className="pg">
+      <span className="prog" aria-hidden="true">
+        {squares.map((cls, i) => (
+          <span key={i} className={cls || undefined} />
+        ))}
+      </span>
+      <b className="num">{t("matches:browser.played", { played: current.played, total: current.total })}</b>
+      {decided > 0 && (
+        <>
+          <span>·</span>
+          <span className="num">{t("matches:browser.favourite", { hits, count: decided })}</span>
+        </>
+      )}
+      {single && info?.season && <SeasonRate league={league} season={info.season} />}
+    </span>
+  );
+  const hasBar = Boolean(info && info.matchdays.length > 0 && current);
+
   return (
     <>
       {calendar.error && <ErrorView message={t("common:error.api", { error: calendar.error })} />}
-      {info && info.matchdays.length > 0 && current && (
-        <div
-          className="pbar"
-          style={{
-            position: "sticky",
-            top: 0,
-            zIndex: 5,
-            background: "var(--bg)",
-            borderBottom: "1px solid var(--rule)",
-            padding: "12px 0",
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "10px 20px",
-          }}
-        >
+      {(hasBar || dayBar) && (
+        <MatchesBar>
+          {info && current && (
           <div ref={menuRef} style={{ position: "relative", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 12px" }}>
             <div role="group" aria-label={t("matches:browser.matchday")} style={{ display: "inline-flex", alignItems: "stretch", border: "1px solid var(--line)", borderRadius: 4 }}>
               <button
@@ -268,22 +328,16 @@ export function MatchdayBrowser({ league, calendar, level = 2 }: { league: Leagu
               </div>
             )}
           </div>
-          <div aria-label={t("matches:browser.playedAria", { played: current.played, total: current.total })} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span className="prog" aria-hidden="true">
-              {squares.map((cls, i) => (
-                <span key={i} className={cls || undefined} />
-              ))}
-            </span>
-            <span className="num" style={{ fontSize: 14, fontWeight: 600 }}>
-              {t("matches:browser.played", { played: current.played, total: current.total })}
-            </span>
-            {decided > 0 && (
-              <span className="num" style={{ fontSize: 14, color: "var(--muted)" }}>
-                · {t("matches:browser.favourite", { hits, count: decided })}
-              </span>
-            )}
-          </div>
-        </div>
+          )}
+          {dayBar}
+          {!single && progress}
+        </MatchesBar>
+      )}
+      {single && (progress || anyProbs) && (
+        <MetaRow>
+          {anyProbs && <ProbLegend />}
+          {progress}
+        </MetaRow>
       )}
       {info?.estimated && (
         <p className="f-note" style={{ marginTop: 10 }}>
@@ -291,14 +345,13 @@ export function MatchdayBrowser({ league, calendar, level = 2 }: { league: Leagu
         </p>
       )}
 
-      {anyProbs && <ProbLegend />}
-
       {(calendar.loading || matches.loading) && <LoadingView label={t("common:loading.matches")} />}
       {matches.error && <ErrorView message={t("common:error.api", { error: matches.error })} />}
       {!calendar.loading && !matches.loading && !matches.error && info && ordered.length === 0 && (
         <EmptyView message={t("matches:browser.empty")} />
       )}
       {!matches.loading && ordered.length > 0 && <MatchGroups matches={ordered} probsById={probsById} positions={positions} level={level} />}
+      {single && anyProbs && <ModelNote />}
     </>
   );
 }

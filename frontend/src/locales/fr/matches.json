@@ -511,7 +511,7 @@
     "previous": "Journée précédente",
     "matchday": "Journée",
     "next": "Journée suivante",
-    "estimated": "Journées déduites des dates : la source de ce championnat ne les fournit pas et, lors des saisons avec beaucoup de reports, certaines peuvent ne pas correspondre à la numérotation officielle.",
+    "estimated": "Journées déduites des dates : certaines peuvent différer des officielles.",
     "empty": "Aucun match chargé pour cette saison.",
     "theMatchday": "la journée {{n}}",
     "backTo": "Revenir à {{label}}",
@@ -522,15 +522,17 @@
     "menuPlayed": "Matchs joués",
     "menuCurrent": "Journée en cours",
     "cellLabel": "{{label}} · {{range}} · {{played}}/{{total}} joués",
-    "playedAria": "{{played}} matchs joués sur {{total}}",
     "favourite": "Favori {{hits}}/{{count}}",
+    "seasonRate": "Saison {{pct}}",
     "legend": {
-      "home": "Victoire à domicile",
+      "home": "Domicile",
       "draw": "Nul",
-      "away": "Victoire à l’extérieur",
-      "hit": "Le favori s’est imposé",
+      "away": "Extérieur",
+      "hit": "Favori gagnant",
       "miss": "Raté"
-    }
+    },
+    "modelNote": "Pourcentages du modèle (Elo + Dixon-Coles).",
+    "howCalc": "Comment c’est calculé"
   },
   "carousel": {
     "title": "Autres matchs de la journée {{n}}",
@@ -566,17 +568,6 @@
     "draw": "Nul",
     "aria": "{{home}} contre {{away}}",
     "probs": "Modèle : victoire à domicile {{home}}, nul {{draw}}, victoire à l’extérieur {{away}}"
-  },
-  "hero": {
-    "next": "Prochain match · {{day}}",
-    "nextAria": "{{home}} contre {{away}}, {{when}}. Voir la fiche",
-    "accuracy": "Réussite du 1X2 · {{season}}",
-    "accuracyCount": "{{hits}} sur {{count}}",
-    "played": "joués",
-    "accuracyTick": "Trait : le favori du marché, {{pct}}.",
-    "accuracyLink": "Voir dans Réussite",
-    "accuracyTitle": "Le résultat que le modèle jugeait le plus probable s’est produit dans {{hits}} matchs sur {{count}} de {{league}} {{season}} ; le favori des cotes, dans {{base}}.",
-    "accuracyTitleNoBase": "Le résultat que le modèle jugeait le plus probable s’est produit dans {{hits}} matchs sur {{count}} de {{league}} {{season}}."
   },
   "groups": {
     "upcoming": "À jouer",
