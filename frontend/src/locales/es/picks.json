@@ -713,9 +713,12 @@
     "nextTitle": "Jornada {{n}}",
     "nextTitleSeveral": "Jornadas {{list}} y {{last}}",
     "jornada": {
-      "menuHead": "Jornadas jugadas · {{season}}",
+      "menuHead": "Temporada {{season}}",
       "menuLegend": "Picks que se cumplieron",
-      "cellLabel": "{{label}} · se cumplieron {{hits}} de {{total}} ({{pct}})"
+      "cellLabel": "{{label}} · se cumplieron {{hits}} de {{total}} ({{pct}})",
+      "pending": "Por jugar",
+      "cellPending": "{{label}} · por jugar",
+      "menuNext": "Próxima jornada"
     },
     "matchdayHeadShort": "Jornada {{n}}: se cumplieron <bold>{{hits}} de {{total}}</bold> picks",
     "leagueExpectedBold": "En la liga, esos mismos sucesos pasan el <bold>{{pct}}</bold>",

@@ -36,7 +36,7 @@ import {
   type ProbablePick,
   type Strength,
 } from "../lib/patterns";
-import { PROBABLE_PICKS_VIEW_PARAMS, QUERY, STRENGTH_PARAMS, fromParam } from "../lib/routes";
+import { QUERY, STRENGTH_PARAMS, fromParam } from "../lib/routes";
 import { DAYS_AHEAD, dayKey, dayLabel, upcomingDays } from "../lib/streaks";
 import { useApi } from "../lib/useApi";
 import { usePlayedPicks, type SeasonData } from "../lib/usePlayedPicks";
@@ -46,15 +46,10 @@ const STRENGTHS: Strength[] = ["alta", "media", "baja"];
 const P = "picks:probablePage.";
 const pct = (x: number | null) => (x === null ? "—" : withPercent(String(Math.round(x * 100))));
 
-/** Próxima jornada y jornadas jugadas. El resumen y la tabla por equipo están
- * en Aciertos (05 Picks y 01 Equipos); ?view=summary|teams lleva a la próxima. */
+/** Sin pestañas: se recorren las jornadas como en Partidos. La próxima enseña
+ * los picks por jugar; las anteriores, los jugados y si se cumplieron. El
+ * resumen y la tabla por equipo están en Aciertos (05 Picks y 01 Equipos). */
 type View = "proxima" | "jornadas";
-
-/** Sus textos, en picks:probablePage.view.<clave>.label. */
-const VIEWS: { key: View; text: string }[] = [
-  { key: "proxima", text: "next" },
-  { key: "jornadas", text: "played" },
-];
 
 /** Puntos del acierto sobre lo habitual en la liga, redondeados (null sin dato). */
 function edgeOf(s: Pick<PicksSummary, "rate" | "expected">): number | null {
@@ -146,7 +141,7 @@ export function PicksHistoryPage() {
   const matchPickSummary = useApi<MatchPickSummary | null>(() => (league ? getMatchPickSummary(league.id) : Promise.resolve(null)), [league?.id]);
 
   // Proxima jornada: la que Partidos abre por defecto, con sus partidos pendientes.
-  const { data: nextInfo } = useApi(() => (league ? getLeagueMatchdays(league.id) : Promise.resolve(null)), [league?.id]);
+  const { data: nextInfo, loading: nextLoading } = useApi(() => (league ? getLeagueMatchdays(league.id) : Promise.resolve(null)), [league?.id]);
   const nextSeason = nextInfo?.season ?? null;
   const nextMatchday = useMemo(() => (nextInfo ? nextPendingMatchday(nextInfo) : null), [nextInfo]);
   const nextKey = league && nextSeason ? `${league.id}|${nextSeason}` : null;
@@ -208,11 +203,6 @@ export function PicksHistoryPage() {
   );
   const nextDuels = nextSeason === season ? seasonDuels.data : nextDuelsApi.data;
 
-  // Vista: la de la URL; sin ella, la proxima jornada (o las jugadas si no hay).
-  const viewParam = fromParam(PROBABLE_PICKS_VIEW_PARAMS, params.get(QUERY.view));
-  const noNext = nextInfo !== null && nextMatchday === null;
-  const asked: View = VIEWS.some((v) => v.key === viewParam) ? (viewParam as View) : "proxima";
-  const view: View = asked === "proxima" && noNext ? "jornadas" : asked;
   const jornada = Number(params.get(QUERY.matchday)) || null;
   const fuerzaParam = fromParam(STRENGTH_PARAMS, params.get(QUERY.strength));
   const strength = STRENGTHS.includes(fuerzaParam as Strength) ? (fuerzaParam as Strength) : null;
@@ -222,25 +212,24 @@ export function PicksHistoryPage() {
   const diaParam = params.get(QUERY.day);
   const day = diaParam && days.includes(diaParam) ? diaParam : null;
 
-  // Jornadas jugadas: la de la URL o, sin ella (o si no existe), la ultima jugada.
-  const playedResults = view === "jornadas" && current ? check.results : null;
-  const matchdays = useMemo(
-    () => (playedResults ? [...new Set(playedResults.map((r) => r.match.matchday ?? 0))].sort((a, b) => a - b) : []),
-    [playedResults],
-  );
-  const matchday = jornada !== null && matchdays.includes(jornada) ? jornada : (matchdays[matchdays.length - 1] ?? null);
+  // Jornadas: las jugadas de la temporada elegida y, si es la de la próxima
+  // jornada, también esa (aunque aún no tenga nada jugado). La de la URL o, sin
+  // ella, la próxima; si no hay próxima, la última jugada.
+  const playedResults = current ? check.results : null;
+  const withNext = nextMatchday !== null && season !== null && season === nextSeason;
+  const matchdays = useMemo(() => {
+    const set = new Set((playedResults ?? []).map((r) => r.match.matchday ?? 0));
+    if (withNext && nextMatchday !== null) set.add(nextMatchday);
+    return [...set].sort((a, b) => a - b);
+  }, [playedResults, withNext, nextMatchday]);
+  const matchday =
+    jornada !== null && matchdays.includes(jornada) ? jornada : withNext ? nextMatchday : (matchdays[matchdays.length - 1] ?? null);
+  const view: View = withNext && matchday === nextMatchday ? "proxima" : "jornadas";
+  // Sin jornada en la URL, se espera a saber cuál es la próxima (no se salta de la última jugada a ella).
+  const deciding = jornada === null && nextLoading;
+  const nextRange = withNext ? (nextInfo?.matchdays.find((m) => m.matchday === nextMatchday) ?? null) : null;
 
-  // Al cambiar de vista con la pagina bajada, se vuelve al principio del
-  // contenido (un marcador justo antes de la barra, que es fija).
-  const anchor = useRef<HTMLDivElement>(null);
-  const changeView = (next: View) => {
-    setParam({ [QUERY.view]: PROBABLE_PICKS_VIEW_PARAMS[next] });
-    if (!anchor.current) return;
-    const top = anchor.current.getBoundingClientRect().top + window.scrollY;
-    if (window.scrollY > top) window.scrollTo({ top });
-  };
-
-  const history = view !== "proxima";
+  const history = view !== "proxima" && !deciding;
   const shown = check;
   const shownError = data.error;
 
@@ -261,7 +250,7 @@ export function PicksHistoryPage() {
         value={leagueCode}
         onChange={changeLeague}
         aside={
-          history && seasons && season ? (
+          seasons && season ? (
             <label style={{ display: "inline-flex", alignItems: "center", gap: 10, fontSize: 14, fontWeight: 600 }}>
               {t(`${P}season`)}
               <select
@@ -281,38 +270,24 @@ export function PicksHistoryPage() {
         }
       />
 
-      <div ref={anchor} aria-hidden="true" style={{ height: 20 }} />
+      <div aria-hidden="true" style={{ height: 20 }} />
       <div className="vbar">
-        <div className="vtabs" role="tablist" aria-label={t(`${P}viewLabel`)}>
-          {VIEWS.map((v) => (
-            <button
-              key={v.key}
-              type="button"
-              role="tab"
-              aria-selected={view === v.key}
-              disabled={v.key === "proxima" && noNext}
-              title={v.key === "proxima" && noNext ? t(`${P}noPending`) : undefined}
-              className={view === v.key ? "vtab on" : "vtab"}
-              onClick={() => changeView(v.key)}
-            >
-              {t(`${P}view.${v.text}.label`)}
-            </button>
-          ))}
-        </div>
-        {view === "jornadas" && playedResults && matchday !== null && season && (
+        {!deciding && matchday !== null && season && (
           <JornadaNav
             results={playedResults}
             matchdays={matchdays}
             matchday={matchday}
             season={season}
+            next={withNext && nextMatchday !== null && nextRange ? { matchday: nextMatchday, start: nextRange.start, end: nextRange.end } : null}
             strength={strength}
-            onMatchday={(m) => setParam({ [QUERY.matchday]: String(m) })}
+            onMatchday={(m) => setParam({ [QUERY.matchday]: m === nextMatchday && withNext ? null : String(m) })}
           />
         )}
         <HitRateLink section="probablePicks" league={leagueCode} />
       </div>
 
-      {view === "proxima" && nextMatchday !== null && (
+      {deciding && <LoadingView label={t(`${P}searchingNext`)} />}
+      {!deciding && view === "proxima" && nextMatchday !== null && (
         <NextMatchday
           matchday={nextMatchday}
           info={nextInfo?.matchdays.find((m) => m.matchday === nextMatchday) ?? null}
@@ -328,7 +303,6 @@ export function PicksHistoryPage() {
           onDay={(d) => setParam({ [QUERY.day]: d })}
         />
       )}
-      {view === "proxima" && nextInfo === null && <LoadingView label={t(`${P}searchingNext`)} />}
 
       {history && !previous && seasons && (
         <p className="f-note" style={{ marginTop: 22 }}>
@@ -551,14 +525,11 @@ function NextMatchday({
 
   return (
     <>
-      <div className="vhead">
-        <h2 className="cond">
-          {several
-            ? t(`${P}nextTitleSeveral`, { list: matchdays.slice(0, -1).join(", "), last: matchdays[matchdays.length - 1] })
-            : t(`${P}nextTitle`, { n: matchday })}
-        </h2>
-        {range && <span className="f-note">{range}</span>}
-      </div>
+      {several && (
+        <p className="f-note" style={{ marginTop: 18 }}>
+          {joinParts(t(`${P}nextTitleSeveral`, { list: matchdays.slice(0, -1).join(", "), last: matchdays[matchdays.length - 1] }), range)}
+        </p>
+      )}
       <div className="ctl">
         <span className="ctl-l">{t(`${P}dayLabel`)}</span>
         <div className="dseg" role="group" aria-label={t("common:dayTabs.label")}>
@@ -657,13 +628,17 @@ function JornadaNav({
   matchdays,
   matchday,
   season,
+  next,
   strength,
   onMatchday,
 }: {
-  results: MatchPicksResult[];
+  /** Los picks jugados de la temporada (null mientras se comprueban). */
+  results: MatchPicksResult[] | null;
   matchdays: number[];
   matchday: number;
   season: string;
+  /** La próxima jornada (por jugar), la última de la lista; null si no la hay en esta temporada. */
+  next: { matchday: number; start: string; end: string } | null;
   strength: Strength | null;
   onMatchday: (matchday: number) => void;
 }) {
@@ -684,12 +659,14 @@ function JornadaNav({
     };
   }, [menu]);
   const index = matchdays.indexOf(matchday);
-  const ofMatchday = (m: number) => results.filter((r) => (r.match.matchday ?? 0) === m);
+  const ofMatchday = (m: number) => (results ?? []).filter((r) => (r.match.matchday ?? 0) === m);
+  const isNext = (m: number) => next !== null && m === next.matchday;
   const range = (m: number) => {
+    if (next && isNext(m)) return formatDateRange(next.start, next.end);
     const ds = ofMatchday(m)
       .map((r) => r.match.date)
       .sort();
-    return formatDateRange(ds[0], ds[ds.length - 1]);
+    return ds.length ? formatDateRange(ds[0], ds[ds.length - 1]) : "";
   };
   const keep = (r: PickResult) => strength === null || r.pick.strength === strength;
   const head = summarizePicks(ofMatchday(matchday).flatMap((r) => r.picks.filter(keep)));
@@ -701,7 +678,7 @@ function JornadaNav({
   return (
     <div ref={menuRef} style={{ position: "relative", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 14px" }}>
       <span className="num" style={{ fontSize: 14, fontWeight: 600, color: "var(--muted)" }}>
-        {t(`${P}hitsOfPct`, { hits: head.hits, total: head.total, pct: pct(head.rate) })}
+        {isNext(matchday) ? t(`${P}jornada.pending`) : t(`${P}hitsOfPct`, { hits: head.hits, total: head.total, pct: pct(head.rate) })}
       </span>
       <div role="group" aria-label={t("matches:browser.matchday")} style={{ display: "inline-flex", alignItems: "stretch", border: "1px solid var(--line)", borderRadius: 4 }}>
         <button className={index > 0 ? "stp" : "stp dis"} type="button" aria-label={t("matches:browser.previous")} disabled={index <= 0} onClick={() => go(matchdays[index - 1])}>
@@ -730,31 +707,37 @@ function JornadaNav({
           <div className="jgrid" style={{ gridTemplateColumns: "repeat(6, 44px)" }}>
             {matchdays.map((m) => {
               const s = summarizePicks(ofMatchday(m).flatMap((r) => r.picks));
-              const label = t(`${P}jornada.cellLabel`, {
-                label: joinParts(t("common:matchday", { n: m }), range(m)),
-                hits: s.hits,
-                total: s.total,
-                pct: pct(s.rate ?? 0),
-              });
+              const where = joinParts(t("common:matchday", { n: m }), range(m));
+              const label = isNext(m)
+                ? t(`${P}jornada.cellPending`, { label: where })
+                : t(`${P}jornada.cellLabel`, { label: where, hits: s.hits, total: s.total, pct: pct(s.rate ?? 0) });
               return (
                 <button
                   key={m}
-                  className={`jc done${m === matchday ? " on" : ""}`}
+                  className={`jc ${isNext(m) ? "pend cur" : "done"}${m === matchday ? " on" : ""}`}
                   type="button"
                   aria-current={m === matchday}
                   aria-label={label}
                   title={label}
                   onClick={() => go(m)}
-                  style={{ "--w": (s.rate ?? 0).toFixed(2) } as CSSProperties}
+                  style={{ "--w": isNext(m) ? "0" : (s.rate ?? 0).toFixed(2) } as CSSProperties}
                 >
                   {m}
                 </button>
               );
             })}
           </div>
-          <p style={{ display: "flex", alignItems: "center", gap: 6, paddingTop: 12, fontSize: 12, color: "var(--muted)" }}>
-            <span aria-hidden="true" style={{ width: 16, height: 3, borderRadius: 2, background: "var(--ink)" }} />
-            {t(`${P}jornada.menuLegend`)}
+          <p style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px", paddingTop: 12, fontSize: 12, color: "var(--muted)" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <span aria-hidden="true" style={{ width: 16, height: 3, borderRadius: 2, background: "var(--ink)" }} />
+              {t(`${P}jornada.menuLegend`)}
+            </span>
+            {next && (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--hit)" }} />
+                {t(`${P}jornada.menuNext`)}
+              </span>
+            )}
           </p>
         </div>
       )}

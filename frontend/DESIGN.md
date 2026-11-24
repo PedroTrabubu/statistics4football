@@ -261,11 +261,13 @@ usan frases cortas propias de cada estadística (`lib/marketPhrases.ts`): «Marc
 Córners: Local y Visitante lado a lado.
 
 **Picks probables** (`/football/probable-picks`): título «Picks probables» (el del menú) y tres cifras de la temporada
-elegida (picks que se cumplieron con su córner, los de fuerza alta y el pick del partido). En Próxima jornada, «Jornada
-14» con solo sus fechas al lado y sin frase de resumen (los botones de Día y Fuerza ya llevan los números); temporada en la fila de ligas (no en Próxima
-jornada); dos pestañas de texto, **Próxima jornada** y **Jornadas jugadas** (el resumen y la tabla por equipo están
-en Aciertos, 05 Picks y 01 Equipos; a la derecha de las pestañas, «Ver aciertos →» discreto) y, en Jornadas jugadas, la jornada en la misma
-barra fija (flechas y rejilla con el acierto de cada una). Día y Fuerza con botones; tarjetas por partido en 2
+elegida (picks que se cumplieron con su córner, los de fuerza alta y el pick del partido); temporada junto a las
+ligas, siempre a la vista. **Sin pestañas: se recorren las jornadas como en Partidos.** Barra fija con «‹ Jornada 14 ·
+27–30 nov ›» (a la izquierda, «Por jugar» o «42 de 60 (70 %)») y la rejilla de la temporada (raya = picks cumplidos,
+punto verde = próxima jornada); a la derecha, «Ver aciertos →» discreto. De partida, la **próxima jornada** (sus picks
+por jugar, sin titular ni frase de resumen: los botones de Día y Fuerza ya llevan los números); hacia atrás, las jugadas
+con sus picks comprobados. En una temporada anterior, la última jugada. El resumen y la tabla por equipo están en
+Aciertos (05 Picks y 01 Equipos). Día y Fuerza con botones; tarjetas por partido en 2
 columnas (predecibilidad con escala mini, pick del partido, picks en filas, duelo de córners); jugadas con fondo
 verde/rojo suave + ✓/✗. En Próxima jornada, los partidos de esa jornada ya jugados van debajo de los pendientes,
 bajo «Ya jugados», con su resultado y sus picks comprobados. El recuadro del «Pick del partido» **sin fondo gris ni raya negra gruesa**: blanco con línea

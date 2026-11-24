@@ -675,9 +675,12 @@
     "nextTitle": "Matchday {{n}}",
     "nextTitleSeveral": "Matchdays {{list}} and {{last}}",
     "jornada": {
-      "menuHead": "Matchdays played · {{season}}",
+      "menuHead": "Season {{season}}",
       "menuLegend": "Picks that came true",
-      "cellLabel": "{{label}} · {{hits}} of {{total}} came true ({{pct}})"
+      "cellLabel": "{{label}} · {{hits}} of {{total}} came true ({{pct}})",
+      "pending": "To be played",
+      "cellPending": "{{label}} · to be played",
+      "menuNext": "Next matchday"
     },
     "matchdayHeadShort": "Matchday {{n}}: <bold>{{hits}} of {{total}}</bold> picks came true",
     "leagueExpectedBold": "Across the league, those same events happen <bold>{{pct}}</bold> of the time",

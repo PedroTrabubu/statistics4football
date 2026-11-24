@@ -713,9 +713,12 @@
     "nextTitle": "Journée {{n}}",
     "nextTitleSeveral": "Journées {{list}} et {{last}}",
     "jornada": {
-      "menuHead": "Journées jouées · {{season}}",
+      "menuHead": "Saison {{season}}",
       "menuLegend": "Sélections validées",
-      "cellLabel": "{{label}} · {{hits}} sur {{total}} validées ({{pct}})"
+      "cellLabel": "{{label}} · {{hits}} sur {{total}} validées ({{pct}})",
+      "pending": "À jouer",
+      "cellPending": "{{label}} · à jouer",
+      "menuNext": "Prochaine journée"
     },
     "matchdayHeadShort": "Journée {{n}} : <bold>{{hits}} sur {{total}}</bold> sélections validées",
     "leagueExpectedBold": "Dans le championnat, ces mêmes événements se produisent dans <bold>{{pct}}</bold> des cas",
