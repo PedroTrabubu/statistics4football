@@ -295,13 +295,7 @@ export function SeasonStatsPage() {
 
   return (
     <div>
-      <PageHero
-        eyebrow={<HeroKicker league={leagueCode} season={seasonLabel} teams={teams} />}
-        title={t("standings:title")}
-        lead={t("standings:leadShort")}
-        bare
-        aside={teams && teams.length > 0 ? <HeroFigures league={leagueCode} teams={teams} /> : undefined}
-      />
+      <PageHero title={t("standings:title")} />
 
       <LeagueSwitch
         leagues={leagues}
@@ -512,92 +506,3 @@ export function SeasonStatsPage() {
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
-/** Partidos jugados por el que más lleva y si la temporada ya terminó (todos
- * con todos, ida y vuelta). */
-function seasonProgress(teams: TeamSeasonStats[]) {
-  const played = Math.max(0, ...teams.map((team) => team.overall.matches_played));
-  const done = teams.length > 1 && teams.every((team) => team.overall.matches_played === (teams.length - 1) * 2);
-  return { played, done };
-}
-
-/** «LaLiga · Temporada 26/27 · tras 13 jornadas». */
-function HeroKicker({ league, season, teams }: { league: string; season: string; teams: TeamSeasonStats[] | null }) {
-  const { t } = useTranslation();
-  const parts = [leagueName(league), season && t("standings:kickerSeason", { season })];
-  if (teams && teams.length > 0) {
-    const { played, done } = seasonProgress(teams);
-    parts.push(done ? t("standings:kickerDone") : t("standings:kickerPlayed", { count: played }));
-  }
-  return <>{parts.filter(Boolean).join(" · ")}</>;
-}
-
-/** Cómo está la liga en la tabla Total: el líder, el último puesto de la primera
- * zona (Champions o ascenso directo) y el primero en descenso, cada uno con su
- * distancia al siguiente. */
-function HeroFigures({ league, teams }: { league: string; teams: TeamSeasonStats[] }) {
-  const { t } = useTranslation();
-  const table = [...teams].sort((a, b) => compareStandings(a.overall, b.overall) || a.team_name.localeCompare(b.team_name));
-  const zones = leagueZones(league, table.length);
-  const { done } = seasonProgress(teams);
-  const pts = (i: number) => table[i]?.overall.points ?? 0;
-  const gap = (a: number, b: number) => Math.abs(pts(a) - pts(b));
-  const points = (n: number) => t("standings:hero.points", { count: n });
-  const figs: { zone: ZoneKey | null; i: number; sub: string; title: string }[] = [];
-  if (table.length > 1) {
-    const level = gap(0, 1) === 0;
-    figs.push({
-      zone: zoneOf(league, 1, table.length),
-      i: 0,
-      sub: t(level ? "standings:hero.leaderLevel" : "standings:hero.leader", { gap: points(gap(0, 1)) }),
-      title: done
-        ? t(level ? "standings:hero.championLevel" : "standings:hero.champion", { team: table[1].team_name, gap: points(gap(0, 1)) })
-        : t(level ? "standings:hero.leaderLevelTitle" : "standings:hero.leaderTitle", { team: table[1].team_name, gap: points(gap(0, 1)) }),
-    });
-  }
-  const first = zones.find((z) => z.key === "ucl" || z.key === "up");
-  if (first && first.to > 1 && first.to < table.length) {
-    const i = first.to - 1;
-    const level = gap(i, i + 1) === 0;
-    const key = first.key === "up" ? "promotion" : "champions";
-    figs.push({
-      zone: first.key,
-      i,
-      sub: t(`standings:hero.${key}${level ? "Level" : ""}`, { next: i + 2, gap: points(gap(i, i + 1)) }),
-      title: t(`standings:hero.${key}Title${level ? "Level" : ""}`, { team: table[i + 1].team_name, next: i + 2, gap: points(gap(i, i + 1)) }),
-    });
-  }
-  const rel = zones.find((z) => z.key === "rel");
-  if (rel && rel.from > 1) {
-    const i = rel.from - 1;
-    const level = gap(i - 1, i) === 0;
-    figs.push({
-      zone: "rel",
-      i,
-      sub: t(level ? "standings:hero.relegationLevel" : "standings:hero.relegation", { gap: points(gap(i - 1, i)) }),
-      title: t(level ? "standings:hero.relegationTitleLevel" : "standings:hero.relegationTitle", { team: table[i - 1].team_name, gap: points(gap(i - 1, i)) }),
-    });
-  }
-  return (
-    <div className="hn-f">
-      {figs.map((f) => {
-        const team = table[f.i];
-        return (
-          <div key={f.i} className={f.zone ? `hn-i hn-zn z-${f.zone}` : "hn-i"} title={f.title}>
-            <Crest team={team.team_name} league={league} size={30} />
-            <span className="hn-v">
-              <b className="cond num">
-                {team.overall.points}
-                <small> {t("standings:hero.ptsUnit")}</small>
-              </b>
-              <span className="hn-l">
-                {f.i + 1}.º · {team.team_name}
-              </span>
-              {/* Con la temporada terminada, la frase completa; si no, la corta (la completa, al pasar por encima). */}
-              <span className="hn-s">{done ? f.title : f.sub}</span>
-            </span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}

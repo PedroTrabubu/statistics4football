@@ -1,37 +1,31 @@
 import type { ReactNode } from "react";
+import { useLeagueBarRegister } from "../lib/leagueBar";
 
-/** Cabecera común de las páginas (frontend/DESIGN.md §4): filete negro de
- * 3 px arriba, sin líneas a los lados ni debajo. A la izquierda, antetítulo,
- * título (56 px; 48 si es largo) y una frase de para qué sirve la página; a la
- * derecha, las cifras clave (`aside`). */
+/** Cabecera común de las páginas (frontend/DESIGN.md §4), en una fila: filete
+ * negro de 3 px arriba; el título a la izquierda (lo elegido, si la página
+ * elige algo), las cifras clave solo si dicen algo que no está debajo
+ * (`aside`) y, a la derecha, la liga con sus logos y la temporada (el hueco
+ * donde LeagueSwitch se pinta). Sin antetítulo ni frase: el menú lateral ya
+ * dice dónde se está. `children`, debajo de la fila (p. ej. «Cómo se lee»). */
 export function PageHero({
-  eyebrow,
   title,
-  lead,
   aside,
   bare = false,
   children,
 }: {
-  eyebrow?: ReactNode;
   title: string;
-  /** Sin uso desde el rediseño (la palabra en cursiva desapareció). */
-  accentWords?: number;
-  lead?: ReactNode;
   aside?: ReactNode;
-  /** `aside` tal cual, sin la columna .hn-px (p. ej. el titular de Porcentajes). */
+  /** `aside` tal cual, sin la columna .hn-px. */
   bare?: boolean;
-  /** Bajo el texto (ej. un enlace). */
   children?: ReactNode;
 }) {
+  const registerLeagueSlot = useLeagueBarRegister();
   return (
-    <header className="hn">
-      <div className="hn-t">
-        {eyebrow && <p className="hn-k">{eyebrow}</p>}
-        <h1 className={title.length > 22 ? "cond hn-h sm" : "cond hn-h"}>{title}</h1>
-        {lead && <div className="hn-d">{lead}</div>}
-        {children}
-      </div>
+    <header className="hn ph">
+      <h1 className="cond ph-h">{title}</h1>
       {aside && (bare ? aside : <div className="hn-px">{aside}</div>)}
+      <div className="ph-lg" ref={registerLeagueSlot} />
+      {children && <div className="ph-more">{children}</div>}
     </header>
   );
 }

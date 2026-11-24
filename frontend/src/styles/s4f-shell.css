@@ -16,9 +16,26 @@
 .s4f .sh-main{min-width:0;padding:22px 32px 0}
 .s4f .sh-main .s4f-foot{margin-top:72px}
 .s4f .sh-main .s4f-foot-in{max-width:none;margin:0;padding:36px 0 48px}
-/* Fila de ligas (paso intermedio: irá a la cabecera de cada página). */
-.s4f .sh-main .lgbar-in{max-width:none;padding:0}
-.s4f .sh-main .lgslot:not(:empty){margin:-10px 0 14px}
+/* Cabecera de página en una fila: título · cifras (si dicen algo nuevo) · liga y temporada a la derecha. */
+.s4f .hn.ph{flex-wrap:wrap;align-items:center;gap:8px 24px;padding:4px 0 10px;border-top:0}
+.s4f .ph-h{margin:0;font-size:44px;line-height:.95;white-space:nowrap}
+.s4f .ph-lg{display:flex;align-items:center;margin-left:auto}
+.s4f .ph-lg:empty{display:none}
+.s4f .ph-lg .fld{min-height:32px;padding:0 8px;font-size:13px}
+.s4f .ph-lg label{font-size:13px !important}
+.s4f .ph-more{flex:1 1 100%;min-width:0}
+/* Selector de liga: logos atenuados; la activa con su nombre y raya. */
+.s4f .lgl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.s4f .lgl-g{display:flex;flex-wrap:wrap;align-items:center}
+.s4f .lgl-b{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 8px;background:none;border:0;border-bottom:2px solid transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
+.s4f .lgl-b.on{border-bottom-color:var(--ink)}
+.s4f .lgl-p{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px}
+.s4f .lgl-p img{width:22px;height:22px;object-fit:contain;opacity:.5;transition:opacity .15s ease}
+.s4f .lgl-b:hover .lgl-p img,.s4f .lgl-b.on .lgl-p img{opacity:1}
+:root[data-theme="dark"] .s4f .lgl-p.ink img{filter:brightness(0) invert(1)}
+.s4f .lgl-t{color:var(--muted);font-size:13px;font-weight:600}
+.s4f .lgl-t:hover,.s4f .lgl-t.on{color:var(--ink)}
+.s4f .lgl-t.on{font-weight:700}
 
 /* Lateral: fijo bajo la barra; si la lista no cabe, solo se desplaza la lista y el pie queda abajo. */
 .s4f .sh-side{position:sticky;top:56px;display:flex;flex-direction:column;height:calc(100vh - 56px);overflow:hidden;padding:16px 0 12px;background:var(--bg);border-right:1px solid var(--rule)}

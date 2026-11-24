@@ -86,7 +86,7 @@ export function MatchesPage() {
   if (league) return <LeagueMatches key={league.id} league={league} leagueSwitch={leagueSwitch} dayBar={dayBar} dayView={dayView} />;
   return (
     <>
-      <PageHero eyebrow={leagueCode === null ? t("common:league.all") : undefined} title={t("nav:matches")} lead={t("matches:page.lead")} />
+      <PageHero title={t("nav:matches")} />
       {leagueSwitch()}
       {dayBar}
       {dayView ?? (shown && shown.map((l) => <LeagueBlock key={l.id} league={l} />))}
@@ -224,9 +224,7 @@ function LeagueMatches({
   return (
     <>
       <PageHero
-        eyebrow={info?.season ? t("matches:page.kicker", { league: leagueName(league.code), season: formatSeason(info.season) }) : leagueName(league.code)}
         title={t("nav:matches")}
-        lead={t("matches:page.lead")}
         aside={
           <>
             <NextMatchCard league={league} />

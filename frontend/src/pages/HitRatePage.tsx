@@ -216,12 +216,7 @@ export function HitRatePage() {
   const setLeague = (code: string | null) => setParam(QUERY.league, code === null ? null : leagueParam({ code }));
   const setSeason = (value: string) => setParam(QUERY.season, value === ALL_PARAM ? null : value);
 
-  const scope = t("hitrate:page.scope", {
-    league: league === null ? t("hitrate:page.allLeagues") : leagueName(league),
-    season: season === ALL_PARAM ? t("hitrate:filters.allSeasons") : formatSeason(season),
-  });
   const totals = slice.data ? MODELS.map((m) => totalOf(slice.data!.models[m])) : null;
-  const preds = totals ? totals.reduce((s, c) => s + (c && c.rate !== null ? c.n : 0), 0) : null;
 
   const nav = [
     { id: WHERE_ID, label: t("hitrate:where.short"), title: t("hitrate:where.title") },
@@ -231,9 +226,7 @@ export function HitRatePage() {
   return (
     <div className="hr-page">
       <PageHero
-        eyebrow={preds === null ? scope : t("hitrate:page.kicker", { scope, n: formatLocaleNumber(preds) })}
         title={t("nav:hitRate")}
-        lead={t("hitrate:page.desc")}
         bare
         aside={totals ? <EdgePanel totals={totals} /> : undefined}
       >

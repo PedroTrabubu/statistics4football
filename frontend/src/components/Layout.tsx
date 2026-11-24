@@ -1,4 +1,4 @@
-import { type ComponentType, type SVGProps, useState } from "react";
+import { type ComponentType, type SVGProps, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, Outlet, useLocation, useMatch } from "react-router-dom";
 import { LeagueBarSlot } from "../lib/leagueBar";
@@ -89,7 +89,9 @@ const itemClass = (active: boolean, extra = "") => `sh-i${active ? " on" : ""}${
 export function Layout() {
   const { t } = useTranslation();
   const location = useLocation();
-  const [leagueSlot, setLeagueSlot] = useState<HTMLDivElement | null>(null);
+  // El selector de liga va en la cabecera de cada página: PageHero registra ahí su hueco.
+  const [leagueSlot, setLeagueSlot] = useState<HTMLElement | null>(null);
+  const leagueBar = useMemo(() => ({ slot: leagueSlot, setSlot: setLeagueSlot }), [leagueSlot]);
   const [collapsed, setCollapsed] = useState(readCollapsed);
 
   const currentMarket = findMarket(marketFromUrl(useMatch(ROUTE_PATTERNS.stat)?.params.stat));
@@ -249,8 +251,7 @@ export function Layout() {
         />
 
         <div className="sh-main">
-          <div className="lgslot" ref={setLeagueSlot} />
-          <LeagueBarSlot.Provider value={leagueSlot}>
+          <LeagueBarSlot.Provider value={leagueBar}>
             <main>
               <Outlet />
             </main>

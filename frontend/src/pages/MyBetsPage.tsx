@@ -435,9 +435,7 @@ export function MyBetsPage() {
   return (
     <div className="mys">
       <PageHero
-        eyebrow={t("mybets:page.kicker")}
         title={t("nav:myBets")}
-        lead={t("mybets:page.desc")}
         bare
         aside={
           <div className="hn-ex">

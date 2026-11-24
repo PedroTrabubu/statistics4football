@@ -133,12 +133,7 @@ export function RecommendationsPage() {
   return (
     <div>
       <PageHero
-        eyebrow={t(`${R}kicker`, {
-          league: leagueCode === null ? t(`${R}allLeagues`) : leagueName(leagueCode),
-          period: t(`${R}callout.recent`),
-        })}
         title={t("nav:highProbability")}
-        lead={t(`${R}leadShort`)}
         bare
         aside={summary && summary.total > 0 && summary.hit_rate !== null ? <HeroFigures summary={summary} /> : undefined}
       >

@@ -20,7 +20,6 @@ import {
   groupByReferee,
   groupByTeam,
   hitRate,
-  marketGroupLabel,
   type DetailValue,
   type HitRate,
   type MarketDef,
@@ -203,10 +202,6 @@ function MarketView({
   // mismo mire desde el equipo que se mire (ver MarketDef.matchLevel).
   const leagueViews = results && lastN === null ? groupByTeam(results).flatMap((t) => t.home) : null;
   const leagueRate = market.matchLevel && leagueViews ? hitRate(leagueViews, option) : null;
-  // Para el titular: la media de la liga, o la de todos los equipos juntos
-  // (mercados de equipo o con los últimos N partidos).
-  const pooledRate = hitRate(rows.flatMap((r) => take(r.group.all)), option);
-  const leaguePct = pctOf(leagueRate ?? pooledRate);
 
   const seasonLabel =
     allSeasons && seasons?.length
@@ -223,7 +218,6 @@ function MarketView({
   const firstKey = visible[0]?.group.key;
   const isOpen = (key: string) => (openKeys ? openKeys.includes(key) : key === firstKey);
   const allOpen = visible.length > 0 && visible.every((r) => isOpen(r.group.key));
-  const openRow = (key: string) => setOpenKeys((now) => [...new Set([...(now ?? (firstKey ? [firstKey] : [])), key])]);
   const toggleRow = (key: string) =>
     setOpenKeys((now) => {
       const base = now ?? (firstKey ? [firstKey] : []);
@@ -256,35 +250,10 @@ function MarketView({
   const title =
     mode === "team" ? t("markets:page.titleOption", { market: market.label, option: option.label }) : t("nav:referees");
 
-  const leader = rows
-    .filter((r) => r.overall.pct !== null && r.overall.total >= LOW_SAMPLE)
-    .sort((a, b) => (b.overall.pct ?? 0) - (a.overall.pct ?? 0) || b.overall.total - a.overall.total)[0];
 
   return (
     <div>
-      <PageHero
-        eyebrow={[mode === "team" ? marketGroupLabel(market.group) : null, leagueName(leagueCode), seasonLabel]
-          .filter(Boolean)
-          .join(" · ")}
-        title={title}
-        lead={mode === "team" ? market.description : t("markets:page.refereesLead")}
-        bare
-        aside={
-          !loading && !error && leader ? (
-            <Titular
-              mode={mode}
-              group={leader.group}
-              rate={leader.overall}
-              option={option}
-              what={phrases.what}
-              league={leagueCode}
-              leaguePct={leaguePct}
-              lastN={lastN}
-              onOpen={() => openRow(leader.group.key)}
-            />
-          ) : undefined
-        }
-      />
+      <PageHero title={title} />
 
       <LeagueSwitch
         leagues={leagues}
@@ -618,67 +587,6 @@ function MarketView({
             {withoutReferee > 0 && <p>{t("markets:page.withoutReferee", { count: withoutReferee, season: seasonLabel })}</p>}
           </div>
         )}
-      </div>
-    </div>
-  );
-}
-
-/** Cabecera, a la derecha: el que más veces cumple lo elegido (con 5 partidos
- * o más), con su córner, su %, y dos frases fijas. Al pulsarlo, baja a su
- * fila y la despliega. */
-function Titular({
-  mode,
-  group,
-  rate,
-  option,
-  what,
-  league,
-  leaguePct,
-  lastN,
-  onOpen,
-}: {
-  mode: Mode;
-  group: MatchGroup;
-  rate: HitRate;
-  option: MarketOption;
-  /** Lo que pasó, en corto («Marcaron los dos»). */
-  what: string;
-  league: string;
-  leaguePct: number | null;
-  lastN: number | null;
-  onOpen: () => void;
-}) {
-  const { t } = useTranslation();
-  const pct = pctOf(rate) ?? 0;
-  const diff = leaguePct === null ? null : pct - leaguePct;
-  return (
-    <div className="hn-tl">
-      <Corner pct={pct} size={64} />
-      <div className="tl-b">
-        <p className="tl-c">{t(`markets:page.titular.cap.${mode}`, { option: option.label })}</p>
-        <p className="tl-h">
-          <b className="cond num">
-            {pct}
-            <small> %</small>
-          </b>
-          <a className="tl-n" href={`#eq-${group.key}`} onClick={onOpen}>
-            {group.teamId !== null && <Crest team={group.name} league={league} size={24} />}
-            <span>{group.name}</span>
-          </a>
-        </p>
-        <p className="tl-s">
-          <span>
-            {t(lastN === null ? "markets:phrase.met" : "markets:phrase.metLast", { what, hits: rate.hits, count: rate.total })}
-          </span>
-          {diff !== null && leaguePct !== null && (
-            <span>
-              {t(
-                diff > 0 ? "markets:page.titular.above" : diff < 0 ? "markets:page.titular.below" : "markets:page.titular.same",
-                { count: Math.abs(diff), avg: withPercent(String(leaguePct)) },
-              )}
-            </span>
-          )}
-        </p>
       </div>
     </div>
   );

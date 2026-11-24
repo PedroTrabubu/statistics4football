@@ -58,12 +58,7 @@ export function GlossaryPage() {
 
   return (
     <div className="glossary-page">
-      <PageHero
-        eyebrow={t("glossary:page.eyebrow")}
-        title={t("nav:glossary")}
-        accentWords={0}
-        lead={<p>{t("glossary:intro")}</p>}
-      />
+      <PageHero title={t("nav:glossary")} />
 
       <div className="glossary-search">
         <IconSearch aria-hidden="true" />

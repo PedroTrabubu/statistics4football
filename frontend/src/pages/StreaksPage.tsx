@@ -237,23 +237,11 @@ export function StreaksPage() {
   };
 
   const rows = view.rows.slice(0, shown);
-  const season = data?.[0]?.seasons[0];
 
   return (
     <div>
       <PageHero
-        eyebrow={
-          season
-            ? t("streaks:page.kicker", {
-                league: leagueCode === null ? t("streaks:page.allLeagues") : leagueName(leagueCode),
-                season: formatSeason(season),
-              })
-            : leagueCode === null
-              ? t("streaks:page.allLeagues")
-              : leagueName(leagueCode)
-        }
         title={t("nav:streaks")}
-        lead={t("streaks:page.leadShort")}
         bare
         aside={data ? <HeroFigures rows={headline.rows} total={study.result?.rows.find((r) => r.category === ALL_CATEGORIES)?.league ?? null} /> : undefined}
       />

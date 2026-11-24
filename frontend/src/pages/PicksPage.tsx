@@ -57,7 +57,7 @@ export function PicksPage() {
 
   return (
     <div>
-      <PageHero eyebrow={leagueCode === null ? t("common:league.all") : leagueName(leagueCode)} title={t("nav:picks")} accentWords={0} lead={<p>{t("picks:page.lead")}</p>} />
+      <PageHero title={t("nav:picks")} />
 
       <LeagueSwitch leagues={leagues} value={leagueCode} onChange={setLeagueCode} allowAll />
       {pending && <p className="small muted">{pending}</p>}

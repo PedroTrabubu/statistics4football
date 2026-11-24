@@ -20,7 +20,7 @@ import { Corner } from "../components/s4f/Corner";
 import { EmptyView, ErrorView, LoadingView } from "../components/StatusView";
 import type { DuelForecast } from "../lib/cornerDuel";
 import { formatDateRange, formatSeason, joinParts, parseApiDate, withPercent } from "../lib/format";
-import { defaultLeagueCode, leagueName, leagueParam, parseLeagueParam, useSelectedLeagueCode } from "../lib/leagues";
+import { defaultLeagueCode, leagueParam, parseLeagueParam, useSelectedLeagueCode } from "../lib/leagues";
 import { matchPickTotals, useMatchPicks } from "../lib/matchPick";
 import { nextPendingMatchday } from "../lib/matchdays";
 import {
@@ -271,9 +271,7 @@ export function PicksHistoryPage() {
   return (
     <div>
       <PageHero
-        eyebrow={season ? t(`${P}kicker`, { league: leagueName(leagueCode), season: formatSeason(season) }) : leagueName(leagueCode)}
         title={t(`${P}title`)}
-        lead={t(`${P}leadShort`)}
         bare
         aside={
           check.results && season ? (

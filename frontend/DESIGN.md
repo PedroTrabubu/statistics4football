@@ -96,10 +96,9 @@ Una sola jerarquía en toda la web («las barras gordas separan y heterogeneizan
 
 | Tipo | Valor | Dónde |
 |---|---|---|
-| **Gruesa** | 3 px `--ink` | **Solo una por página: arriba de la cabecera** («aquí empieza») |
 | **Fina de tinta** | 1 px `--ink` | Lo que abre algo que se lee hacia abajo: títulos de columna, de sección, de grupo, sección abierta |
 | **Fina gris** | 1 px `--rule` | Entre filas y debajo de las barras de filtros |
-| **Ninguna** | — | Encima de las barras de filtros; a los lados y debajo de la cabecera |
+| **Ninguna** | — | Encima de las barras de filtros; alrededor de la cabecera (desde 2026-11-23 sin la raya gruesa de 3 px encima: «no tiene sentido» con la barra superior y el lateral) |
 
 Marcas que no separan (pestaña o liga activa, rayas de referencia de las gráficas, marca de fila seleccionada) quedan
 fuera de esta regla.
@@ -143,14 +142,14 @@ El % va fuera, a la derecha; el escudo fuera, junto al nombre.
   Al cambiar de estadística se conservan equipo, periodo, búsqueda y posición.
 - **Plegado:** el lateral queda solo con iconos (64 px) y el contenido gana el ancho; se recuerda en el navegador.
 - **Móvil:** hamburguesa en la barra superior que abre el mismo lateral por encima del contenido.
-- **Fila de ligas** (texto): de momento arriba del contenido; pasa a la cabecera de cada página (logos), con sus ligas.
-
-### Cabecera de página (una sola para toda la web)
-- Filete de 3 px arriba; **sin líneas a los lados ni debajo**; fondo blanco.
-- Izquierda: antetítulo 13 px gris («LaLiga · Temporada 26/27») · título 56/48 px · **una** frase de para qué sirve la
-  página (~60–80 caracteres, máx. 2 líneas).
-- Derecha: 2–3 cifras clave en una fila, separadas por línea gris vertical. La parte derecha no se recarga: solo lo
-  imprescindible de cada página.
+### Cabecera de página (`PageHero`, una sola para toda la web)
+- **Una fila**, sin líneas: título 44 px estrecha a la izquierda (lo elegido si la página elige algo: «Ambos marcan:
+  Sí») · cifras clave solo si dicen algo que no está debajo (`aside`) · a la derecha, **liga y temporada**.
+- Sin antetítulo ni frase de «para qué sirve»: el lateral ya dice dónde se está. Lo que explique el método va al
+  Glosario o a «Cómo se calcula» (`children`, debajo de la fila, mientras no se revise cada página).
+- **Selector de liga** (`LeagueSwitch`, se pinta en el hueco de la cabecera): logos de las ligas atenuados (50 %),
+  la activa con su nombre y raya de 2 px; «Todas» delante donde existe; cada página con sus ligas. Sin placa blanca:
+  en el tema oscuro los logos de tinta oscura (Premier, Ligue 1, Champions) se pintan en blanco.
 
 ### Barra de filtros
 - Fina: controles de **34 px** en escritorio (44 px en móvil), sin filete arriba, línea gris debajo; fija arriba.

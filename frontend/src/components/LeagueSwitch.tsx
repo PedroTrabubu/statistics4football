@@ -4,12 +4,17 @@ import { useTranslation } from "react-i18next";
 import type { League } from "../api/types";
 import { useLeagueBarSlot } from "../lib/leagueBar";
 import { leagueName, leagueShortName, orderLeagues } from "../lib/leagues";
+import { leagueLogo } from "../lib/logos";
 
-/** Fila de ligas en texto, debajo del menú (frontend/DESIGN.md §4): la activa
- * en negro con raya, el resto en gris; LaLiga siempre primero. Con
- * `allowAll`, «Todas» para ver todas las ligas a la vez (value null).
- * `aside` va a la derecha (la temporada). La página sigue mandando en el
- * estado; la fila se pinta en el hueco del Layout. */
+/** Logos de tinta oscura: en el tema oscuro se pintan en blanco para que se vean (sin placa). */
+const DARK_INK_LOGOS = new Set(["ENG-Premier League", "FRA-Ligue 1", "INT-Champions League"]);
+
+/** Selector de liga a la derecha de la cabecera de la página (frontend/DESIGN.md
+ * §4): los logos de las ligas (atenuados) y la activa con su nombre y raya;
+ * LaLiga siempre primero. Con `allowAll`, «Todas» delante para ver todas las
+ * ligas a la vez (value null). `aside` va a la derecha (la temporada). La
+ * página sigue mandando en el estado; el selector se pinta en el hueco de su
+ * cabecera (PageHero). */
 export function LeagueSwitch({
   leagues,
   value,
@@ -31,39 +36,50 @@ export function LeagueSwitch({
   if (!slot) return null;
 
   return createPortal(
-    <div className="lgbar">
-      <div className="lgbar-in">
-        <div role="group" aria-label={t("common:league.label")}>
-          {leagues &&
-            orderLeagues(leagues).map((league) => {
-              const note = noteOf?.(league.code);
-              return (
-                <button
-                  key={league.id}
-                  type="button"
-                  aria-pressed={value === league.code}
-                  title={note ? note.title : leagueName(league.code)}
-                  className={value === league.code ? "lgc on" : "lgc"}
-                  onClick={() => onChange(league.code)}
-                >
-                  {leagueShortName(league.code)}
-                  {note && ` (${note.suffix})`}
-                </button>
-              );
-            })}
-          {leagues && allowAll && (
-            <button
-              type="button"
-              aria-pressed={value === null}
-              className={value === null ? "lgc on" : "lgc"}
-              onClick={() => onChange(null)}
-            >
-              {leagues.length === 2 ? t("common:league.both") : t("common:league.all")}
-            </button>
-          )}
-        </div>
-        {aside}
+    <div className="lgl">
+      <div className="lgl-g" role="group" aria-label={t("common:league.label")}>
+        {leagues && allowAll && (
+          <button
+            type="button"
+            aria-pressed={value === null}
+            className={value === null ? "lgl-b lgl-t on" : "lgl-b lgl-t"}
+            onClick={() => onChange(null)}
+          >
+            {leagues.length === 2 ? t("common:league.both") : t("common:league.all")}
+          </button>
+        )}
+        {leagues &&
+          orderLeagues(leagues).map((league) => {
+            const on = value === league.code;
+            const note = noteOf?.(league.code);
+            const logo = leagueLogo(league.code);
+            const label = `${leagueName(league.code)}${note ? ` (${note.suffix})` : ""}`;
+            return (
+              <button
+                key={league.id}
+                type="button"
+                aria-pressed={on}
+                aria-label={label}
+                title={note?.title}
+                className={on ? "lgl-b on" : "lgl-b"}
+                onClick={() => onChange(league.code)}
+              >
+                {logo && (
+                  <span className={DARK_INK_LOGOS.has(league.code) ? "lgl-p ink" : "lgl-p"}>
+                    <img src={logo} alt="" decoding="async" draggable={false} />
+                  </span>
+                )}
+                {(on || !logo) && (
+                  <span className="lgl-n">
+                    {leagueShortName(league.code)}
+                    {note && ` (${note.suffix})`}
+                  </span>
+                )}
+              </button>
+            );
+          })}
       </div>
+      {aside}
     </div>,
     slot,
   );
