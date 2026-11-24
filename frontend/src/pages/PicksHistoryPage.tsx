@@ -12,10 +12,10 @@ import {
   getMatches,
 } from "../api/client";
 import type { Match, MatchdayInfo, MatchPickSummary, MatchResult } from "../api/types";
+import { HitRateLink } from "../components/HitRateLink";
 import { LeagueSwitch } from "../components/LeagueSwitch";
 import { PageHero } from "../components/PageHero";
 import { PickCard } from "../components/picks/PickCard";
-import { MatchPickSeasons, PredictabilityPlot, SeasonSummary, TeamRanking } from "../components/picks/PicksSeason";
 import { Corner } from "../components/s4f/Corner";
 import { EmptyView, ErrorView, LoadingView } from "../components/StatusView";
 import type { DuelForecast } from "../lib/cornerDuel";
@@ -36,27 +36,24 @@ import {
   type ProbablePick,
   type Strength,
 } from "../lib/patterns";
-import { ALL_PARAM, PROBABLE_PICKS_VIEW_PARAMS, QUERY, STRENGTH_PARAMS, fromParam } from "../lib/routes";
+import { PROBABLE_PICKS_VIEW_PARAMS, QUERY, STRENGTH_PARAMS, fromParam } from "../lib/routes";
 import { DAYS_AHEAD, dayKey, dayLabel, upcomingDays } from "../lib/streaks";
 import { useApi } from "../lib/useApi";
-import { usePlayedPicks, usePlayedPicksMany, type SeasonData } from "../lib/usePlayedPicks";
+import { usePlayedPicks, type SeasonData } from "../lib/usePlayedPicks";
 import "../styles/s4f-picks.css";
 
 const STRENGTHS: Strength[] = ["alta", "media", "baja"];
 const P = "picks:probablePage.";
 const pct = (x: number | null) => (x === null ? "—" : withPercent(String(Math.round(x * 100))));
 
-type View = "proxima" | "jornadas" | "resumen" | "equipos";
-
-/** ?season=all: el resumen y la tabla por equipo de todas las temporadas. */
-const ALL_SEASONS = ALL_PARAM;
+/** Próxima jornada y jornadas jugadas. El resumen y la tabla por equipo están
+ * en Aciertos (05 Picks y 01 Equipos); ?view=summary|teams lleva a la próxima. */
+type View = "proxima" | "jornadas";
 
 /** Sus textos, en picks:probablePage.view.<clave>.label. */
 const VIEWS: { key: View; text: string }[] = [
   { key: "proxima", text: "next" },
   { key: "jornadas", text: "played" },
-  { key: "resumen", text: "summary" },
-  { key: "equipos", text: "teams" },
 ];
 
 /** Puntos del acierto sobre lo habitual en la liga, redondeados (null sin dato). */
@@ -124,8 +121,6 @@ export function PicksHistoryPage() {
 
   const { data: seasons } = useApi(() => (league ? getLeagueSeasons(league.id) : Promise.resolve(null)), [league?.id]);
   const seasonParam = params.get(QUERY.season);
-  const wantsAll = seasonParam === ALL_SEASONS;
-  // Con "todas", la temporada suelta es la actual (jornadas y proxima jornada).
   const season = seasons?.length ? (seasonParam && seasons.includes(seasonParam) ? seasonParam : seasons[0]) : null;
   const previous = seasons && season ? (seasons[seasons.indexOf(season) + 1] ?? null) : null;
 
@@ -147,24 +142,7 @@ export function PicksHistoryPage() {
   const current = data.data && league && data.data.key === `${league.id}|${season}` ? data.data : null;
   const check = usePlayedPicks(current);
 
-  // Todas las temporadas: cada una con la anterior como historial, como en su
-  // ficha, y cada una con su cache (las ya abiertas no se recalculan).
-  const allData = useApi<SeasonData[] | null>(
-    () =>
-      league && seasons && wantsAll
-        ? Promise.all(seasons.map((s) => getLeagueResults(league.id, s))).then((results) =>
-            seasons.map((s, i) => ({
-              key: `${league.id}|${s}`,
-              played: results[i],
-              history: [...results[i], ...(results[i + 1] ?? [])],
-            })),
-          )
-        : Promise.resolve(null),
-    [league?.id, seasons?.join(), wantsAll],
-  );
-  const allCheck = usePlayedPicksMany(allData.data && league && allData.data[0]?.key.startsWith(`${league.id}|`) ? allData.data : null);
-
-  // Acierto del pick del partido por temporada: la cabecera y el resumen.
+  // Acierto del pick del partido por temporada: la cabecera.
   const matchPickSummary = useApi<MatchPickSummary | null>(() => (league ? getMatchPickSummary(league.id) : Promise.resolve(null)), [league?.id]);
 
   // Proxima jornada: la que Partidos abre por defecto, con sus partidos pendientes.
@@ -263,10 +241,8 @@ export function PicksHistoryPage() {
   };
 
   const history = view !== "proxima";
-  // Las jornadas jugadas son siempre de una temporada.
-  const allSeasons = wantsAll && view !== "jornadas";
-  const shown = allSeasons ? allCheck : check;
-  const shownError = allSeasons ? allData.error : data.error;
+  const shown = check;
+  const shownError = data.error;
 
   return (
     <div>
@@ -291,10 +267,9 @@ export function PicksHistoryPage() {
               <select
                 className="fld"
                 style={{ minHeight: 40 }}
-                value={allSeasons ? ALL_SEASONS : season}
+                value={season}
                 onChange={(e) => setParam({ [QUERY.season]: e.target.value === seasons[0] ? null : e.target.value, [QUERY.matchday]: null })}
               >
-                {view !== "jornadas" && <option value={ALL_SEASONS}>{t(`${P}allSeasons`)}</option>}
                 {seasons.map((s, i) => (
                   <option key={s} value={s}>
                     {i === 0 ? t(`${P}seasonCurrent`, { season: formatSeason(s) }) : formatSeason(s)}
@@ -334,6 +309,7 @@ export function PicksHistoryPage() {
             onMatchday={(m) => setParam({ [QUERY.matchday]: String(m) })}
           />
         )}
+        <HitRateLink section="probablePicks" league={leagueCode} />
       </div>
 
       {view === "proxima" && nextMatchday !== null && (
@@ -354,7 +330,7 @@ export function PicksHistoryPage() {
       )}
       {view === "proxima" && nextInfo === null && <LoadingView label={t(`${P}searchingNext`)} />}
 
-      {history && !allSeasons && !previous && seasons && (
+      {history && !previous && seasons && (
         <p className="f-note" style={{ marginTop: 22 }}>
           {t(`${P}firstSeason`)}
         </p>
@@ -364,7 +340,7 @@ export function PicksHistoryPage() {
         <LoadingView
           label={
             shown.total
-              ? t(allSeasons ? `${P}checkingAll` : `${P}checking`, { done: shown.done, total: shown.total })
+              ? t(`${P}checking`, { done: shown.done, total: shown.total })
               : t("common:loading.matches")
           }
         />
@@ -382,21 +358,6 @@ export function PicksHistoryPage() {
               onStrength={onStrength}
             />
           )}
-          {view === "resumen" && (
-            <>
-              <SeasonSummary
-                results={shown.results}
-                title={
-                  allSeasons
-                    ? t(`${P}allSeasonsTitle`, { from: formatSeason(seasons![seasons!.length - 1]), to: formatSeason(seasons![0]) })
-                    : t(`${P}seasonTitle`, { season: formatSeason(season) })
-                }
-              />
-              {league && <MatchPickSeasons summary={matchPickSummary} season={allSeasons ? null : season} />}
-              <PredictabilityPlot league={leagueCode} />
-            </>
-          )}
-          {view === "equipos" && <TeamRanking results={shown.results} league={leagueCode} />}
         </>
       )}
 

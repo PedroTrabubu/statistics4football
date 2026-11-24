@@ -1,25 +1,13 @@
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import type { MatchPickSummary, PredictabilityBandStats } from "../../api/types";
 import { formatFixed, formatSeason, formatSignedPoints, withPercent } from "../../lib/format";
 import { leagueName } from "../../lib/leagues";
 import { matchPickTotals } from "../../lib/matchPick";
-import {
-  MIN_TEAM_PICKS,
-  rankTeams,
-  strengthLabel,
-  summarizeByStrength,
-  summarizeByTeam,
-  type MatchPicksResult,
-  type PicksSummary,
-  type Strength,
-  type TeamRankKey,
-} from "../../lib/patterns";
+import type { PicksSummary } from "../../lib/patterns";
 import { BAND_LABEL, isCalibratedLeague, predictabilityNote, type Band } from "../../lib/predictability";
 import { separationSentence, TEST_SEASON } from "../../lib/predictabilityText";
 import { usePredictability } from "../../lib/usePredictability";
-import { Corner } from "../s4f/Corner";
-import { Crest } from "../s4f/Crest";
 import { ErrorView, LoadingView } from "../StatusView";
 
 const P = "picks:probablePage.";
@@ -107,62 +95,6 @@ function RateTable({ first, rows }: { first: string; rows: RateRow[] }) {
         </div>
       ))}
     </div>
-  );
-}
-
-function StrengthMeter({ strength }: { strength: Strength }) {
-  return (
-    <span className={`str-m ${strength}`}>
-      <span className="str-bars" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </span>
-      {strengthLabel(strength)}
-    </span>
-  );
-}
-
-/** Acierto de los picks de la temporada (o de todas): total y por fuerza. */
-export function SeasonSummary({ results, title }: { results: MatchPicksResult[]; title: string }) {
-  const { t } = useTranslation();
-  const by = summarizeByStrength(results);
-  const total = by.total;
-  const levels: Strength[] = ["alta", "media", "baja"];
-  return (
-    <section className="vsec" style={{ marginTop: 30 }}>
-      <div className="vsec-h">
-        <h3 className="cond">{title}</h3>
-        <span className="f-note">{t(`${P}summarySub`)}</span>
-      </div>
-      <div className="js-big" style={{ marginTop: 18 }}>
-        {total.rate !== null && <Corner pct={total.rate * 100} size={64} />}
-        <p className="lead2" style={{ marginTop: 0 }}>
-          <Trans
-            i18nKey={`${P}summaryText`}
-            values={{ total: total.total, matches: results.length, hits: total.hits, pct: pct(total.rate), expected: pct(total.expected) }}
-            components={{ bold: <span /> }}
-          />
-          <EdgeText edge={edgeOf(total)} />
-        </p>
-      </div>
-      <RateTable
-        first={t(`${P}column.level`)}
-        rows={[
-          ...levels.map((s) => ({ key: s, label: <StrengthMeter strength={s} />, summary: by[s] })),
-          { key: "total", label: t(`${P}allPicks`), summary: total, total: true },
-        ]}
-      />
-      <p className="rf-leg">
-        <i />
-        {t(`${P}rateLegend`)}
-      </p>
-      {total.undecided > 0 && (
-        <p className="f-note" style={{ marginTop: 8 }}>
-          {t(`${P}undecided`, { count: total.undecided })}
-        </p>
-      )}
-    </section>
   );
 }
 
@@ -372,99 +304,3 @@ export function PredictabilityPlot({ league }: { league: string }) {
   );
 }
 
-/** Sus textos, en picks:probablePage.rankColumn.<clave>. */
-const RANK_COLUMNS: { key: TeamRankKey; text: string }[] = [
-  { key: "alta", text: "high" },
-  { key: "media", text: "medium" },
-  { key: "top", text: "top" },
-];
-
-/** Tabla de aciertos por equipo: el acierto de los picks de su historial, por
- * fuerza; se ordena por la columna elegida y los de pocos picks van al final. */
-export function TeamRanking({ results, league }: { results: MatchPicksResult[]; league: string }) {
-  const { t } = useTranslation();
-  const [sortKey, setSortKey] = useState<TeamRankKey>("top");
-  const ranked = useMemo(() => rankTeams(summarizeByTeam(results), sortKey), [results, sortKey]);
-  const enough = (s: PicksSummary) => s.total >= MIN_TEAM_PICKS;
-  const firstSmall = ranked.findIndex((team) => !enough(team[sortKey]));
-  return (
-    <>
-      <div className="vhead">
-        <h2 className="cond">{t(`${P}ranking.title`)}</h2>
-        <span className="f-note">{t(`${P}teamCount`, { count: ranked.length })}</span>
-      </div>
-      <p className="f-note" style={{ marginTop: 10, maxWidth: 900 }}>
-        {t(`${P}ranking.note`, { n: MIN_TEAM_PICKS })}
-      </p>
-      <div className="tr" role="table">
-        <div className="tr-r tr-h" role="row">
-          <span className="f-note" role="columnheader">
-            #
-          </span>
-          <span className="f-note" role="columnheader" style={{ fontWeight: 700 }}>
-            {t(`${P}ranking.team`)}
-          </span>
-          {RANK_COLUMNS.map(({ key, text }) => (
-            <span key={key} role="columnheader" aria-sort={sortKey === key ? "descending" : "none"}>
-              <button className={sortKey === key ? "tr-sort on" : "tr-sort"} type="button" aria-pressed={sortKey === key} onClick={() => setSortKey(key)}>
-                {t(`${P}rankColumn.${text}.label`)}
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M12 5v14" />
-                  <path d="m19 12-7 7-7-7" />
-                </svg>
-              </button>
-            </span>
-          ))}
-          <span className="f-note" role="columnheader" style={{ textAlign: "right", fontWeight: 700 }} title={t(`${P}ranking.edgeTitle`)}>
-            {t(`${P}ranking.edge`)}
-          </span>
-        </div>
-        {ranked.map((team, i) => (
-          <div key={team.teamId} role="rowgroup" style={{ display: "contents" }}>
-            {i === firstSmall && i > 0 && (
-              <p className="tr-sep">
-                <span className="f-hatch" aria-hidden="true" />
-                {t(`${P}rankSep`, { n: MIN_TEAM_PICKS })}
-              </p>
-            )}
-            <div className={enough(team[sortKey]) ? "tr-r" : "tr-r small"} role="row">
-              <span className="num f-note" role="cell">
-                {i + 1}
-              </span>
-              <span className="f-team" role="cell" style={{ fontSize: 15, fontWeight: 600 }}>
-                <Crest team={team.team} league={league} size={24} />
-                <span className="f-ell">{team.team}</span>
-              </span>
-              {RANK_COLUMNS.map(({ key }) => {
-                const s = team[key];
-                return (
-                  <span
-                    key={key}
-                    className={sortKey === key ? "tr-c on" : "tr-c"}
-                    role="cell"
-                    title={s.total > 0 ? t(`${P}interval`, { low: pct(s.low), high: pct(s.high) }) : undefined}
-                  >
-                    {s.total > 0 ? (
-                      <>
-                        <b>{pct(s.rate)}</b>
-                        <span className="f-note">{t(`${P}hitsOf`, { hits: s.hits, total: s.total })}</span>
-                        <span className="mbar g" aria-hidden="true">
-                          <span style={{ width: `${(s.rate ?? 0) * 100}%` }} />
-                        </span>
-                      </>
-                    ) : (
-                      <span className="f-note">—</span>
-                    )}
-                  </span>
-                );
-              })}
-              <span className="num" role="cell" style={{ textAlign: "right", fontWeight: 700 }}>
-                {signed(edgeOf(team.top))}
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}

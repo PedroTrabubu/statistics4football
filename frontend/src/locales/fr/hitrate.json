@@ -35,6 +35,12 @@
       "title": "Haute probabilité",
       "short": "Haute prob.",
       "intro": "Au plus une sélection par match du modèle de tendances."
+    },
+    "streaks": {
+      "title": "Séries",
+      "short": "Séries",
+      "intro": "Si les séries se sont prolongées au match suivant, par rapport à l'habitude. Avec les deux dernières saisons, quelle que soit celle choisie ci-dessus.",
+      "teams": "Par équipe"
     }
   },
   "models": {
@@ -270,5 +276,8 @@
       "hollow": "Creux : sa marge touche 0, on ne la distingue pas de la chance"
     },
     "maeLeague": "championnat {{value}}"
+  },
+  "picksExtras": {
+    "chooseLeague": "Sélection du match et indice de prévisibilité : choisissez un championnat."
   }
 }

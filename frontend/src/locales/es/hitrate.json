@@ -35,6 +35,12 @@
       "title": "Alta probabilidad",
       "short": "Alta prob.",
       "intro": "Como mucho una selección por partido del modelo de patrones."
+    },
+    "streaks": {
+      "title": "Rachas",
+      "short": "Rachas",
+      "intro": "Si las rachas siguieron en el partido siguiente, frente a lo habitual. Con las dos últimas temporadas, sea cual sea la elegida arriba.",
+      "teams": "Por equipo"
     }
   },
   "models": {
@@ -270,5 +276,8 @@
       "hollow": "Hueco: su margen toca el 0, no se distingue de la suerte"
     },
     "maeLeague": "liga {{value}}"
+  },
+  "picksExtras": {
+    "chooseLeague": "Pick del partido e índice de predecibilidad: elige una liga."
   }
 }

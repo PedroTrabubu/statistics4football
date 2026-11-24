@@ -3,6 +3,10 @@
 /* Lo que se queda fijo al bajar (filtros, pestañas) va justo debajo de la barra superior. */
 .s4f{--sbh:56px}
 .s4f :is(.ac-fb,.fb,.vbar,.snav,.pbar){top:var(--sbh) !important}
+/* Y los saltos a una sección (#…) dejan también la barra superior por encima (.s4f.s4f: las hojas de página cargan después). */
+.s4f.s4f .ac-sec{scroll-margin-top:calc(var(--sbh) + 84px)}
+.s4f.s4f .f-sec{scroll-margin-top:calc(var(--sbh) + 104px)}
+.s4f.s4f [id^="eq-"]{scroll-margin-top:calc(var(--sbh) + 120px)}
 
 /* Barra superior */
 .s4f .sh-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;height:56px;padding:0 24px 0 26px;background:var(--bg);border-bottom:1px solid var(--rule)}
@@ -99,3 +103,6 @@
 .s4f .page-foot :is(.fx-p,.rx,.notes){margin:0 0 6px}
 .s4f .page-foot .notes{padding-top:0;border-top:0}
 .s4f .page-foot .f-note{margin:0}
+/* Enlace discreto a Aciertos, a la derecha de la barra de pestañas (Picks, Alta, Rachas). */
+.s4f .acc-lnk{margin-left:auto;font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;white-space:nowrap}
+.s4f .acc-lnk:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}

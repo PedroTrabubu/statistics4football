@@ -1,14 +1,15 @@
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
-import { getLeagueResults, getLeagueSeasons, getLeagueUpcoming, getLeagues } from "../api/client";
-import type { League, MatchResult, UpcomingMatch } from "../api/types";
+import { getLeagues } from "../api/client";
+import { HitRateLink } from "../components/HitRateLink";
 import { LeagueSwitch } from "../components/LeagueSwitch";
 import { PageHero } from "../components/PageHero";
 import { Corner } from "../components/s4f/Corner";
 import { Crest } from "../components/s4f/Crest";
 import { EmptyView, ErrorView, LoadingView } from "../components/StatusView";
-import { currentLocale, t } from "../i18n";
+import { StreakSearch } from "../components/streaks/StreakStudy";
+import { t } from "../i18n";
 import { formatKickoff, formatLocaleNumber, formatMatchDate, formatSeason, joinParts, parseApiDate, withPercent } from "../lib/format";
 import { leagueName, leagueParam, orderLeagues, parseLeagueParam, useSelectedLeagueCode } from "../lib/leagues";
 import { leagueLogo } from "../lib/logos";
@@ -16,73 +17,31 @@ import { QUERY, ROUTES, matchPath } from "../lib/routes";
 import {
   ALL_CATEGORIES,
   BAD_RUN_CHIP,
-  BOOTSTRAP_SAMPLES,
   CATEGORIES,
   DAYS_AHEAD,
   FALLBACK_MIN_LENGTH,
-  LENGTH_BUCKETS,
   MAX_CHANCE,
   MAX_PER_ENTITY,
-  MIN_CELL_EVENTS,
   MIN_LENGTH,
-  MIN_OWN_SAMPLE,
   REFEREE_CHIP,
-  activeStreaks,
   categoryLabel,
   dayKey,
   dayLabel,
-  isClear,
   matchesChip,
   popularCategories,
   selectStreaks,
   streakText,
-  studyEventsSteps,
-  summarizeStudySteps,
-  summarizeStudyTeams,
   upcomingDays,
   type StreakContext,
   type StreakRow,
   type StreakSort,
   type StudyCell,
   type StudyEvent,
-  type StudyRow,
-  type StudyTeam,
 } from "../lib/streaks";
+import { type LeagueStreaks, loadLeague, pct, type StudyState, useStudy } from "../lib/streakStudy";
 import { matchesSearch } from "../lib/teamSearch";
 import { useApi } from "../lib/useApi";
 import "../styles/s4f-rachas.css";
-
-// --- Datos: precalculados por liga y guardados para la sesion ----------------
-
-interface LeagueStreaks {
-  league: League;
-  seasons: string[];
-  played: MatchResult[];
-  upcoming: UpcomingMatch[];
-  rows: StreakRow[];
-}
-
-/** Las rachas de una liga se recalculan como mucho cada 10 minutos. */
-const CACHE_MS = 10 * 60_000;
-const cache = new Map<number, { at: number; data: Promise<LeagueStreaks> }>();
-
-function loadLeague(league: League): Promise<LeagueStreaks> {
-  const hit = cache.get(league.id);
-  if (hit && Date.now() - hit.at < CACHE_MS) return hit.data;
-  const data = (async () => {
-    const seasons = (await getLeagueSeasons(league.id)).slice(0, 2);
-    const [current, before, upcoming] = await Promise.all([
-      seasons[0] ? getLeagueResults(league.id, seasons[0]) : Promise.resolve([] as MatchResult[]),
-      seasons[1] ? getLeagueResults(league.id, seasons[1]) : Promise.resolve([] as MatchResult[]),
-      getLeagueUpcoming(league.id, DAYS_AHEAD),
-    ]);
-    const played = [...current, ...before];
-    return { league, seasons, played, upcoming, rows: activeStreaks(league.code, played, upcoming) };
-  })();
-  data.catch(() => cache.delete(league.id));
-  cache.set(league.id, { at: Date.now(), data });
-  return data;
-}
 
 // --- Filtros -----------------------------------------------------------------
 
@@ -101,14 +60,11 @@ const CONTEXT_OPTIONS: ContextFilter[] = ["any", "all", "home", "away"];
 /** Filas visibles de golpe; el resto, con "Ver más". */
 const PAGE_SIZE = 60;
 
-/** Pestañas, como en Picks probables: las de ahora y, con el estudio de
- * "¿Se prolongan?", las jugadas, su resumen y por equipo. */
-type View = "next" | "played" | "summary" | "teams";
-const VIEWS: View[] = ["next", "played", "summary", "teams"];
-/** Por debajo de estas rachas, un equipo tiene pocos datos. */
-const LOW_TEAM_EVENTS = 20;
+/** Pestañas: las de ahora y las jugadas (con el estudio de «¿Se prolongan?»;
+ * su resumen y por equipo están en Aciertos, sección 07). */
+type View = "next" | "played";
+const VIEWS: View[] = ["next", "played"];
 
-const pct = (x: number) => withPercent(String(Math.round(x * 100)));
 
 /** Rareza en dos partes: "1 de cada" y "1500" (redondeado a dos cifras). */
 function chanceParts(x: number): { pre: string; n: string } {
@@ -253,13 +209,14 @@ export function StreaksPage() {
             </button>
           ))}
         </div>
+        <HitRateLink section="streaks" league={leagueCode} />
       </div>
 
       {tab !== "next" &&
         (error ? (
           <ErrorView message={t("common:error.api", { error })} />
         ) : data ? (
-          <StudyViews view={tab} data={data} study={study} query={query} onQuery={setQuery} />
+          <StudyViews data={data} study={study} query={query} onQuery={setQuery} />
         ) : (
           <LoadingView label={t("streaks:page.loading")} />
         ))}
@@ -489,21 +446,6 @@ function RarityHelp() {
   );
 }
 
-/** Buscador de equipo o árbitro (solo equipo en la tabla de equipos). */
-function StreakSearch({ value, onChange, teamsOnly = false }: { value: string; onChange: (v: string) => void; teamsOnly?: boolean }) {
-  const { t } = useTranslation();
-  return (
-    <input
-      type="search"
-      className="srch"
-      aria-label={teamsOnly ? t("streaks:search.teamLabel") : t("streaks:search.label")}
-      placeholder={teamsOnly ? t("streaks:search.teamPlaceholder") : t("streaks:search.placeholder")}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-    />
-  );
-}
-
 /** Una racha activa: liga, frase con lo normal en la liga y desde cuándo; los
  * partidos seguidos en cuadritos, la rareza con su barra y el próximo partido. */
 function StreakLine({ row }: { row: StreakRow }) {
@@ -570,83 +512,13 @@ function StreakLine({ row }: { row: StreakRow }) {
 
 // --- ¿Se prolongan? -------------------------------------------------------------
 
-/** Trozos de trabajo de este tiempo como mucho, para no congelar la pagina. */
-const SLICE_MS = 16;
-interface StudyResult {
-  events: StudyEvent[];
-  rows: StudyRow[];
-  teams: StudyTeam[];
-}
-interface StudyState {
-  result: StudyResult | null;
-  progress: number;
-}
-
-const studyCache = new Map<string, StudyResult>();
-
-/** El estudio de las ligas cargadas, por trozos y guardado para la sesion:
- * cada racha que habria salido antes de un partido jugado y si siguio, con su
- * resumen y por equipo. */
-function useStudy(data: LeagueStreaks[], enabled: boolean): StudyState {
-  const key = data.map((d) => `${d.league.id}:${d.played.length}`).join("|");
-  const [state, setState] = useState<{ key: string; progress: number }>({ key: "", progress: 0 });
-
-  useEffect(() => {
-    if (!enabled || studyCache.has(key)) return;
-    let cancelled = false;
-    let timer = 0;
-    const total = data.length + 1;
-    const events: StudyEvent[] = [];
-    let league = 0;
-    let steps: Generator<StudyEvent[]> | null = null;
-    let summary: Generator<void, StudyRow[]> | null = null;
-    const work = () => {
-      if (cancelled) return;
-      const start = performance.now();
-      while (performance.now() - start < SLICE_MS) {
-        if (league < data.length) {
-          steps ??= studyEventsSteps(data[league].played);
-          const step = steps.next();
-          if (step.done) {
-            steps = null;
-            league += 1;
-          } else {
-            events.push(...step.value);
-          }
-          continue;
-        }
-        summary ??= summarizeStudySteps(events);
-        const step = summary.next();
-        if (step.done) {
-          studyCache.set(key, { events, rows: step.value, teams: summarizeStudyTeams(events) });
-          setState({ key, progress: 1 });
-          return;
-        }
-      }
-      setState({ key, progress: league / total });
-      timer = window.setTimeout(work, 0);
-    };
-    timer = window.setTimeout(work, 0);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [key, enabled, data]);
-
-  const cached = studyCache.get(key);
-  if (cached) return { result: cached, progress: 1 };
-  return { result: null, progress: state.key === key ? state.progress : 0 };
-}
-
-/** Jornadas jugadas, resumen o por equipo: lo mismo que "¿Se prolongan?". */
+/** Jornadas jugadas: las rachas de cada partido y si siguieron. */
 function StudyViews({
-  view,
   data,
   study,
   query,
   onQuery,
 }: {
-  view: Exclude<View, "next">;
   data: LeagueStreaks[];
   study: StudyState;
   query: string;
@@ -657,15 +529,7 @@ function StudyViews({
   if (!result) {
     return <LoadingView label={t("streaks:study.loading", { pct: withPercent(String(Math.round(progress * 100))) })} />;
   }
-  if (view === "played") return <PlayedView events={result.events} data={data} query={query} onQuery={onQuery} />;
-  if (view === "teams") return <TeamsView teams={result.teams} query={query} onQuery={onQuery} />;
-  return <StudySummary rows={result.rows} data={data} />;
-}
-
-/** "Calculado con datos anteriores", junto a lo que lo es. */
-function PriorDataTag() {
-  const { t } = useTranslation();
-  return <span className="tag">{t("streaks:played.tag")}</span>;
+  return <PlayedView events={result.events} data={data} query={query} onQuery={onQuery} />;
 }
 
 const Arrow = ({ back }: { back?: boolean }) => (
@@ -751,7 +615,6 @@ function PlayedView({
   return (
     <>
       <p className="f-note" style={{ marginTop: 26, maxWidth: 900 }}>
-        <PriorDataTag />
         {t("streaks:played.note", { min: MIN_LENGTH })}
       </p>
       <div className="ctl" style={{ marginTop: 18 }}>
@@ -908,211 +771,5 @@ function PlayedView({
         </div>
       )}
     </>
-  );
-}
-
-/** ¿Se prolongan? Por mercado, frente a la liga y frente al propio equipo, y
- * por longitud frente a la liga. */
-function StudySummary({ rows, data }: { rows: StudyRow[]; data: LeagueStreaks[] }) {
-  const { t } = useTranslation();
-  const seasons = [...new Set(data.flatMap((d) => d.seasons))].sort().map(formatSeason).join(t("common:listAnd"));
-  const leagues = data.map((d) => leagueName(d.league.code)).join(", ");
-
-  const cells = rows.flatMap((r) => LENGTH_BUCKETS.map((b) => r.cells[b]).filter((c): c is StudyCell => c !== null));
-  const above = cells.filter((c) => isClear(c) && c.diff > 0).length;
-  const below = cells.filter((c) => isClear(c) && c.diff < 0).length;
-  const rowClass = (row: StudyRow) => (row.category === ALL_CATEGORIES ? "st-r tot" : "st-r");
-
-  return (
-    <section className="vsec" style={{ marginTop: 30 }}>
-      <div className="vsec-h">
-        <h3 className="cond">{t("streaks:study.title")}</h3>
-        <span className="f-note">{t("streaks:study.sub", { min: MIN_LENGTH })}</span>
-      </div>
-      <p className="f-note" style={{ marginTop: 12, maxWidth: 960 }}>
-        <PriorDataTag />
-        {t("streaks:study.method", { seasons, leagues, min: MIN_LENGTH, samples: BOOTSTRAP_SAMPLES, minEvents: MIN_CELL_EVENTS })}{" "}
-        {t("streaks:study.ownNote", { min: MIN_OWN_SAMPLE })}
-      </p>
-      {rows.length === 0 ? (
-        <EmptyView message={t("streaks:study.empty")} />
-      ) : (
-        <>
-          <p className="lead2" style={{ fontWeight: 600 }}>
-            {above === 0 && below === 0
-              ? t("streaks:study.verdictNone")
-              : below
-                ? t("streaks:study.verdictAboveBelow", { above, cells: cells.length, below })
-                : t("streaks:study.verdictAbove", { above, cells: cells.length })}
-          </p>
-          <h4 className="cond" style={{ marginTop: 26, fontSize: 26 }}>
-            {t("streaks:study.byMarket")}
-          </h4>
-          <div className="stt" role="table" aria-label={t("streaks:study.byMarket")} style={{ "--nc": 2 } as CSSProperties}>
-            <div className="st-r st-h" role="row">
-              <span role="columnheader">{t("streaks:study.market")}</span>
-              <span role="columnheader">{t("streaks:study.vsLeague")}</span>
-              <span role="columnheader">{t("streaks:study.vsOwn")}</span>
-            </div>
-            {rows.map((row) => (
-              <div key={row.category} className={rowClass(row)} role="row">
-                <span role="rowheader">{categoryLabel(row.category)}</span>
-                <StudyCellView cell={row.league} />
-                <StudyCellView cell={row.own} />
-              </div>
-            ))}
-          </div>
-          <h4 className="cond" style={{ marginTop: 34, fontSize: 26 }}>
-            {t("streaks:study.byLength")}
-          </h4>
-          <div className="stt" role="table" aria-label={t("streaks:study.byLength")} style={{ "--nc": 3 } as CSSProperties}>
-            <div className="st-r st-h" role="row">
-              <span role="columnheader">{t("streaks:study.market")}</span>
-              {LENGTH_BUCKETS.map((b) => (
-                <span key={b} role="columnheader">
-                  {t("streaks:study.bucket", { n: b })}
-                </span>
-              ))}
-            </div>
-            {rows.map((row) => (
-              <div key={row.category} className={rowClass(row)} role="row">
-                <span role="rowheader">{categoryLabel(row.category)}</span>
-                {LENGTH_BUCKETS.map((b) => (
-                  <StudyCellView key={b} cell={row.cells[b]} />
-                ))}
-              </div>
-            ))}
-          </div>
-          <p className="rf-leg">
-            <i />
-            {t("streaks:study.legend")}
-          </p>
-        </>
-      )}
-    </section>
-  );
-}
-
-type TeamSort = "team" | "events" | "rate" | "own";
-
-/** Por equipo: cuántas de sus rachas siguieron, frente a lo habitual en la
- * liga y en el propio equipo. En orden alfabético; equipo, rachas, siguieron
- * y lo habitual del equipo ordenan (otra vez, al revés). */
-function TeamsView({ teams, query, onQuery }: { teams: StudyTeam[]; query: string; onQuery: (v: string) => void }) {
-  const { t } = useTranslation();
-  const [sort, setSort] = useState<{ key: TeamSort; desc: boolean }>({ key: "team", desc: false });
-  const byName = (a: StudyTeam, b: StudyTeam) => a.team.localeCompare(b.team, currentLocale());
-  const value = (r: StudyTeam) => (sort.key === "events" ? r.events : sort.key === "rate" ? r.rate : (r.own ?? -1));
-  const rows = teams
-    .filter((r) => matchesSearch(r.team, query))
-    .sort((a, b) => {
-      const c = sort.key === "team" ? byName(a, b) : value(a) - value(b) || byName(a, b);
-      return sort.desc ? -c : c;
-    });
-  // Lo numérico, de mayor a menor al pulsarlo por primera vez.
-  const sortBy = (key: TeamSort) => setSort((s) => (s.key === key ? { key, desc: !s.desc } : { key, desc: key !== "team" }));
-  const header = (key: TeamSort, label: string) => (
-    <span role="columnheader" aria-sort={sort.key === key ? (sort.desc ? "descending" : "ascending") : "none"}>
-      <button type="button" className={sort.key === key ? "ts on" : "ts"} aria-pressed={sort.key === key} onClick={() => sortBy(key)}>
-        {label}
-        {sort.key === key && (sort.desc ? " ▼" : " ▲")}
-      </button>
-    </span>
-  );
-  if (teams.length === 0) return <EmptyView message={t("streaks:teams.empty")} />;
-  return (
-    <>
-      <p className="f-note" style={{ marginTop: 26, maxWidth: 900 }}>
-        <PriorDataTag />
-        {t("streaks:teams.note", { n: LOW_TEAM_EVENTS })}
-      </p>
-      <div className="ctl" style={{ marginTop: 18 }}>
-        <StreakSearch value={query} onChange={onQuery} teamsOnly />
-        <span className="f-note">{t("streaks:teams.count", { count: rows.length })}</span>
-      </div>
-      {rows.length === 0 ? (
-        <p className="pm-empty" style={{ marginTop: 18 }}>
-          {t("streaks:search.emptyTeams", { query: query.trim() })}
-        </p>
-      ) : (
-        <>
-          <div className="bk" role="table" aria-label={t("streaks:teams.caption")}>
-            <div className="tt-r bk-h" role="row">
-              {header("team", t("streaks:teams.column.team"))}
-              {header("events", t("streaks:teams.column.events"))}
-              {header("rate", t("streaks:teams.column.rate"))}
-              <span role="columnheader">{t("streaks:teams.column.league")}</span>
-              {header("own", t("streaks:teams.column.own"))}
-            </div>
-            {rows.map((r) => (
-              <div key={r.teamId} className={r.events < LOW_TEAM_EVENTS ? "tt-r small" : "tt-r"} role="row">
-                <span className="bk-l" role="rowheader">
-                  <Crest team={r.team} league={r.league} size={24} />
-                  <span className="f-ell">{r.team}</span>
-                </span>
-                <span className="num" role="cell">
-                  {formatLocaleNumber(r.events)}
-                  {r.events < LOW_TEAM_EVENTS && <span className="f-note"> · {t("streaks:teams.lowSample")}</span>}
-                </span>
-                <span className="tt-rate" role="cell">
-                  <span className="mbar g" aria-hidden="true">
-                    <span style={{ width: `${r.rate * 100}%` }} />
-                    <i style={{ left: `${r.expected * 100}%` }} />
-                  </span>
-                  <span className="num">
-                    <b>{pct(r.rate)}</b>{" "}
-                    <span className="f-note">
-                      ({r.hits}/{r.events})
-                    </span>
-                  </span>
-                </span>
-                <span className="num" role="cell">
-                  {pct(r.expected)}
-                </span>
-                <span className="num" role="cell">
-                  {r.own === null ? "—" : pct(r.own)}
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="rf-leg">
-            <i />
-            {t("streaks:teams.legend", { n: LOW_TEAM_EVENTS })}
-          </p>
-        </>
-      )}
-    </>
-  );
-}
-
-const pp = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(Math.round(x * 100))}`;
-
-/** Una casilla del estudio: cuántas siguieron frente a lo habitual, con su
- * barra, y la diferencia con su intervalo (en gris si no es clara). */
-function StudyCellView({ cell }: { cell: StudyCell | null }) {
-  const { t } = useTranslation();
-  if (!cell) {
-    return (
-      <span className="stc" role="cell">
-        <span className="f-note" style={{ textAlign: "left" }}>
-          —
-        </span>
-      </span>
-    );
-  }
-  const clear = isClear(cell);
-  const diff = { diff: pp(cell.diff), low: pp(cell.low), high: pp(cell.high) };
-  return (
-    <span className="stc" role="cell">
-      <b>{pct(cell.rate)}</b>
-      <span>
-        {t("streaks:study.versus", { expected: pct(cell.expected) })} · {t("streaks:page.count", { count: cell.events })}
-      </span>
-      <span className="mbar g" aria-hidden="true">
-        <span style={{ width: `${cell.rate * 100}%` }} />
-        <i style={{ left: `${cell.expected * 100}%` }} />
-      </span>
-      <span className={clear ? "dd" : "dd unc"}>{t(clear ? "streaks:study.diff" : "streaks:study.diffUnclear", diff)}</span>
-    </span>
   );
 }

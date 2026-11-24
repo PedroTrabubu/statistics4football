@@ -1,7 +1,7 @@
-import { Fragment, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { Link, useSearchParams } from "react-router-dom";
-import { getHitRateIndex, getHitRateSlice, getHitRateTeam, getLeagues } from "../api/client";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { getHitRateIndex, getHitRateSlice, getHitRateTeam, getLeagues, getMatchPickSummary } from "../api/client";
 import type {
   HitRateCell,
   HitRateGroup,
@@ -10,9 +10,14 @@ import type {
   HitRateModelSlice,
   HitRateSlice,
   HitRateTeamMatch,
+  League,
+  MatchPickSummary,
 } from "../api/types";
 import { LeagueSwitch } from "../components/LeagueSwitch";
+import { MarginChart } from "../components/highProbability/MarginChart";
 import { PageHero } from "../components/PageHero";
+import { MatchPickSeasons, PredictabilityPlot } from "../components/picks/PicksSeason";
+import { StreakStudySection } from "../components/streaks/StreakStudy";
 import { Corner } from "../components/s4f/Corner";
 import { Crest } from "../components/s4f/Crest";
 import { EmptyView, ErrorView, LoadingView } from "../components/StatusView";
@@ -43,6 +48,8 @@ const SECTIONS: { key: string; models: HitRateModelKey[] }[] = [
   { key: "cornerDuel", models: ["corner_duel"] },
   { key: "probablePicks", models: ["probable_picks"] },
   { key: "highProbability", models: ["high_probability"] },
+  // Sin modelo propio: el estudio de «¿Se prolongan las rachas?» (antes en Rachas).
+  { key: "streaks", models: [] },
 ];
 
 /** Etiqueta del "tipo" de cada modelo: tramo de la doble oportunidad, mercado
@@ -218,6 +225,36 @@ export function HitRatePage() {
   const setLeague = (code: string | null) => setParam(QUERY.league, code === null ? null : leagueParam({ code }));
   const setSeason = (value: string) => setParam(QUERY.season, value === defaultSeason ? null : value);
 
+  // La liga elegida y, para las rachas, la elegida o todas.
+  const leagueObj = allLeagues?.find((l) => l.code === league) ?? null;
+  const streakLeagues = useMemo(() => (allLeagues ? (leagueObj ? [leagueObj] : orderLeagues(allLeagues)) : null), [allLeagues, leagueObj]);
+
+  // Al llegar desde otra página con #sección (p. ej. «Ver aciertos» de Picks),
+  // bajar a ella cuando haya datos; solo una vez por enlace.
+  const { hash } = useLocation();
+  const scrolledTo = useRef("");
+  const ready = Boolean(slice.data);
+  useEffect(() => {
+    if (!hash || !ready || scrolledTo.current === hash) return;
+    // Lo de encima termina de cargar después y empuja la sección: se vuelve a
+    // bajar unas veces mientras se asienta, salvo que el usuario ya se mueva.
+    // Hecho (no se repite) al acabar o en cuanto el usuario se mueve.
+    let stopped = false;
+    const stop = () => {
+      stopped = true;
+      scrolledTo.current = hash;
+    };
+    const go = () => !stopped && document.getElementById(hash.slice(1))?.scrollIntoView();
+    const timers = [0, 400, 1000, 2000, 3500].map((ms) => window.setTimeout(go, ms));
+    timers.push(window.setTimeout(stop, 3600));
+    const events = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+    events.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      events.forEach((e) => window.removeEventListener(e, stop));
+    };
+  }, [hash, ready]);
+
   const nav = [
     { id: WHERE_ID, label: t("hitrate:where.short"), title: t("hitrate:where.title") },
     ...SECTIONS.map((s) => ({ id: sectionId(s.key), label: t(`hitrate:sections.${s.key}.short`), title: t(`hitrate:sections.${s.key}.title`) })),
@@ -321,6 +358,10 @@ export function HitRatePage() {
                       current={season === ALL_PARAM ? current : null}
                     />
                   ))}
+                  {/* Lo que antes estaba en el Resumen de cada página. */}
+                  {section.key === "probablePicks" && <PicksExtras league={leagueObj} season={season} />}
+                  {section.key === "highProbability" && <MarginChart leagues={allLeagues?.filter((l) => l.high_probability) ?? null} />}
+                  {section.key === "streaks" && <StreakStudySection leagues={streakLeagues} />}
                 </section>
               ))}
             </>
@@ -344,6 +385,20 @@ export function HitRatePage() {
         </>
       )}
     </div>
+  );
+}
+
+/** 05 Picks: el pick del partido por temporada y la predecibilidad, que van por
+ * liga (con «Todas», una línea para elegir una). */
+function PicksExtras({ league, season }: { league: League | null; season: string }) {
+  const { t } = useTranslation();
+  const summary = useApi<MatchPickSummary | null>(() => (league ? getMatchPickSummary(league.id) : Promise.resolve(null)), [league?.id]);
+  if (!league) return <p className="ac-note" style={{ marginTop: 24 }}>{t("hitrate:picksExtras.chooseLeague")}</p>;
+  return (
+    <>
+      <MatchPickSeasons summary={summary} season={season === ALL_PARAM ? null : season} />
+      <PredictabilityPlot league={league.code} />
+    </>
   );
 }
 

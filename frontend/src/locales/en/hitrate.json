@@ -35,6 +35,12 @@
       "title": "High probability",
       "short": "High prob.",
       "intro": "At most one selection per match from the pattern model."
+    },
+    "streaks": {
+      "title": "Streaks",
+      "short": "Streaks",
+      "intro": "Whether streaks carried on into the next match, compared with the usual rate. Uses the last two seasons, whatever season is chosen above.",
+      "teams": "By team"
     }
   },
   "models": {
@@ -270,5 +276,8 @@
       "hollow": "Hollow: its range touches 0, can’t be told apart from luck"
     },
     "maeLeague": "league {{value}}"
+  },
+  "picksExtras": {
+    "chooseLeague": "Pick of the match and predictability index: choose a league."
   }
 }

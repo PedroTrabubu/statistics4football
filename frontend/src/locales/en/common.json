@@ -106,5 +106,6 @@
     "rel": "Relegation",
     "up": "Promotion",
     "po": "Promotion play-off"
-  }
+  },
+  "seeHitRate": "See hit rate →"
 }

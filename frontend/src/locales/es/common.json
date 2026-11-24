@@ -106,5 +106,6 @@
     "rel": "Descenso",
     "up": "Ascenso",
     "po": "Promoción de ascenso"
-  }
+  },
+  "seeHitRate": "Ver aciertos →"
 }
