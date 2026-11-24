@@ -22,7 +22,7 @@
   "tabUpcoming": "À venir",
   "tabHistory": "Historique",
   "loading": "Chargement des sélections...",
-  "emptyHighProbability": "Aucune sélection à haute probabilité pour les prochains matchs pour le moment. Elles apparaissent quand les bookmakers publient leurs cotes, généralement quelques jours avant chaque journée, et seulement pour les matchs où le modèle voit une sélection très probable.",
+  "emptyHighProbability": "Aucune sélection pour les prochains matchs. Elles apparaissent quand les bookmakers publient leurs cotes, quelques jours avant chaque journée.",
   "seeHistory": "Voir le bilan des précédentes →",
   "dayCount_one": "{{count}} sélection",
   "dayCount_many": "{{count}} sélections",
@@ -41,12 +41,10 @@
   "history": {
     "loading": "Chargement de l'historique...",
     "empty": "Pas encore de sélections réglées sur des matchs déjà joués pour ce filtre.",
-    "listTitle": "Sélections déjà jouées",
     "modelShort": "Modèle",
     "marketShort": "Marché",
     "tile": {
       "hitRate": "Réussite",
-      "marketExpected": "Le marché attendait",
       "margin": "Marge sur le marché",
       "wonLost": "Gagnées / perdues"
     },
@@ -75,11 +73,9 @@
   "leadShort": "Au plus une par match : celle que le modèle voit plus probable que le marché.",
   "kicker": "{{league}} · {{period}}",
   "hero": {
-    "marketSub": "Le marché attendait {{pct}}",
-    "wonLostSub": "Sélections avec un résultat"
+    "marketSub": "Le marché attendait {{pct}}"
   },
   "next": {
-    "title": "Prochaines sélections",
     "legend": "Trait : ce qu’attendait le marché. Barre : la probabilité du modèle.",
     "aria": "{{home}} contre {{away}}. Voir la fiche"
   },

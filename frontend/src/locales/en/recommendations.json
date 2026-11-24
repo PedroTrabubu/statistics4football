@@ -22,7 +22,7 @@
   "tabUpcoming": "Upcoming",
   "tabHistory": "History",
   "loading": "Loading selections...",
-  "emptyHighProbability": "There are no high-probability selections for the upcoming matches right now. They show up once bookmakers publish their odds, usually a few days before each matchday, and only in matches where the model sees a very likely selection.",
+  "emptyHighProbability": "No selections for the upcoming matches yet. They appear once bookmakers publish their odds, a few days before each matchday.",
   "seeHistory": "See how the previous ones did →",
   "dayCount_one": "{{count}} selection",
   "dayCount_other": "{{count}} selections",
@@ -40,12 +40,10 @@
   "history": {
     "loading": "Loading history...",
     "empty": "No settled selections yet on matches already played for this filter.",
-    "listTitle": "Selections already played",
     "modelShort": "Model",
     "marketShort": "Market",
     "tile": {
       "hitRate": "Hit rate",
-      "marketExpected": "Market expected",
       "margin": "Margin over market",
       "wonLost": "Won / lost"
     },
@@ -74,11 +72,9 @@
   "leadShort": "At most one per match: the one the model sees as more likely than the market does.",
   "kicker": "{{league}} · {{period}}",
   "hero": {
-    "marketSub": "The market expected {{pct}}",
-    "wonLostSub": "Selections with a result"
+    "marketSub": "The market expected {{pct}}"
   },
   "next": {
-    "title": "Upcoming selections",
     "legend": "Tick: what the market expected. Bar: the model’s probability.",
     "aria": "{{home}} v {{away}}. See the match page"
   },

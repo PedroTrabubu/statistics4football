@@ -271,7 +271,7 @@ export function PicksHistoryPage() {
   return (
     <div>
       <PageHero
-        title={t(`${P}title`)}
+        title={t("nav:probablePicks")}
         bare
         aside={
           check.results && season ? (
@@ -596,7 +596,7 @@ function NextMatchday({
             ? t(`${P}nextTitleSeveral`, { list: matchdays.slice(0, -1).join(", "), last: matchdays[matchdays.length - 1] })
             : t(`${P}nextTitle`, { n: matchday })}
         </h2>
-        <span className="f-note">{joinParts(range, t(`${P}nextNote`))}</span>
+        {range && <span className="f-note">{range}</span>}
       </div>
       <div className="ctl">
         <span className="ctl-l">{t(`${P}dayLabel`)}</span>
@@ -636,23 +636,8 @@ function NextMatchday({
         <>
           <div className="ctl">
             <span className="ctl-l">{t(`${P}strengthLabel`)}</span>
+            {/* Sin frase de resumen: los botones ya llevan cuántos picks hay de cada fuerza. */}
             <StrengthSeg counts={counts} value={strength} onChange={onStrength} />
-            {ofDay.length > 0 && (
-              <p style={{ fontSize: 15 }}>
-                <Trans
-                  i18nKey={day !== null ? `${P}nextSummaryDay` : `${P}nextSummary`}
-                  count={ofDay.length}
-                  values={{
-                    picks: picks.length,
-                    picksWord: t(`${P}picksWord`, { count: picks.length }),
-                    high: counts.alta,
-                    medium: counts.media,
-                    low: counts.baja,
-                  }}
-                  components={{ bold: <span className="fw" /> }}
-                />
-              </p>
-            )}
           </div>
           {strength !== null && hidden > 0 && (
             <p className="f-note" style={{ marginTop: 10 }}>

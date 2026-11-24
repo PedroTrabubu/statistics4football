@@ -93,3 +93,9 @@
 @media (prefers-reduced-motion:reduce){
 .s4f .sh,.s4f .sh-side{transition:none}
 }
+/* Pie de cada página: explicaciones plegadas (cómo elige, qué es la rareza…) y avisos pequeños. */
+.s4f .page-foot{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:48px}
+.s4f .page-foot .fx{margin-top:0;font-size:13px}
+.s4f .page-foot :is(.fx-p,.rx,.notes){margin:0 0 6px}
+.s4f .page-foot .notes{padding-top:0;border-top:0}
+.s4f .page-foot .f-note{margin:0}

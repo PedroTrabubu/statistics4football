@@ -137,7 +137,7 @@
   "where": {
     "title": "Où ils réussissent le plus",
     "short": "Championnats et équipes",
-    "intro": "Pour la saison choisie ci-dessus. La réussite montre où il est facile d'avoir raison ; l'avantage, où le modèle apporte quelque chose par rapport à sa référence.",
+    "intro": "La réussite montre où il est facile d'avoir raison ; l'avantage, où le modèle apporte quelque chose par rapport à sa référence.",
     "noValue": "Qu'un modèle réussisse souvent sur un championnat ou une équipe ne veut pas dire qu'il y a de la valeur à parier : le marché l'intègre déjà.",
     "model": {
       "result_1x2": "1X2",
@@ -165,14 +165,12 @@
   },
   "overview": {
     "title": "Taux de réussite de chaque modèle",
-    "intro": "À quel point chaque modèle a eu raison pour le championnat et la saison choisis ci-dessus. Touchez une carte pour voir le détail.",
     "current": "Cette saison ({{season}}) : {{rate}}",
     "matches": "{{n}} matchs",
     "how": "Comment ça marche",
     "moreInGlossary": "Plus dans le glossaire",
     "reference": "{{label}} : {{base}}"
   },
-  "glossaryLink": "Que signifie chaque chiffre ? Nous l'expliquons dans le <glossary>glossaire</glossary>.",
   "teams": {
     "title": "Équipes",
     "model": "Modèle",

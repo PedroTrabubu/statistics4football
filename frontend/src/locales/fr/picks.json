@@ -545,7 +545,6 @@
     "low": "Faible"
   },
   "probablePage": {
-    "title": "Sélections très probables",
     "lead": "Ce que chaque équipe répète le plus, confronté à son adversaire : jusqu'à 6 sélections par match. Celles de la prochaine journée et, pour les matchs déjà joués, celles affichées avant chaque match et si elles se sont réalisées.",
     "viewLabel": "Vue",
     "view": {
@@ -582,16 +581,9 @@
     "matchCount_other": "{{count}} matchs",
     "nextSeveral": "Prochaines journées : {{list}} et {{last}}",
     "nextOne": "Prochaine journée : journée {{n}}",
-    "nextNote": "Calculées avec tout ce qui a été joué jusqu'à aujourd'hui. Une fois les matchs joués, ils apparaîtront plus bas avec leur résultat.",
     "calculatingNext": "Calcul des sélections de la prochaine journée...",
     "noPendingMatches": "Aucun match à venir dans ce championnat.",
     "noMatchesDay": "Aucun match ce jour-là.",
-    "nextSummary_one": "<bold>{{count}}</bold> match à venir, <bold>{{picks}}</bold> {{picksWord}} : {{high}} de force élevée, {{medium}} de force moyenne et {{low}} de force faible.",
-    "nextSummary_many": "<bold>{{count}}</bold> matchs à venir, <bold>{{picks}}</bold> {{picksWord}} : {{high}} de force élevée, {{medium}} de force moyenne et {{low}} de force faible.",
-    "nextSummary_other": "<bold>{{count}}</bold> matchs à venir, <bold>{{picks}}</bold> {{picksWord}} : {{high}} de force élevée, {{medium}} de force moyenne et {{low}} de force faible.",
-    "nextSummaryDay_one": "<bold>{{count}}</bold> match à venir ce jour-là, <bold>{{picks}}</bold> {{picksWord}} : {{high}} de force élevée, {{medium}} de force moyenne et {{low}} de force faible.",
-    "nextSummaryDay_many": "<bold>{{count}}</bold> matchs à venir ce jour-là, <bold>{{picks}}</bold> {{picksWord}} : {{high}} de force élevée, {{medium}} de force moyenne et {{low}} de force faible.",
-    "nextSummaryDay_other": "<bold>{{count}}</bold> matchs à venir ce jour-là, <bold>{{picks}}</bold> {{picksWord}} : {{high}} de force élevée, {{medium}} de force moyenne et {{low}} de force faible.",
     "hiddenNext": {
       "high_one": "{{count}} match n'a pas de sélection de force élevée.",
       "high_many": "{{count}} matchs n'ont pas de sélection de force élevée.",
@@ -705,9 +697,6 @@
     },
     "checkedEvidence": "<team>{{team}}</team> · <rate>{{hits}} sur {{total}} ({{pct}})</rate>",
     "checkedLeague": "championnat {{pct}}",
-    "picksWord_one": "sélection",
-    "picksWord_many": "sélections",
-    "picksWord_other": "sélections",
     "leadShort": "Jusqu’à 6 sélections par match : ce que chaque équipe répète le plus, face à son adversaire.",
     "kicker": "{{league}} · Saison {{season}}",
     "kickerAll": "{{league}} · Toutes les saisons",

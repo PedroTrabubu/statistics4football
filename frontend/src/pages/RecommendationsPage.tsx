@@ -136,23 +136,9 @@ export function RecommendationsPage() {
         title={t("nav:highProbability")}
         bare
         aside={summary && summary.total > 0 && summary.hit_rate !== null ? <HeroFigures summary={summary} /> : undefined}
-      >
-        <div className="hn-x">
-          <button className="fx" type="button" aria-expanded={rule} onClick={() => setRule((v) => !v)}>
-            {t(`${R}rule.more`)}
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
-          {rule && (
-            <p className="fx-p">
-              <Trans i18nKey={`${R}intro.highProbability`} components={{ bold: <b /> }} />
-            </p>
-          )}
-        </div>
-      </PageHero>
+      />
 
-      <LeagueSwitch leagues={leagues} value={leagueCode} onChange={setLeagueCode} allowAll aside={pending ? <p className="f-note">{pending}</p> : undefined} />
+      <LeagueSwitch leagues={leagues} value={leagueCode} onChange={setLeagueCode} allowAll />
 
       <div ref={anchor} aria-hidden="true" style={{ height: 20 }} />
       <div className="vbar">
@@ -172,13 +158,28 @@ export function RecommendationsPage() {
           <HighProbabilityHistory leagueId={leagueId} allLeagues={leagueCode === null} view={tab} />
         ))}
 
-      <MarginChart leagues={leagues} />
+      {tab === "resumen" && <MarginChart leagues={leagues} />}
+
+      <div className="page-foot">
+        <button className="fx" type="button" aria-expanded={rule} onClick={() => setRule((v) => !v)}>
+          {t(`${R}rule.more`)}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        {rule && (
+          <p className="fx-p">
+            <Trans i18nKey={`${R}intro.highProbability`} components={{ bold: <b /> }} />
+          </p>
+        )}
+        {pending && <p className="f-note">{pending}</p>}
+      </div>
     </div>
   );
 }
 
 /** Cifras de la cabecera: acierto (con su córner) frente a lo que esperaba el
- * mercado, el margen y las acertadas / falladas. */
+ * mercado, el margen y las acertadas / falladas (el intervalo, en Resumen). */
 function HeroFigures({ summary }: { summary: RecommendationHistorySummary }) {
   const { t } = useTranslation();
   const margin = marginOf(summary);
@@ -201,7 +202,6 @@ function HeroFigures({ summary }: { summary: RecommendationHistorySummary }) {
           <span className="hn-v">
             <b className="cond num">{pts(margin)}</b>
             <span className="hn-l">{t(`${R}history.tile.margin`)}</span>
-            <span className="hn-s">{ciText(summary)}</span>
           </span>
         </div>
       )}
@@ -211,7 +211,6 @@ function HeroFigures({ summary }: { summary: RecommendationHistorySummary }) {
             {summary.won} / {summary.lost}
           </b>
           <span className="hn-l">{t(`${R}history.tile.wonLost`)}</span>
-          <span className="hn-s">{t(`${R}hero.wonLostSub`)}</span>
         </span>
       </div>
     </div>
@@ -365,10 +364,9 @@ function UpcomingHighProbability({ leagueId, onShowHistory }: { leagueId: number
   if (!recommendations || recommendations.length === 0) {
     return (
       <>
-        <div className="vhead">
-          <h2 className="cond">{t(`${R}next.title`)}</h2>
-        </div>
-        <p className="lead2">{t(`${R}emptyHighProbability`)}</p>
+        <p className="lead2" style={{ marginTop: 24 }}>
+          {t(`${R}emptyHighProbability`)}
+        </p>
         <button className="fx" type="button" onClick={onShowHistory}>
           {t(`${R}seeHistory`)}
         </button>
@@ -383,13 +381,8 @@ function UpcomingHighProbability({ leagueId, onShowHistory }: { leagueId: number
   const shown = day === null ? sorted : sorted.filter((rec) => dayOf(rec.date) === day);
   const days = upcomingDays();
   const count = (n: number) => t(`${R}dayCount`, { count: n });
-  const withRecs = days.map((key, i) => ({ key, label: dayLabel(key, i) })).filter((d) => counts[d.key]);
   return (
     <>
-      <div className="vhead">
-        <h2 className="cond">{t(`${R}next.title`)}</h2>
-        <span className="f-note">{joinParts(count(sorted.length), withRecs.map((d) => `${d.label.name} ${d.label.date}`).join(", "))}</span>
-      </div>
       <div className="ctl">
         <span className="ctl-l">{t("common:dayTabs.label")}</span>
         <div className="dseg" role="group" aria-label={t("common:dayTabs.label")}>
@@ -508,9 +501,6 @@ function HighProbabilityHistory({ leagueId, allLeagues, view }: { leagueId: numb
   if (error) return <ErrorView message={t("common:error.api", { error })} />;
   if (!data || data.summary.total === 0) return <EmptyView message={t(`${R}history.empty`)} />;
 
-  const { summary } = data;
-  const margin = marginOf(summary);
-
   if (view === "jornadas") return <PlayedGroups items={data.items} allLeagues={allLeagues} />;
 
   if (view === "equipos") {
@@ -527,43 +517,10 @@ function HighProbabilityHistory({ leagueId, allLeagues, view }: { leagueId: numb
     );
   }
 
-  const decided = summary.won + summary.lost;
+  // Las cifras (acierto, mercado, margen, acertadas) ya van en la cabecera.
   return (
     <>
-      <div className="tl">
-        <div>
-          <span className="tl-k">{t(`${R}history.tile.hitRate`)}</span>
-          <span className="tl-v">
-            {summary.hit_rate !== null && <Corner pct={summary.hit_rate} size={44} />}
-            {apiPct(summary.hit_rate)}
-          </span>
-        </div>
-        <div>
-          <span className="tl-k">{t(`${R}history.tile.marketExpected`)}</span>
-          <span className="tl-v" style={{ color: "var(--ink2)" }}>
-            {apiPct(summary.market_expected_hit_rate)}
-          </span>
-        </div>
-        <div>
-          <span className="tl-k">{t(`${R}history.tile.margin`)}</span>
-          <span className="tl-v">{margin !== null ? pts(margin) : "—"}</span>
-          <span className="tl-s">{ciText(summary)}</span>
-        </div>
-        <div>
-          <span className="tl-k">{t(`${R}history.tile.wonLost`)}</span>
-          <span className="tl-v">
-            <span className="won">{summary.won}</span>
-            <span style={{ color: "var(--muted)", fontSize: "0.6em" }}>/</span>
-            <span className="lost">{summary.lost}</span>
-          </span>
-          {decided > 0 && (
-            <span className="wl" aria-hidden="true">
-              <span style={{ width: `${(summary.won / decided) * 100}%` }} />
-            </span>
-          )}
-        </div>
-      </div>
-      <p className="f-note" style={{ marginTop: 14, maxWidth: 900 }}>
+      <p className="f-note" style={{ marginTop: 20, maxWidth: 900 }}>
         <Trans i18nKey={`${R}history.note.highProbability`} components={{ bold: <b style={{ color: "var(--ink)" }} /> }} />
       </p>
 
@@ -617,10 +574,9 @@ function PlayedGroups({ items, allLeagues }: { items: RecommendationHistoryItem[
   groups.sort((a, b) => b.season.localeCompare(a.season) || b.matchday - a.matchday || a.league.localeCompare(b.league));
   return (
     <>
-      <div className="vhead">
-        <h2 className="cond">{t(`${R}history.listTitle`)}</h2>
-        <span className="f-note">{t(`${R}played.note`, { count: items.length })}</span>
-      </div>
+      <p className="f-note" style={{ marginTop: 18 }}>
+        {t(`${R}played.note`, { count: items.length })}
+      </p>
       {groups.map((g) => {
         const won = g.rows.filter((r) => r.outcome === "won").length;
         const total = g.rows.filter((r) => r.outcome !== "pending").length;

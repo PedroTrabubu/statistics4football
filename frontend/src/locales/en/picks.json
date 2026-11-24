@@ -520,7 +520,6 @@
     "low": "Low"
   },
   "probablePage": {
-    "title": "Very likely picks",
     "lead": "What each team repeats most, checked against its opponent: up to 6 picks per match. The next matchday's and, for matches already played, the ones shown before each match and whether they came true.",
     "viewLabel": "View",
     "view": {
@@ -556,14 +555,9 @@
     "matchCount_other": "{{count}} matches",
     "nextSeveral": "Next matchdays: {{list}} and {{last}}",
     "nextOne": "Next matchday: matchday {{n}}",
-    "nextNote": "Calculated with everything played up to today. Once the matches are played, they'll appear below with their result.",
     "calculatingNext": "Calculating the picks for the next matchday...",
     "noPendingMatches": "No matches left to play in this league.",
     "noMatchesDay": "No matches on this day.",
-    "nextSummary_one": "<bold>{{count}}</bold> match to play, <bold>{{picks}}</bold> {{picksWord}}: {{high}} high strength, {{medium}} medium strength and {{low}} low strength.",
-    "nextSummary_other": "<bold>{{count}}</bold> matches to play, <bold>{{picks}}</bold> {{picksWord}}: {{high}} high strength, {{medium}} medium strength and {{low}} low strength.",
-    "nextSummaryDay_one": "<bold>{{count}}</bold> match to play on this day, <bold>{{picks}}</bold> {{picksWord}}: {{high}} high strength, {{medium}} medium strength and {{low}} low strength.",
-    "nextSummaryDay_other": "<bold>{{count}}</bold> matches to play on this day, <bold>{{picks}}</bold> {{picksWord}}: {{high}} high strength, {{medium}} medium strength and {{low}} low strength.",
     "hiddenNext": {
       "high_one": "{{count}} match has no high-strength picks.",
       "high_other": "{{count}} matches have no high-strength picks.",
@@ -665,8 +659,6 @@
     },
     "checkedEvidence": "<team>{{team}}</team> · <rate>{{hits}} of {{total}} ({{pct}})</rate>",
     "checkedLeague": "league {{pct}}",
-    "picksWord_one": "pick",
-    "picksWord_other": "picks",
     "leadShort": "Up to 6 picks per match: what each team repeats most, against its opponent.",
     "kicker": "{{league}} · Season {{season}}",
     "kickerAll": "{{league}} · All seasons",

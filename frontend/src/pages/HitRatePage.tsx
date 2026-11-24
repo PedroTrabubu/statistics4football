@@ -185,7 +185,9 @@ export function HitRatePage() {
   const league = leagueInfo?.code ?? null;
   const seasons = leagueInfo?.seasons ?? data?.seasons ?? [];
   const wanted = params.get(QUERY.season);
-  const season = wanted && seasons.includes(wanted) ? wanted : ALL_PARAM;
+  // De partida, la última temporada con datos (26/27); «Todas» va en la URL (?season=all).
+  const defaultSeason = seasons.at(-1) ?? ALL_PARAM;
+  const season = wanted === ALL_PARAM || (wanted && seasons.includes(wanted)) ? wanted : defaultSeason;
   // La temporada en curso: la última con datos.
   const current = data?.seasons.at(-1) ?? null;
   const leagueCodes = useMemo(() => {
@@ -214,9 +216,7 @@ export function HitRatePage() {
       { replace: true },
     );
   const setLeague = (code: string | null) => setParam(QUERY.league, code === null ? null : leagueParam({ code }));
-  const setSeason = (value: string) => setParam(QUERY.season, value === ALL_PARAM ? null : value);
-
-  const totals = slice.data ? MODELS.map((m) => totalOf(slice.data!.models[m])) : null;
+  const setSeason = (value: string) => setParam(QUERY.season, value === defaultSeason ? null : value);
 
   const nav = [
     { id: WHERE_ID, label: t("hitrate:where.short"), title: t("hitrate:where.title") },
@@ -225,29 +225,7 @@ export function HitRatePage() {
 
   return (
     <div className="hr-page">
-      <PageHero
-        title={t("nav:hitRate")}
-        bare
-        aside={totals ? <EdgePanel totals={totals} /> : undefined}
-      >
-        {data && (
-          <div className="hn-x">
-            <button className="fx" type="button" aria-expanded={howOpen} onClick={() => setHowOpen((v) => !v)}>
-              {t("hitrate:page.howRead.toggle")}
-              <Chev />
-            </button>
-            {howOpen && (
-              <p className="fx-p">
-                <Trans
-                  i18nKey="hitrate:page.howRead.text"
-                  values={{ n: data.low_sample }}
-                  components={{ bold: <b />, glossary: <Link to={`${ROUTES.glossary}#${GLOSSARY_ID}`} style={{ color: "var(--ink)", fontWeight: 700 }} /> }}
-                />
-              </p>
-            )}
-          </div>
-        )}
-      </PageHero>
+      <PageHero title={t("nav:hitRate")} />
       <LeagueSwitch
         leagues={switchLeagues}
         value={league}
@@ -347,13 +325,29 @@ export function HitRatePage() {
               ))}
             </>
           )}
+          {/* Al pie, plegado: cómo se lee cada cifra (con el enlace al glosario). */}
+          <div className="page-foot">
+            <button className="fx" type="button" aria-expanded={howOpen} onClick={() => setHowOpen((v) => !v)}>
+              {t("hitrate:page.howRead.toggle")}
+              <Chev />
+            </button>
+            {howOpen && (
+              <p className="fx-p">
+                <Trans
+                  i18nKey="hitrate:page.howRead.text"
+                  values={{ n: data.low_sample }}
+                  components={{ bold: <b />, glossary: <Link to={`${ROUTES.glossary}#${GLOSSARY_ID}`} style={{ color: "var(--ink)", fontWeight: 700 }} /> }}
+                />
+              </p>
+            )}
+          </div>
         </>
       )}
     </div>
   );
 }
 
-/** En la cabecera: la ventaja de cada modelo sobre su referencia, con su margen; cada fila lleva a su sección. */
+/** Bajo las tarjetas: la ventaja de cada modelo sobre su referencia, con su margen; cada fila lleva a su sección. */
 function EdgePanel({ totals }: { totals: (HitRateCell | null)[] }) {
   const { t } = useTranslation();
   const withEdge = totals.filter((c): c is HitRateCell => c !== null && c.edge !== null);
@@ -361,7 +355,7 @@ function EdgePanel({ totals }: { totals: (HitRateCell | null)[] }) {
   const rated = totals.filter((c) => c !== null && c.rate !== null).length;
   const clear = totals.filter((c) => c !== null && c.rate !== null && c.edge_low !== null && c.edge_low > 0).length;
   return (
-    <div className="hn-fr">
+    <div className="ac-edge">
       <p className="hn-ft">
         {t("hitrate:page.edgePanel.title")} · <b>{t("hitrate:page.edgePanel.clear", { clear, total: rated })}</b>
       </p>
@@ -415,26 +409,19 @@ function EdgePanel({ totals }: { totals: (HitRateCell | null)[] }) {
   );
 }
 
-/** Nada más entrar: una tarjeta por modelo con su acierto, la referencia y la
- * muestra; lleva a su detalle, y aparte «Cómo funciona». */
+/** Nada más entrar (sin titular: es lo que dice el de la página): una tarjeta
+ * por modelo con su acierto, la referencia y la muestra, que lleva a su
+ * detalle, y debajo la ventaja de todos sobre su referencia. */
 function Overview({ index, slice, current }: { index: HitRateIndex; slice: HitRateSlice; current: string | null }) {
   const { t } = useTranslation();
   return (
-    <section className="ac-sec" style={{ marginTop: 36 }} aria-labelledby="ac-overview">
-      <div className="ac-sh">
-        <h2 className="cond" id="ac-overview">
-          {t("hitrate:overview.title")}
-        </h2>
-      </div>
-      <p className="ac-in">{t("hitrate:overview.intro")}</p>
+    <section className="ac-sec" style={{ marginTop: 8 }} aria-label={t("hitrate:overview.title")}>
       <div className="ac-cards">
         {MODELS.map((model) => (
           <ModelCard key={model} model={model} slice={slice.models[model]} low={index.low_sample} current={current} />
         ))}
       </div>
-      <p className="ac-gls">
-        <Trans i18nKey="hitrate:glossaryLink" components={{ glossary: <Link to={`${ROUTES.glossary}#${GLOSSARY_ID}`} /> }} />
-      </p>
+      <EdgePanel totals={MODELS.map((m) => totalOf(slice.models[m]))} />
     </section>
   );
 }

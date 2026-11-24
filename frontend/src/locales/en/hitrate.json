@@ -137,7 +137,7 @@
   "where": {
     "title": "Where they are right most",
     "short": "Leagues and teams",
-    "intro": "For the season chosen above. The hit rate shows where it is easy to be right; the edge, where the model adds something over its reference.",
+    "intro": "The hit rate shows where it is easy to be right; the edge, where the model adds something over its reference.",
     "noValue": "A model being right a lot with a league or a team does not mean there is value in betting: the market already prices it in.",
     "model": {
       "result_1x2": "1X2",
@@ -165,14 +165,12 @@
   },
   "overview": {
     "title": "Hit rate of each model",
-    "intro": "How often each model was right for the league and season chosen above. Tap a card to see its details.",
     "current": "This season ({{season}}): {{rate}}",
     "matches": "{{n}} matches",
     "how": "How it works",
     "moreInGlossary": "More in the glossary",
     "reference": "{{label}}: {{base}}"
   },
-  "glossaryLink": "What does each figure mean? We explain it in the <glossary>glossary</glossary>.",
   "teams": {
     "title": "Teams",
     "model": "Model",

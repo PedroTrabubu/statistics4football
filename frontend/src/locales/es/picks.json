@@ -545,7 +545,6 @@
     "low": "Baja"
   },
   "probablePage": {
-    "title": "Picks muy probables",
     "lead": "Lo que más repite cada equipo, contrastado con su rival: hasta 6 picks por partido. Los de la próxima jornada y, de las ya jugadas, los que había antes de cada partido y si se cumplieron.",
     "viewLabel": "Vista",
     "view": {
@@ -582,16 +581,9 @@
     "matchCount_other": "{{count}} partidos",
     "nextSeveral": "Próximas jornadas: {{list}} y {{last}}",
     "nextOne": "Próxima jornada: jornada {{n}}",
-    "nextNote": "Calculados con todo lo jugado hasta hoy. Cuando se jueguen, aparecerán abajo con su resultado.",
     "calculatingNext": "Calculando los picks de la próxima jornada...",
     "noPendingMatches": "No hay partidos pendientes en esta liga.",
     "noMatchesDay": "No hay partidos este día.",
-    "nextSummary_one": "<bold>{{count}}</bold> partido pendiente, <bold>{{picks}}</bold> {{picksWord}}: {{high}} de fuerza alta, {{medium}} de fuerza media y {{low}} de fuerza baja.",
-    "nextSummary_many": "<bold>{{count}}</bold> partidos pendientes, <bold>{{picks}}</bold> {{picksWord}}: {{high}} de fuerza alta, {{medium}} de fuerza media y {{low}} de fuerza baja.",
-    "nextSummary_other": "<bold>{{count}}</bold> partidos pendientes, <bold>{{picks}}</bold> {{picksWord}}: {{high}} de fuerza alta, {{medium}} de fuerza media y {{low}} de fuerza baja.",
-    "nextSummaryDay_one": "<bold>{{count}}</bold> partido pendiente este día, <bold>{{picks}}</bold> {{picksWord}}: {{high}} de fuerza alta, {{medium}} de fuerza media y {{low}} de fuerza baja.",
-    "nextSummaryDay_many": "<bold>{{count}}</bold> partidos pendientes este día, <bold>{{picks}}</bold> {{picksWord}}: {{high}} de fuerza alta, {{medium}} de fuerza media y {{low}} de fuerza baja.",
-    "nextSummaryDay_other": "<bold>{{count}}</bold> partidos pendientes este día, <bold>{{picks}}</bold> {{picksWord}}: {{high}} de fuerza alta, {{medium}} de fuerza media y {{low}} de fuerza baja.",
     "hiddenNext": {
       "high_one": "{{count}} partido no tiene picks de fuerza alta.",
       "high_many": "{{count}} partidos no tienen picks de fuerza alta.",
@@ -705,9 +697,6 @@
     },
     "checkedEvidence": "<team>{{team}}</team> · <rate>{{hits}} de {{total}} ({{pct}})</rate>",
     "checkedLeague": "liga {{pct}}",
-    "picksWord_one": "pick",
-    "picksWord_many": "picks",
-    "picksWord_other": "picks",
     "leadShort": "Hasta 6 picks por partido: lo que más repite cada equipo, frente a su rival.",
     "kicker": "{{league}} · Temporada {{season}}",
     "kickerAll": "{{league}} · Todas las temporadas",

@@ -144,3 +144,6 @@
 /* Partidos de un equipo: la fecha va como en el resto de listas («19 sept 2026»), más ancha que el «19/09/26» del mockup. */
 .s4f .ac-am{grid-template-columns:100px minmax(280px,1.1fr) minmax(0,1.3fr)}
 .s4f .ac-dt{white-space:nowrap}
+/* La ventaja de cada modelo, bajo las tarjetas (antes en la cabecera). */
+.s4f .ac-edge{max-width:720px;margin-top:44px}
+.s4f .ac-edge .hn-ft{margin-bottom:8px;font-size:13px}

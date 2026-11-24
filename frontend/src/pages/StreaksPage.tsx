@@ -118,11 +118,6 @@ function chanceParts(x: number): { pre: string; n: string } {
   return { pre: t(key, { n: "" }).trim(), n: value };
 }
 
-const chanceText = (x: number) => {
-  const { pre, n } = chanceParts(x);
-  return `${pre} ${n}`;
-};
-
 /** Ancho de la barra de rareza: escala logarítmica de 1 de cada 20 a 1 de cada 10.000. */
 function rarityWidth(chance: number): number {
   const lr = Math.log10(1 / chance);
@@ -194,6 +189,7 @@ export function StreaksPage() {
   const [sort, setSort] = useState<StreakSort>("rarity");
   const [shown, setShown] = useState(PAGE_SIZE);
   const [rarity, setRarity] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
   // Equipo o árbitro buscado; el mismo en todas las pestañas.
   const [query, setQuery] = useState("");
 
@@ -270,16 +266,12 @@ export function StreaksPage() {
 
       {tab === "next" && (
         <>
-          <div className="vhead">
-            <h2 className="cond">{t("streaks:page.activeTitle")}</h2>
-            {data && (
-              <span className="f-note">
-                {view.minLength < MIN_LENGTH
-                  ? t("streaks:page.totalFallback", { count: view.rows.length, min: view.minLength, normal: MIN_LENGTH })
-                  : t("streaks:page.count", { count: view.rows.length })}
-              </span>
-            )}
-          </div>
+          {/* Sin segundo titular (lo dice la pestaña): solo el aviso si hubo que bajar el mínimo. */}
+          {data && view.minLength < MIN_LENGTH && (
+            <p className="f-note" style={{ marginTop: 18 }}>
+              {t("streaks:page.totalFallback", { count: view.rows.length, min: view.minLength, normal: MIN_LENGTH })}
+            </p>
+          )}
           <div className="ctl">
             <span className="ctl-l">{t("common:dayTabs.label")}</span>
             <div className="dseg" role="group" aria-label={t("common:dayTabs.label")}>
@@ -364,13 +356,6 @@ export function StreaksPage() {
               ))}
             </div>
           </div>
-          <div>
-            <button className="fx" type="button" aria-expanded={rarity} onClick={() => setRarity((v) => !v)}>
-              {t("streaks:rarity.title")}
-              <Chev />
-            </button>
-            {rarity && <RarityHelp />}
-          </div>
 
           {error && <ErrorView message={t("common:error.api", { error })} />}
           {!error && (loading || !data) && <LoadingView label={t("streaks:page.loading")} />}
@@ -409,19 +394,33 @@ export function StreaksPage() {
             </>
           )}
 
-          <div className="notes">
-            <p>
-              <Trans i18nKey="streaks:notes.describe" components={{ bold: <b /> }} />
-            </p>
-            <p>
-              {t("streaks:notes.which", {
-                min: MIN_LENGTH,
-                fallback: FALLBACK_MIN_LENGTH,
-                chance: Math.round(1 / MAX_CHANCE),
-                perEntity: MAX_PER_ENTITY,
-              })}
-            </p>
-            <p>{t("streaks:notes.cards")}</p>
+          {/* Al pie, plegado: qué es la rareza y qué rachas salen. */}
+          <div className="page-foot">
+            <button className="fx" type="button" aria-expanded={rarity} onClick={() => setRarity((v) => !v)}>
+              {t("streaks:rarity.title")}
+              <Chev />
+            </button>
+            {rarity && <RarityHelp />}
+            <button className="fx" type="button" aria-expanded={notesOpen} onClick={() => setNotesOpen((v) => !v)}>
+              {t("streaks:notes.title")}
+              <Chev />
+            </button>
+            {notesOpen && (
+              <div className="notes">
+                <p>
+                  <Trans i18nKey="streaks:notes.describe" components={{ bold: <b /> }} />
+                </p>
+                <p>
+                  {t("streaks:notes.which", {
+                    min: MIN_LENGTH,
+                    fallback: FALLBACK_MIN_LENGTH,
+                    chance: Math.round(1 / MAX_CHANCE),
+                    perEntity: MAX_PER_ENTITY,
+                  })}
+                </p>
+                <p>{t("streaks:notes.cards")}</p>
+              </div>
+            )}
           </div>
         </>
       )}
@@ -433,7 +432,6 @@ export function StreaksPage() {
  * (con sus cuadritos) y cuántas siguieron, del estudio. */
 function HeroFigures({ rows, total }: { rows: StreakRow[]; total: StudyCell | null }) {
   const { t } = useTranslation();
-  const matches = new Set(rows.map((r) => r.match.id)).size;
   return (
     <div className="hn-f">
       <div className="hn-i" title={t("streaks:hero.countTitle", { min: MIN_LENGTH })}>
@@ -446,7 +444,6 @@ function HeroFigures({ rows, total }: { rows: StreakRow[]; total: StudyCell | nu
             <small>{t("streaks:hero.squares", { min: MIN_LENGTH })}</small>
           </span>
           <span className="hn-l">{t("streaks:hero.count")}</span>
-          <span className="hn-s">{t("streaks:hero.countSub", { count: matches, days: DAYS_AHEAD })}</span>
         </span>
       </div>
       {total && (
@@ -507,9 +504,8 @@ function StreakSearch({ value, onChange, teamsOnly = false }: { value: string; o
   );
 }
 
-/** Una racha activa: liga, frase con lo normal en la liga, la rareza y desde
- * cuándo; los partidos seguidos en cuadritos, la barra de rareza y el
- * próximo partido. */
+/** Una racha activa: liga, frase con lo normal en la liga y desde cuándo; los
+ * partidos seguidos en cuadritos, la rareza con su barra y el próximo partido. */
 function StreakLine({ row }: { row: StreakRow }) {
   const { t } = useTranslation();
   const where = row.kind === "referee" ? "all" : row.context;
@@ -530,10 +526,7 @@ function StreakLine({ row }: { row: StreakRow }) {
           <b>{row.text}</b>
           <span>
             {t(`streaks:row.normal.${where}`, { league: leagueName(row.leagueCode), pct: pct(row.baseRate) })} ·{" "}
-            <span title={chanceTitle} style={{ textDecoration: "underline dotted", textUnderlineOffset: 2 }}>
-              {t(row.kind === "referee" ? "streaks:row.chanceReferee" : "streaks:row.chance", { chance: chanceText(row.chance) })}
-            </span>{" "}
-            · {t("streaks:row.since", { date: formatMatchDate(row.since) })}
+            {t("streaks:row.since", { date: formatMatchDate(row.since) })}
             {row.skipped > 0 && ` · ${t("streaks:row.skipped", { count: row.skipped })}`}
           </span>
         </span>

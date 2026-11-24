@@ -259,8 +259,9 @@ usan frases cortas propias de cada estadística (`lib/marketPhrases.ts`): «Marc
 «Hubo más de 9,5 córners en 10 de sus 12 partidos.», «Sacó más de 4,5 córners», «Su rival marcó…», «Los dos vieron…».
 Córners: Local y Visitante lado a lado.
 
-**Picks probables** (`/football/probable-picks`): cabecera común con tres cifras de la temporada elegida (picks que
-se cumplieron con su córner, los de fuerza alta y el pick del partido); temporada en la fila de ligas (no en Próxima
+**Picks probables** (`/football/probable-picks`): título «Picks probables» (el del menú) y tres cifras de la temporada
+elegida (picks que se cumplieron con su córner, los de fuerza alta y el pick del partido). En Próxima jornada, «Jornada
+14» con solo sus fechas al lado y sin frase de resumen (los botones de Día y Fuerza ya llevan los números); temporada en la fila de ligas (no en Próxima
 jornada; sin «Todas» en Jornadas jugadas); vistas en pestañas de texto y, en Jornadas jugadas, la jornada en la misma
 barra fija (flechas y rejilla con el acierto de cada una). Día y Fuerza con botones; tarjetas por partido en 2
 columnas (predecibilidad con escala mini, pick del partido, picks en filas, duelo de córners); jugadas con fondo
@@ -270,21 +271,22 @@ fina encima. Las (i) de las tarjetas usan la ficha `.pop` (cabecera con título 
 `PopCard` en `components/s4f/InfoCard.tsx`. Resumen: tablas de acierto con barra y raya de la liga, y la
 predecibilidad en un gráfico de ventaja con su intervalo (eje común, raya en 0).
 
-**Alta probabilidad** (`/football/high-probability`): cabecera común con «Cómo elige las selecciones» desplegable
-(sin las píldoras de reglas) y tres cifras del histórico (acierto con su córner, margen sobre el mercado con su IC,
-acertadas / falladas); antetítulo «Liga · 25/26–26/27» (o «Todas las ligas»), que es lo que abarca el histórico.
-«Aún sin validar…» a la derecha de la fila de ligas. Próximas: Día con botones y tarjetas en 3 columnas (córner de
-la probabilidad del modelo, barra con la raya del mercado, ventaja, medidor de muestra). Jornadas jugadas agrupadas
-por jornada y temporada (con la liga si son todas), con cuadritos y «Acertadas x de y». Resumen: cuatro cifras y
-desgloses por liga y mercado; Tabla: por equipo con sus mercados y sus acertadas. Abajo, siempre, el margen liga a
-liga (antes y ahora con su intervalo).
+**Alta probabilidad** (`/football/high-probability`): cabecera de una fila con tres cifras del histórico (acierto
+con su córner y «El mercado esperaba x %», margen sobre el mercado, acertadas / falladas; sin más subtítulos). Sin
+segundo titular: la pestaña dice qué se ve. Próxima jornada: Día con botones y tarjetas en 3 columnas (córner de la
+probabilidad del modelo, barra con la raya del mercado, ventaja, medidor de muestra); sin selecciones, una frase
+corta y «Ver cómo les fue a las anteriores». Jornadas jugadas agrupadas por jornada y temporada (con la liga si son
+todas), con cuadritos y «Acertadas x de y». Resumen: la nota del margen, desgloses por liga y mercado y el margen liga
+a liga (antes y ahora con su intervalo; solo aquí). Tabla: por equipo con sus mercados y sus acertadas. **Pie**:
+«Cómo elige las selecciones» plegado y «Aún sin validar: …».
 
-**Rachas** (`/football/streaks`): cabecera común con dos cifras: rachas poco probables por azar en los próximos días
-(con sus cuadritos) y cuántas siguieron al partido siguiente (córner, del estudio, que se calcula por trozos en
-segundo plano al abrir la página). Próxima jornada: Día con botones; Mercado como texto con su número y raya bajo el
-elegido (sin píldoras); buscador, Contexto y Orden con botones; «¿Qué es la rareza?» desplegable; tabla con liga,
-frase (lo normal en la liga, la rareza punteada, desde cuándo), cuadritos de los seguidos, barra de rareza
-logarítmica, próximo partido y fecha. Jornadas jugadas: jornada con flechas y rejilla, y las rachas de cada partido
+**Rachas** (`/football/streaks`): cabecera de una fila con dos cifras: rachas poco probables por azar (con sus
+cuadritos) y cuántas siguieron al partido siguiente (córner y «Lo habitual en la liga», del estudio, que se calcula
+por trozos en segundo plano al abrir la página). Próxima jornada sin segundo titular (solo un aviso si hubo que bajar
+el mínimo de partidos): Día con botones; Mercado como texto con su número y raya bajo el elegido (sin píldoras);
+buscador, Contexto y Orden con botones; tabla con liga, frase (lo normal en la liga y desde cuándo; la rareza va
+solo en su columna), cuadritos de los seguidos, barra de rareza logarítmica, próximo partido y fecha. **Pie**:
+«¿Qué es la rareza?» y «Qué rachas salen», plegados. Jornadas jugadas: jornada con flechas y rejilla, y las rachas de cada partido
 plegadas por partido (el primero abierto). Resumen y Tabla con barras y raya de lo habitual.
 
 **Mi seguimiento** (`/football/my-bets`, antes «Mis apuestas»): tablero Apuestas. Cabecera común con tres cifras
@@ -300,13 +302,16 @@ hábitos, equipos y tenistas en fichas, y la lista de apuestas (las de la últim
 solo en dinero y diferencias. Probar **solo** en `http://[::1]:5173` con «Ver con datos de ejemplo».
 
 **Aciertos** (`/football/hit-rate`): tablero Aciertos. Liga en la fila de ligas («Todas» por defecto; la Champions
-con «(no evaluada)») y en la URL como antes. Cabecera común con «Cómo se lee cada cifra» desplegable y, a la
-derecha, la ventaja de cada modelo sobre su referencia (raya en 0, franja del margen al 95 %, cuadro lleno si no es
-suerte y hueco si lo es; cada fila lleva a su sección). Barra fija con la temporada en botones y las secciones
-numeradas. Tarjetas por modelo (córner, acierto, ventaja, barra con la raya de la referencia, partidos y esta
-temporada). 01 Dónde aciertan más: matriz liga × modelo con ▲ y ▼ (sin raya negra encima) y la fila de si se
+con «(no evaluada)») y en la URL como antes. Cabecera de una fila (título y ligas). Barra fija con la temporada en
+botones (de partida, la última con datos, 26/27; «Todas» va en la URL, ?season=all) y las secciones numeradas. Debajo, sin titular ni frase, las tarjetas por modelo (córner, acierto, ventaja,
+barra con la raya de la referencia, partidos y esta temporada) y, bajo ellas, la ventaja de cada modelo sobre su
+referencia (raya en 0, franja del margen al 95 %, cuadro lleno si no es suerte y hueco si lo es; cada fila lleva a
+su sección). **Pie**: «Cómo se lee cada cifra» plegado, con el enlace al glosario. 01 Dónde aciertan más: matriz liga × modelo con ▲ y ▼ (sin raya negra encima) y la fila de si se
 repite; equipos con Modelo en botones, orden por columna y sus partidos desplegados. 02–06: cuatro cifras por
 modelo y tablas con barra de acierto, referencia y ventaja con su margen; la de temporadas, plegada.
+
+**Pie de página** (Alta, Rachas, Aciertos): las explicaciones de método van al final, plegadas (`.page-foot` en
+s4f-shell.css, botón `.fx` de 13 px), no entre la cabecera y los datos.
 
 **Glosario:** según su tablero del lienzo, con la cabecera común, filtros finos y el sistema de líneas. Añadir
 Tarjetas y Puntos de tarjeta.

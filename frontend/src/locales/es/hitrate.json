@@ -137,7 +137,7 @@
   "where": {
     "title": "Dónde aciertan más",
     "short": "Ligas y equipos",
-    "intro": "Con la temporada elegida arriba. El acierto dice dónde es fácil acertar; la ventaja, dónde el modelo aporta algo frente a su referencia.",
+    "intro": "El acierto dice dónde es fácil acertar; la ventaja, dónde el modelo aporta algo frente a su referencia.",
     "noValue": "Que un modelo acierte mucho con una liga o un equipo no quiere decir que haya valor en apostar: el mercado ya lo descuenta.",
     "model": {
       "result_1x2": "1X2",
@@ -165,14 +165,12 @@
   },
   "overview": {
     "title": "Acierto de cada modelo",
-    "intro": "Cuánto ha acertado cada modelo con la liga y la temporada elegidas arriba. Pulsa una tarjeta para ver su detalle.",
     "current": "Esta temporada ({{season}}): {{rate}}",
     "matches": "{{n}} partidos",
     "how": "Cómo funciona",
     "moreInGlossary": "Más en el glosario",
     "reference": "{{label}}: {{base}}"
   },
-  "glossaryLink": "¿Qué significa cada cifra? Lo explicamos en el <glossary>glosario</glossary>.",
   "teams": {
     "title": "Equipos",
     "model": "Modelo",

@@ -22,7 +22,7 @@
   "tabUpcoming": "Próximas",
   "tabHistory": "Histórico",
   "loading": "Cargando selecciones...",
-  "emptyHighProbability": "Ahora mismo no hay selecciones de alta probabilidad para los próximos partidos. Aparecen cuando las casas publican las cuotas, normalmente unos días antes de cada jornada, y solo en los partidos en los que el modelo ve una selección muy probable.",
+  "emptyHighProbability": "No hay selecciones para los próximos partidos. Salen cuando las casas publican las cuotas, unos días antes de cada jornada.",
   "seeHistory": "Ver cómo les fue a las anteriores →",
   "dayCount_one": "{{count}} selección",
   "dayCount_many": "{{count}} selecciones",
@@ -41,12 +41,10 @@
   "history": {
     "loading": "Cargando histórico...",
     "empty": "Todavía no hay selecciones resueltas sobre partidos ya jugados para este filtro.",
-    "listTitle": "Selecciones ya jugadas",
     "modelShort": "Modelo",
     "marketShort": "Mercado",
     "tile": {
       "hitRate": "Acierto",
-      "marketExpected": "El mercado esperaba",
       "margin": "Margen sobre mercado",
       "wonLost": "Acertadas / falladas"
     },
@@ -75,11 +73,9 @@
   "leadShort": "Como mucho una por partido: la que el modelo ve más probable que el mercado.",
   "kicker": "{{league}} · {{period}}",
   "hero": {
-    "marketSub": "El mercado esperaba {{pct}}",
-    "wonLostSub": "Selecciones con resultado"
+    "marketSub": "El mercado esperaba {{pct}}"
   },
   "next": {
-    "title": "Próximas selecciones",
     "legend": "Raya: lo que esperaba el mercado. Barra: la probabilidad del modelo.",
     "aria": "{{home}} contra {{away}}. Ver la ficha"
   },

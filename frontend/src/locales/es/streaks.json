@@ -58,13 +58,14 @@
     "oneIn": "1 de cada {{n}}"
   },
   "notes": {
+    "title": "Qué rachas salen",
     "describe": "<bold>Las rachas describen lo que ha ocurrido; por sí solas no predecirán el siguiente partido.</bold> Hay cientos de combinaciones de equipo, mercado y línea, así que algunas rachas largas aparecen por casualidad.",
     "which": "Solo salen las de {{min}} partidos o más ({{fallback}} si salen muy pocas) que en un equipo medio de la liga (un árbitro medio, en las de árbitro) saldrían como mucho 1 de cada {{chance}}, una por equipo y mercado (la de la línea más exigente) y como mucho {{perEntity}} por equipo y día. Cuentan los partidos de la misma competición, de esta temporada y la anterior. Las de árbitro, solo con el árbitro ya designado.",
     "cards": "Tarjetas y puntos de tarjeta salen de nuestros datos: tarjetas = amarillas + rojas; puntos = amarilla 10, roja 25 (aproximado). Una estadística que una liga no tiene no sale, y un partido sin el dato no corta la racha."
   },
   "rarity": {
     "title": "¿Qué es la rareza?",
-    "what": "La rareza compara la racha con <bold>un equipo medio de la liga</bold>, no con el propio equipo (en las de árbitro, con un árbitro medio). Se calcula con lo habitual en la liga para ese suceso, multiplicado por sí mismo tantas veces como partidos tiene la racha. Es la cifra «Si fuese un equipo medio de la liga» de cada fila: «1 de cada 1500» quiere decir que solo 1 de cada 1500 equipos medios tendría una racha así por pura suerte. Por eso los equipos muy dominantes (o muy flojos) tienen rachas «raras» por su forma habitual de jugar, sin que sean una sorpresa.",
+    "what": "La rareza compara la racha con <bold>un equipo medio de la liga</bold>, no con el propio equipo (en las de árbitro, con un árbitro medio). Se calcula con lo habitual en la liga para ese suceso, multiplicado por sí mismo tantas veces como partidos tiene la racha. Es la cifra de la columna «Rareza»: «1 de cada 1500» quiere decir que solo 1 de cada 1500 equipos medios tendría una racha así por pura suerte. Por eso los equipos muy dominantes (o muy flojos) tienen rachas «raras» por su forma habitual de jugar, sin que sean una sorpresa.",
     "example1": "Ganar 8 seguidos cuando en la liga se gana el 40 % de los partidos: 0,40<sup>8</sup> ≈ 1 de cada 1500. Muy rara.",
     "example2": "9 seguidos de algo que pasa el 90 % de las veces: 0,90<sup>9</sup> ≈ 1 de cada 3. Es lo normal, así que no sale en la tabla.",
     "example3": "6 seguidos de algo que pasa la mitad de las veces: 0,50<sup>6</sup> ≈ 1 de cada 64. Es más corta que la anterior, pero mucho más rara: por eso va antes.",
@@ -78,8 +79,6 @@
       "away": "Lo normal en {{league}}: {{pct}} de los partidos fuera de casa"
     },
     "chanceTitle": "{{pct}} multiplicado por sí mismo {{n}} veces. Supone que cada partido es independiente del anterior.",
-    "chance": "Si fuese un equipo medio de la liga: {{chance}}",
-    "chanceReferee": "Si fuese un árbitro medio de la liga: {{chance}}",
     "since": "Desde el {{date}}",
     "skipped_one": "{{count}} partido sin dato no cuenta",
     "skipped_many": "{{count}} partidos sin dato no cuentan",
@@ -334,9 +333,6 @@
     "count": "Rachas poco probables por azar",
     "squares": "{{min}} o más seguidos",
     "countTitle": "Cada racha: {{min}} partidos seguidos o más cumpliendo lo mismo.",
-    "countSub_one": "En {{count}} partido de los próximos {{days}} días",
-    "countSub_many": "En {{count}} partidos de los próximos {{days}} días",
-    "countSub_other": "En {{count}} partidos de los próximos {{days}} días",
     "cont": "Siguieron al partido siguiente",
     "contSub": "Lo habitual en la liga: {{pct}}"
   }

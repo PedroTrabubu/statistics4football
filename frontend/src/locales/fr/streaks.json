@@ -58,13 +58,14 @@
     "oneIn": "1 sur {{n}}"
   },
   "notes": {
+    "title": "Quelles séries apparaissent",
     "describe": "<bold>Les séries décrivent ce qui s'est passé ; à elles seules, elles ne prédisent pas le prochain match.</bold> Il existe des centaines de combinaisons d'équipe, de marché et de ligne, donc certaines longues séries apparaissent par hasard.",
     "which": "Seules apparaissent les séries de {{min}} matchs ou plus ({{fallback}} s'il y en a très peu) qui, pour une équipe moyenne du championnat (un arbitre moyen, pour les séries d'arbitre), n'arriveraient qu'au plus 1 fois sur {{chance}}, une par équipe et par marché (celle de la ligne la plus exigeante) et au plus {{perEntity}} par équipe et par jour. On compte les matchs de la même compétition, de cette saison et de la précédente. Celles des arbitres, uniquement une fois l'arbitre désigné.",
     "cards": "Les cartons et les points de cartons viennent de nos données : cartons = jaunes + rouges ; points = jaune 10, rouge 25 (approximatif). Une statistique qu'un championnat n'a pas n'apparaît pas, et un match sans la donnée n'interrompt pas la série."
   },
   "rarity": {
     "title": "Qu'est-ce que la rareté ?",
-    "what": "La rareté compare la série avec <bold>une équipe moyenne du championnat</bold>, pas avec l'équipe elle-même (pour les séries d'arbitre, avec un arbitre moyen). On la calcule avec le taux habituel du championnat pour cet événement, multiplié par lui-même autant de fois que la série compte de matchs. C'est le chiffre « Si c'était une équipe moyenne du championnat » de chaque ligne : « 1 sur 1 500 » signifie que seule 1 équipe moyenne sur 1 500 aurait une telle série par pure chance. C'est pourquoi les équipes très dominantes (ou très faibles) ont des séries « rares » à cause de leur façon habituelle de jouer, sans que ce soit une surprise.",
+    "what": "La rareté compare la série avec <bold>une équipe moyenne du championnat</bold>, pas avec l'équipe elle-même (pour les séries d'arbitre, avec un arbitre moyen). On la calcule avec le taux habituel du championnat pour cet événement, multiplié par lui-même autant de fois que la série compte de matchs. C'est le chiffre de la colonne « Rareté » : « 1 sur 1 500 » signifie que seule 1 équipe moyenne sur 1 500 aurait une telle série par pure chance. C'est pourquoi les équipes très dominantes (ou très faibles) ont des séries « rares » à cause de leur façon habituelle de jouer, sans que ce soit une surprise.",
     "example1": "Gagner 8 fois de suite quand 40 % des matchs du championnat sont gagnés : 0,40<sup>8</sup> ≈ 1 sur 1 500. Très rare.",
     "example2": "9 fois de suite quelque chose qui arrive 90 % du temps : 0,90<sup>9</sup> ≈ 1 sur 3. C'est normal, donc elle n'apparaît pas dans le tableau.",
     "example3": "6 fois de suite quelque chose qui arrive une fois sur deux : 0,50<sup>6</sup> ≈ 1 sur 64. Elle est plus courte que la précédente, mais beaucoup plus rare : c'est pourquoi elle passe devant.",
@@ -78,8 +79,6 @@
       "away": "Habituel en {{league}} : {{pct}} des matchs à l'extérieur"
     },
     "chanceTitle": "{{pct}} multiplié par lui-même {{n}} fois. Suppose que chaque match est indépendant du précédent.",
-    "chance": "Si c'était une équipe moyenne du championnat : {{chance}}",
-    "chanceReferee": "Si c'était un arbitre moyen du championnat : {{chance}}",
     "since": "Depuis le {{date}}",
     "skipped_one": "{{count}} match sans donnée ne compte pas",
     "skipped_many": "{{count}} matchs sans donnée ne comptent pas",
@@ -334,9 +333,6 @@
     "count": "Séries peu probables par hasard",
     "squares": "{{min}} ou plus d’affilée",
     "countTitle": "Chaque série : {{min}} matchs d’affilée ou plus avec la même chose.",
-    "countSub_one": "Sur {{count}} match des {{days}} prochains jours",
-    "countSub_many": "Sur {{count}} matchs des {{days}} prochains jours",
-    "countSub_other": "Sur {{count}} matchs des {{days}} prochains jours",
     "cont": "Ont continué au match suivant",
     "contSub": "Habituel dans le championnat : {{pct}}"
   }
