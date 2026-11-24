@@ -153,6 +153,8 @@ El % va fuera, a la derecha; el escudo fuera, junto al nombre.
 
 ### Barra de filtros
 - Fina: controles de **34 px** en escritorio (44 px en móvil), sin filete arriba, línea gris debajo; fija arriba.
+- **Separada del título**: unos 30 px entre el título y la barra en todas las páginas (no pegada a la cabecera).
+- **Buscador corto** (260 px como mucho), al final de la fila y a la derecha, no a todo lo ancho.
 - Cada grupo con su **nombre en versalitas** (OPCIÓN, CÓRNERS, LÍNEA, PARTIDOS, VER).
 - Segmentados (`.seg`): borde 1 px `--line`, radio 4 px; el elegido en tinta con texto blanco. Selects con el mismo
   borde. Pestañas de vista: texto estrecho 18 px subrayado (no píldoras).

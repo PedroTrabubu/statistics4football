@@ -41,6 +41,11 @@
 .s4f .lgl-t:hover,.s4f .lgl-t.on{color:var(--ink)}
 .s4f .lgl-t.on{font-weight:700}
 
+/* La barra de filtros que va justo después de la cabecera, con aire (como en Clasificación y Aciertos). */
+.s4f.s4f .hn.ph + :is(.fbar,.pbar){margin-top:20px}
+/* Buscador de Porcentajes y Árbitros: corto y al final de la fila, no a todo lo ancho. */
+.s4f.s4f .fbar .pt-search{flex:0 1 260px;margin-left:auto}
+
 /* Lateral: fijo bajo la barra; si la lista no cabe, solo se desplaza la lista y el pie queda abajo. */
 .s4f .sh-side{position:sticky;top:56px;display:flex;flex-direction:column;height:calc(100vh - 56px);overflow:hidden;padding:16px 0 12px;background:var(--bg);border-right:1px solid var(--rule)}
 .s4f .sh-nav{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;padding:0 8px 8px 16px}
