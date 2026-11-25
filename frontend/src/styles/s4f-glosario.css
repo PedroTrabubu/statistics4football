@@ -1,0 +1,38 @@
+/* Glosario (frontend/DESIGN.md §5): reglas del tablero del Glosario. Generada, no editar a mano. */
+.s4f .gl-fb{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;margin-top:32px;padding:10px 0;background:var(--bg);border-top:3px solid var(--ink);border-bottom:1px solid var(--rule)}
+.s4f .gl-q{position:relative;display:flex;align-items:center;flex:0 1 420px;min-width:260px}
+.s4f .gl-q > svg{position:absolute;left:12px;color:var(--muted);pointer-events:none}
+.s4f .gl-q input{width:100%;min-height:44px;padding:0 42px 0 40px;background:var(--bg);border:1px solid var(--line);border-radius:4px;color:var(--ink);font:inherit;font-size:15px}
+.s4f .gl-q input:focus{outline:2px solid var(--ink);outline-offset:-1px;border-color:var(--ink)}
+.s4f .gl-q input::-webkit-search-cancel-button{display:none}
+.s4f .gl-x{position:absolute;right:6px;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;background:none;border:0;border-radius:4px;color:var(--ink);cursor:pointer}
+.s4f .gl-x:hover{background:var(--hover)}
+.s4f .gl-sn{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.s4f .gl-sn::-webkit-scrollbar{display:none}
+.s4f .gl-sn a{display:inline-flex;align-items:baseline;gap:6px;padding:8px 9px;color:var(--ink2);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent}
+.s4f .gl-sn a:hover{color:var(--ink);border-bottom-color:var(--ink)}
+.s4f .gl-sn a i{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.s4f .gl-res{margin-top:18px;font-size:14px;color:var(--ink2)}
+.s4f .gl-sec{margin-top:52px;scroll-margin-top:84px}
+.s4f .gl-sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding-bottom:12px;border-bottom:3px solid var(--ink)}
+.s4f .gl-sh > i{font-style:normal;font-size:14px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.s4f .gl-sh h2{font-size:clamp(36px,4vw,54px);line-height:.92}
+.s4f .gl-sh > span{margin-left:auto;display:inline-flex;align-items:baseline;gap:16px;font-size:13px;color:var(--muted)}
+.s4f .gl-sh > span a{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.s4f .gl-t{display:grid;grid-template-columns:minmax(200px,280px) minmax(0,1fr);gap:8px 40px;padding:18px 4px;border-bottom:1px solid var(--rule)}
+.s4f .gl-t dt{font-stretch:66%;font-weight:800;font-size:25px;line-height:1.02}
+.s4f .gl-t dd{margin:0;max-width:760px;font-size:16px;line-height:1.6;color:var(--ink2)}
+.s4f .gl-sup{font-size:.7em;vertical-align:super;line-height:0}
+.s4f .gl-hit{background:color-mix(in srgb,var(--ink) 10%,transparent);box-shadow:inset 0 -2px 0 var(--ink);color:var(--ink)}
+.s4f .gl-none{margin-top:28px;font-size:17px;color:var(--ink2)}
+/* Ajustes del código: barra fina y fija bajo la barra superior, a 20 px del título (como las demás páginas); las
+   secciones a la izquierda y el buscador corto al final de la fila (DESIGN.md, «Barra de filtros»). */
+.s4f .gl-fb{top:var(--sbh);margin-top:20px}
+.s4f .gl-q{flex:0 1 260px;min-width:200px;margin-left:auto}
+.s4f .gl-q > svg{left:10px}
+.s4f .gl-fb .gl-q input{min-height:34px;padding:0 36px 0 34px;font-size:14px}
+.s4f .gl-x{right:3px;width:28px;height:28px}
+/* Los saltos a una sección (#…) dejan la barra superior y la de filtros por encima. */
+.s4f .gl-sec{scroll-margin-top:calc(var(--sbh) + 64px)}
+/* <mark> sin el relleno de Bootstrap: lo buscado se marca sin abrir huecos en la palabra. */
+.s4f .gl-hit{padding:0}

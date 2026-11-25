@@ -1,14 +1,15 @@
 {
-  "intro": "What each term you will see on the site means, without assuming you already know.",
   "page": {
-    "eyebrow": "Help",
     "search": "Search the glossary",
-    "searchPlaceholder": "Search a term: odds, streak, margin…",
+    "searchPlaceholder": "Search term…",
     "clear": "Clear search",
     "sections": "Sections",
     "count_one": "{{count}} term",
     "count_other": "{{count}} terms",
     "noResults": "No term matches “{{query}}”. Try another word.",
+    "seeIn": "See in {{page}} →",
+    "results_one": "{{count}} term matching “{{query}}”",
+    "results_other": "{{count}} terms matching “{{query}}”",
     "toc": {
       "basics": "The basics",
       "markets": "Markets",
@@ -50,6 +51,14 @@
     "halfTime": {
       "term": "Half-time result",
       "def": "The score at the end of the first half, not the final result."
+    },
+    "cards": {
+      "term": "Cards",
+      "def": "Yellows plus reds, for the match or for one team: each card counts 1, whether yellow or red."
+    },
+    "bookingPoints": {
+      "term": "Booking points",
+      "def": "Another way of counting cards that gives reds more weight: yellow = 10 points and red = 25. It is approximate: the source does not tell a straight red from a second yellow. A red is 1 card but 25 points, so in matches with reds the card and booking-point percentages may not match."
     }
   },
   "streaks": {

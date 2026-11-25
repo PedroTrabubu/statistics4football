@@ -1,15 +1,17 @@
 {
-  "intro": "Ce que signifie chaque terme que vous verrez sur le site, sans supposer que vous le savez déjà.",
   "page": {
-    "eyebrow": "Aide",
     "search": "Rechercher dans le glossaire",
-    "searchPlaceholder": "Rechercher un terme : cote, série, marge…",
+    "searchPlaceholder": "Rechercher un terme…",
     "clear": "Effacer la recherche",
     "sections": "Sections",
     "count_one": "{{count}} terme",
     "count_many": "{{count}} termes",
     "count_other": "{{count}} termes",
     "noResults": "Aucun terme ne correspond à « {{query}} ». Essayez un autre mot.",
+    "seeIn": "Voir dans {{page}} →",
+    "results_one": "{{count}} terme avec « {{query}} »",
+    "results_many": "{{count}} termes avec « {{query}} »",
+    "results_other": "{{count}} termes avec « {{query}} »",
     "toc": {
       "basics": "Les bases",
       "markets": "Marchés",
@@ -51,6 +53,14 @@
     "halfTime": {
       "term": "Résultat à la mi-temps",
       "def": "Le score à la fin de la première période, pas le résultat final."
+    },
+    "cards": {
+      "term": "Cartons",
+      "def": "Jaunes plus rouges, du match ou d'une équipe : chaque carton compte 1, qu'il soit jaune ou rouge."
+    },
+    "bookingPoints": {
+      "term": "Points de cartons",
+      "def": "Une autre façon de compter les cartons, qui donne plus de poids aux rouges : jaune = 10 points et rouge = 25. C'est approximatif : la source ne distingue pas un rouge direct d'un second jaune. Un rouge vaut 1 carton mais 25 points ; c'est pourquoi, dans les matchs avec des rouges, les pourcentages de cartons et de points de cartons peuvent ne pas coïncider."
     }
   },
   "streaks": {

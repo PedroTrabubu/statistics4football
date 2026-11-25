@@ -331,8 +331,11 @@ antes» de «calculado con datos anteriores»: todas cuentan como previas al par
 **Pie de página** (Alta, Rachas, Aciertos): las explicaciones de método van al final, plegadas (`.page-foot` en
 s4f-shell.css, botón `.fx` de 13 px), no entre la cabecera y los datos.
 
-**Glosario:** según su tablero del lienzo, con la cabecera común, filtros finos y el sistema de líneas. Añadir
-Tarjetas y Puntos de tarjeta.
+**Glosario** (`/football/glossary`): tablero Glosario. Cabecera solo con el título. Barra fina y fija con las
+secciones numeradas (01 Lo básico … 06 Aciertos, enlaces a su ancla) y el buscador corto a la derecha: sin mayúsculas
+ni tildes, lo que coincide marcado y «3 términos con «x»» debajo. Cada sección con su número, título en estrecha
+grande, cuántos términos y «Ver en Porcentajes →» (o su página); cada término en dos columnas (nombre en estrecha 25 px,
+definición de 16 px). Tarjetas y Puntos de tarjeta, en Mercados (sin la marca «Nueva» del lienzo).
 
 **Árbitros** (`/football/stats/referees`): **sin tablero en el mockup**. Aplicar el sistema (cabecera, filtros,
 líneas) con el formato del bloque Árbitro de la Ficha.

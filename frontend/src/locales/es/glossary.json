@@ -1,15 +1,17 @@
 {
-  "intro": "Qué significa cada término que verás en la web, sin dar por hecho que ya lo sabes.",
   "page": {
-    "eyebrow": "Ayuda",
     "search": "Buscar en el glosario",
-    "searchPlaceholder": "Buscar un término: cuota, racha, margen…",
+    "searchPlaceholder": "Buscar término…",
     "clear": "Borrar la búsqueda",
     "sections": "Secciones",
     "count_one": "{{count}} término",
     "count_many": "{{count}} términos",
     "count_other": "{{count}} términos",
     "noResults": "Ningún término coincide con «{{query}}». Prueba con otra palabra.",
+    "seeIn": "Ver en {{page}} →",
+    "results_one": "{{count}} término con «{{query}}»",
+    "results_many": "{{count}} términos con «{{query}}»",
+    "results_other": "{{count}} términos con «{{query}}»",
     "toc": {
       "basics": "Lo básico",
       "markets": "Mercados",
@@ -51,6 +53,14 @@
     "halfTime": {
       "term": "Resultado al descanso",
       "def": "El marcador al terminar la primera parte, no el resultado final."
+    },
+    "cards": {
+      "term": "Tarjetas",
+      "def": "Amarillas más rojas, del partido o de un equipo: cada tarjeta cuenta 1, sea amarilla o roja."
+    },
+    "bookingPoints": {
+      "term": "Puntos de tarjeta",
+      "def": "Otra forma de contar las tarjetas, que pesa más las rojas: amarilla = 10 puntos y roja = 25. Es aproximado: la fuente no distingue una roja directa de una segunda amarilla. Una roja es 1 tarjeta pero 25 puntos; por eso, en partidos con rojas, los porcentajes de tarjetas y de puntos de tarjeta pueden no coincidir."
     }
   },
   "streaks": {
