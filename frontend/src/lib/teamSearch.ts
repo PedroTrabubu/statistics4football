@@ -1,3 +1,5 @@
+import { apiTeamName, shortTeamName } from "./teamNames";
+
 /** Nombres habituales de los equipos que Football-Data.co.uk abrevia o
  * escribe distinto, para encontrarlos también así en el buscador. */
 const ALSO_KNOWN_AS: Record<string, string[]> = {
@@ -41,5 +43,7 @@ function normalize(text: string): string {
 export function matchesSearch(name: string, query: string): boolean {
   const q = normalize(query);
   if (!q) return true;
-  return [name, ...(ALSO_KNOWN_AS[name] ?? [])].some((candidate) => normalize(candidate).includes(q));
+  // El nombre llega con el real del club (lib/teamNames); también valen el de la API, el corto y sus alias.
+  const api = apiTeamName(name);
+  return [name, api, shortTeamName(name), ...(ALSO_KNOWN_AS[api] ?? [])].some((candidate) => normalize(candidate).includes(q));
 }

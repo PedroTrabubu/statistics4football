@@ -21,6 +21,7 @@ import { useMatchPredictability } from "../../lib/usePredictability";
 import { Corner } from "../s4f/Corner";
 import { Crest } from "../s4f/Crest";
 import { PopCard } from "../s4f/InfoCard";
+import { TeamLabel } from "../s4f/TeamLabel";
 
 /** Un pick y, si el partido ya se jugó, si se cumplió (sin `hit`: pendiente; null: sin dato). */
 export interface CardPick {
@@ -91,7 +92,7 @@ export function PickCard({
     <article className={played ? "pm" : "pm pend"}>
       <Link className="pm-head" to={matchPath(match.id)} aria-label={aria}>
         <span className="pm-t h">
-          <span>{match.home_team}</span>
+          <span><TeamLabel name={match.home_team} /></span>
           <Crest team={match.home_team} league={match.league_code} size={30} />
         </span>
         <span className="pm-mid">
@@ -110,7 +111,7 @@ export function PickCard({
         </span>
         <span className="pm-t">
           <Crest team={match.away_team} league={match.league_code} size={30} />
-          <span>{match.away_team}</span>
+          <span><TeamLabel name={match.away_team} /></span>
         </span>
       </Link>
       <div className="pm-meta">

@@ -1,6 +1,8 @@
 /** Logos de src/assets/logos/, en SVG o PNG. Vite los encuentra al compilar,
  * así que la web nunca pide uno que no exista: sin logo, undefined/null. */
 
+import { apiTeamName } from "./teamNames";
+
 const TEAM_FILES = import.meta.glob<string>("../assets/logos/teams/**/*.{svg,png}", {
   eager: true,
   query: "?url",
@@ -158,8 +160,13 @@ export function createCrestResolver(
   };
 }
 
-/** Escudo de un equipo, o undefined si no hay (la web usa entonces uno neutro). */
-export const getTeamCrest = createCrestResolver(TEAM_FILES);
+const resolveCrest = createCrestResolver(TEAM_FILES);
+
+/** Escudo de un equipo, o undefined si no hay (la web usa entonces uno neutro). Vale el nombre real
+ * («Athletic Club») o el de la API («Ath Bilbao»): los ficheros y sus alias van con el de la API. */
+export function getTeamCrest(leagueCode: string | null | undefined, teamName: string): string | undefined {
+  return resolveCrest(leagueCode, apiTeamName(teamName));
+}
 
 const LEAGUES = indexLogos(LEAGUE_FILES).get("leagues") ?? new Map<string, string>();
 

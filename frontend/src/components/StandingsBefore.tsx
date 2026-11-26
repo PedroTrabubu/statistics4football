@@ -8,6 +8,7 @@ import { type StandingRow, standingsBefore } from "../lib/standings";
 import { leagueZones, zoneLabel, zoneOf } from "../lib/zones";
 import { Crest } from "./s4f/Crest";
 import { ErrorView, LoadingView } from "./StatusView";
+import { TeamLabel } from "./s4f/TeamLabel";
 
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 
@@ -246,7 +247,7 @@ function Ladder({
                     <span role="cell">
                       <span className="f-team">
                         <Crest team={r.team} league={league} size={20} />
-                        <span className="f-ell">{r.team}</span>
+                        <span className="f-ell"><TeamLabel name={r.team} /></span>
                       </span>
                     </span>
                     <span className="r" role="cell">

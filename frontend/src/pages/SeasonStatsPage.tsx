@@ -15,6 +15,7 @@ import { compareStandings } from "../lib/standings";
 import { useApi } from "../lib/useApi";
 import { leagueZones, zoneLabel, zoneOf, type ZoneKey } from "../lib/zones";
 import "../styles/s4f-clas.css";
+import { TeamLabel } from "../components/s4f/TeamLabel";
 
 type SplitKey = "overall" | "home" | "away" | "last5";
 
@@ -455,7 +456,7 @@ export function SeasonStatsPage() {
                   </span>
                   <span className="cc ct-tm" role="cell" title={team.team_name}>
                     <Crest team={team.team_name} league={leagueCode} size={24} />
-                    <span>{team.team_name}</span>
+                    <span><TeamLabel name={team.team_name} /></span>
                   </span>
                   {shown.map((col, i) => (
                     <span

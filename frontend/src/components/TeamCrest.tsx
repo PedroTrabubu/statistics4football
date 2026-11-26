@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { getTeamCrest, teamInitials } from "../lib/logos";
+import { TeamLabel } from "./s4f/TeamLabel";
 
 /** Tamaños de escudo de toda la web: sm en tablas y listas, md en cabeceras
  * de tarjeta, lg en filas de partido y xl en la ficha de partido. */
@@ -79,7 +80,7 @@ export function TeamName({
   return (
     <span className={classes.join(" ")}>
       <TeamCrest team={team} league={league} size={size} eager={eager} />
-      <span className="team-name-text">{children ?? team}</span>
+      <span className="team-name-text">{children ?? <TeamLabel name={team} />}</span>
     </span>
   );
 }

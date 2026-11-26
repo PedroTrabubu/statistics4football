@@ -35,6 +35,7 @@ import { dayKey, upcomingDays } from "../lib/streaks";
 import { pts } from "../lib/highProbability";
 import { useApi } from "../lib/useApi";
 import "../styles/s4f-alta.css";
+import { TeamLabel } from "../components/s4f/TeamLabel";
 
 /** La próxima jornada en el selector (las jugadas van por "temporada|jornada"). */
 const NEXT = "next";
@@ -190,13 +191,13 @@ function UpcomingCard({ rec, index }: { rec: Recommendation; index: number }) {
         </span>
         <span className="hpc-t">
           <span>
-            <span className="f-ell">{rec.home_team}</span>
+            <span className="f-ell"><TeamLabel name={rec.home_team} /></span>
             <Crest team={rec.home_team} league={rec.league_code} size={26} />
           </span>
           <i>vs</i>
           <span>
             <Crest team={rec.away_team} league={rec.league_code} size={26} />
-            <span className="f-ell">{rec.away_team}</span>
+            <span className="f-ell"><TeamLabel name={rec.away_team} /></span>
           </span>
         </span>
       </Link>
@@ -380,7 +381,7 @@ function ResultRow({ rec, allLeagues }: { rec: RecommendationHistoryItem; allLea
       <span>
         <Link className="hr-m" to={matchPath(rec.match_id)}>
           <span>
-            <span className="f-ell">{rec.home_team}</span>
+            <span className="f-ell"><TeamLabel name={rec.home_team} /></span>
             <Crest team={rec.home_team} league={rec.league_code} size={22} />
           </span>
           <span className="score cond num">
@@ -390,7 +391,7 @@ function ResultRow({ rec, allLeagues }: { rec: RecommendationHistoryItem; allLea
           </span>
           <span>
             <Crest team={rec.away_team} league={rec.league_code} size={22} />
-            <span className="f-ell">{rec.away_team}</span>
+            <span className="f-ell"><TeamLabel name={rec.away_team} /></span>
           </span>
         </Link>
         <span className="hr-d">{joinParts(allLeagues ? leagueName(rec.league_code) : null, formatMatchDate(rec.date))}</span>

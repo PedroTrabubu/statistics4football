@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Crest } from "../s4f/Crest";
+import { TeamLabel } from "../s4f/TeamLabel";
 
 /** Tramo de una barra partida (victorias/empates/derrotas, a favor/en contra).
  * `fill`: en el color del equipo (tinta el local, gris oscuro el visitante). */
@@ -11,10 +12,10 @@ export function CmpHead({ home, away, league }: { home: string; away: string; le
     <div className="cmp-head">
       <span className="f-team">
         <Crest team={home} league={league} size={20} />
-        {home}
+        <TeamLabel name={home} />
       </span>
       <span className="f-team">
-        {away}
+        <TeamLabel name={away} />
         <Crest team={away} league={league} size={20} />
       </span>
     </div>

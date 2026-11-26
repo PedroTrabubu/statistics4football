@@ -17,6 +17,7 @@ import {
 } from "../lib/recentMatches";
 import { LeagueLogo } from "./LeagueLogo";
 import { Crest } from "./s4f/Crest";
+import { TeamLabel } from "./s4f/TeamLabel";
 
 type Scope = "all" | "venue";
 
@@ -301,7 +302,7 @@ export function HeadToHead({ match, recent }: { match: Match; recent: MatchRecen
                   </span>
                   <span role="cell" style={{ display: "flex", justifyContent: "flex-end" }}>
                     <span className="f-team" style={{ fontWeight: winner === "home" ? 700 : 500 }}>
-                      {m.home_team}
+                      <TeamLabel name={m.home_team} />
                       <Crest team={m.home_team} league={m.league_code} size={20} />
                     </span>
                   </span>
@@ -318,7 +319,7 @@ export function HeadToHead({ match, recent }: { match: Match; recent: MatchRecen
                   <span role="cell">
                     <span className="f-team" style={{ fontWeight: winner === "away" ? 700 : 500 }}>
                       <Crest team={m.away_team} league={m.league_code} size={20} />
-                      {m.away_team}
+                      <TeamLabel name={m.away_team} />
                     </span>
                   </span>
                   <span className="r" role="cell">

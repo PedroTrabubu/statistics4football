@@ -40,6 +40,7 @@ import { savedPickText } from "../lib/patterns";
 import { ALL_PARAM, matchPath, QUERY, ROUTES } from "../lib/routes";
 import { useApi } from "../lib/useApi";
 import "../styles/s4f-aciertos.css";
+import { TeamLabel } from "../components/s4f/TeamLabel";
 
 /** Bloques por orden del menú: primero los de la ficha de partido. Textos en
  * hitrate:sections.<clave> y hitrate:models.<modelo>. */
@@ -885,7 +886,7 @@ function TeamMatches({
             <span className="ac-dt">{formatMatchDate(match.date)}</span>
             <Link className="hr-m" to={matchPath(match.id)}>
               <span>
-                <span className={match.home === team ? "f-ell ac-self" : "f-ell"}>{match.home}</span>
+                <span className={match.home === team ? "f-ell ac-self" : "f-ell"}><TeamLabel name={match.home} /></span>
                 <Crest team={match.home} league={match.league} size={22} />
               </span>
               <span className="score cond num">
@@ -895,7 +896,7 @@ function TeamMatches({
               </span>
               <span>
                 <Crest team={match.away} league={match.league} size={22} />
-                <span className={match.away === team ? "f-ell ac-self" : "f-ell"}>{match.away}</span>
+                <span className={match.away === team ? "f-ell ac-self" : "f-ell"}><TeamLabel name={match.away} /></span>
               </span>
             </Link>
             <span className="ac-pk">

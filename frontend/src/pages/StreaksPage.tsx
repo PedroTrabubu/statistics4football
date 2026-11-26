@@ -41,6 +41,7 @@ import { type LeagueStreaks, loadLeague, pct, type StudyState, useStudy } from "
 import { matchesSearch } from "../lib/teamSearch";
 import { useApi } from "../lib/useApi";
 import "../styles/s4f-rachas.css";
+import { TeamLabel } from "../components/s4f/TeamLabel";
 
 // --- Filtros -----------------------------------------------------------------
 
@@ -490,10 +491,10 @@ function StreakLine({ row }: { row: StreakRow }) {
       {row.kind === "referee" ? (
         <Link className="nm" role="cell" to={matchPath(m.id)} title={t("streaks:row.referee", { name: row.entity })}>
           <Crest team={m.home_team} league={row.leagueCode} size={22} />
-          <span className="f-ell">{m.home_team}</span>
+          <span className="f-ell"><TeamLabel name={m.home_team} /></span>
           <span className="f-note">vs</span>
           <Crest team={m.away_team} league={row.leagueCode} size={22} />
-          <span className="f-ell">{m.away_team}</span>
+          <span className="f-ell"><TeamLabel name={m.away_team} /></span>
         </Link>
       ) : (
         <Link className="nm" role="cell" to={matchPath(m.id)}>
@@ -618,7 +619,7 @@ function PlayedView({
                   <span>
                     <span className="hr-m" style={{ maxWidth: 560 }}>
                       <span>
-                        <span className="f-ell">{r.home_team}</span>
+                        <span className="f-ell"><TeamLabel name={r.home_team} /></span>
                         <Crest team={r.home_team} league={r.league_code} size={22} />
                       </span>
                       <span className="score cond num">
@@ -628,7 +629,7 @@ function PlayedView({
                       </span>
                       <span>
                         <Crest team={r.away_team} league={r.league_code} size={22} />
-                        <span className="f-ell">{r.away_team}</span>
+                        <span className="f-ell"><TeamLabel name={r.away_team} /></span>
                       </span>
                     </span>
                     <span className="hr-d" style={{ maxWidth: 560 }}>

@@ -35,6 +35,7 @@ import { headToHeadSummary, outcomeOf, teamRecent } from "../lib/recentMatches";
 import { standingsBefore } from "../lib/standings";
 import { useApi } from "../lib/useApi";
 import "../styles/s4f-ficha.css";
+import { TeamLabel } from "../components/s4f/TeamLabel";
 
 /** Partidos de la forma que se cuentan (como la lista de Forma). */
 const FORM_SHOWN = 10;
@@ -435,7 +436,7 @@ export function MatchDetailPage() {
         </p>
         <h1 className="fh-m">
           <span className="fh-t h">
-            <span className="cond">{match.home_team}</span>
+            <span className="cond"><TeamLabel name={match.home_team} /></span>
             <Crest team={match.home_team} league={match.league_code} size={64} />
           </span>
           <span className="fh-mid">
@@ -451,7 +452,7 @@ export function MatchDetailPage() {
           </span>
           <span className="fh-t">
             <Crest team={match.away_team} league={match.league_code} size={64} />
-            <span className="cond">{match.away_team}</span>
+            <span className="cond"><TeamLabel name={match.away_team} /></span>
           </span>
         </h1>
       </div>

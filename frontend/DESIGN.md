@@ -192,6 +192,25 @@ tinta encima de la rejilla.
 ### Fecha de los partidos
 En las listas, «2 nov 2026» (`formatMatchDate`), en una línea.
 
+### Nombres de equipo
+La API usa los de Football-Data.co.uk («Ath Bilbao», «Man United»). La web enseña el **nombre real del club**,
+completo y con sus tildes, el mismo en los tres idiomas («Athletic Club», «Manchester United», «Bayern München»;
+sin siglas legales como FC, CF o AFC salvo cuando son parte del nombre: «1. FC Köln», «Hamburger SV»). En móvil, donde
+no cabe (dos equipos en una línea, columnas estrechas), el **corto** de siempre con sus tildes («Ath Bilbao»,
+«La Coruña»); en frases y filas con sitio, el real. Tabla en `lib/teamNames.ts` (solo los que cambian);
+`api/client` cambia cada respuesta al llegar; escudos, buscador y peticiones vuelven al de la API (`apiTeamName`);
+el corto, con `components/s4f/TeamLabel`.
+
+### Móvil (≤ 599 px)
+- Menú a pantalla completa (≤ 899 px); el título de la página baja de línea a 34 px y las ligas van debajo, a la
+  izquierda.
+- Barra de filtros sin fijar: cada filtro en su fila con la etiqueta alineada, controles de 44 px; Día, las pestañas
+  y los índices de sección se deslizan de lado.
+- Nada ensancha la página: las tablas anchas (Clasificación, Aciertos, Mi seguimiento) se deslizan dentro de su caja
+  con la primera columna fija; los bloques de varias columnas se apilan; las filas de dos equipos pasan a dos
+  líneas (fecha, cifra y Sí/No arriba; equipos y marcador debajo).
+- Ajustes de cada página en `styles/s4f-movil.css`; la barra común y el menú, en `styles/s4f-shell.css`.
+
 ### Hora y marcador
 Hora en recuadro con borde de 1,5 px tinta, radio 4 px, cifras estrechas. Marcador en bloque negro (texto blanco).
 
@@ -423,10 +442,9 @@ Inventario de partida; se completa página a página antes de tocarla.
 
 ## 10. Pendiente
 
-- **Móvil:** submenú de Porcentajes en desplegable, controles a 44 px, tarjetas apiladas; revisar Partidos y Ficha.
+- **Tablet (600–899 px):** revisar página a página.
 - Página «Cómo funciona» (lo básico del Glosario + resumen de Aciertos + textos de la antigua portada).
-- Nombres de equipo bonitos («Athletic Club» en vez de «Ath Bilbao»): hace falta una tabla de nombres por liga;
-  se hará más adelante.
+- La BD guarda «F.C. København» con la «ø» rota (la tabla de nombres lo tapa en pantalla; el fallo es de la carga).
 - Zonas oficiales por temporada (hoy: reparto habitual de cada liga en `lib/zones.ts`).
 - Idea de backend: un «pick de la jornada» salido de un modelo y medido en Aciertos.
 - Ideas de Opta aún no hechas: tabla prevista (probabilidad de título/Europa/descenso), portada de liga tipo panel.

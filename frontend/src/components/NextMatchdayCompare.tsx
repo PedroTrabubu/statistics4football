@@ -6,6 +6,7 @@ import { formatDateRange, formatKickoff, formatMatchday, joinParts } from "../li
 import { nextPendingMatchday } from "../lib/matchdays";
 import { useApi } from "../lib/useApi";
 import { Crest } from "./s4f/Crest";
+import { TeamLabel } from "./s4f/TeamLabel";
 
 /** Clave de una pareja de equipos, sin importar el orden. */
 const pairKey = (keys: string[]) => [...keys].sort().join("|");
@@ -118,11 +119,11 @@ export function NextMatchdayMenu({
               >
                 <span className="km-teams">
                   <Crest team={match.home_team} league={leagueCode} size={20} />
-                  <span>{match.home_team}</span>
+                  <span><TeamLabel name={match.home_team} /></span>
                   <span aria-hidden="true" style={{ opacity: 0.5 }}>
                     –
                   </span>
-                  <span>{match.away_team}</span>
+                  <span><TeamLabel name={match.away_team} /></span>
                   <Crest team={match.away_team} league={leagueCode} size={20} />
                 </span>
                 <span className="num km-when">{formatKickoff(match.date)}</span>

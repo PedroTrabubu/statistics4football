@@ -33,6 +33,7 @@ import { wilsonLower, wilsonUpper } from "../lib/patterns";
 import { matchesSearch } from "../lib/teamSearch";
 import { useApi } from "../lib/useApi";
 import "../styles/s4f-porcentajes.css";
+import { TeamLabel } from "../components/s4f/TeamLabel";
 
 type Mode = "team" | "referee";
 type ViewMode = "split" | "all";
@@ -953,7 +954,7 @@ function MatchList({
             <span className="num pt-date">{formatMatchDate(match.date)}</span>
             <span className="pt-mh">
               <span className="pt-mn" style={match.home_team_id === teamId ? MINE : OTHER}>
-                {match.home_team}
+                <TeamLabel name={match.home_team} />
               </span>
               <Crest team={match.home_team} league={match.league_code} size={20} />
             </span>
@@ -963,7 +964,7 @@ function MatchList({
             <span className="pt-ma">
               <Crest team={match.away_team} league={match.league_code} size={20} />
               <span className="pt-mn" style={match.away_team_id === teamId ? MINE : OTHER}>
-                {match.away_team}
+                <TeamLabel name={match.away_team} />
               </span>
             </span>
             {market.detail && (

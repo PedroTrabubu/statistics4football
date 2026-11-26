@@ -32,6 +32,7 @@ import type {
 } from "./types";
 import type { DuelForecast } from "../lib/cornerDuel";
 import { toDuel, toMatchForecasts, type MatchForecasts } from "../lib/forecasts";
+import { apiTeamName, withTeamNames } from "../lib/teamNames";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
 
@@ -58,7 +59,8 @@ async function request<T>(path: string, params?: Record<string, string | number 
   if (!response.ok) {
     throw new ApiError(response.status, `${response.status} ${response.statusText} — ${path}`);
   }
-  return response.json() as Promise<T>;
+  // Cada equipo, con su nombre real («Ath Bilbao» -> «Athletic Club»): lib/teamNames.
+  return withTeamNames((await response.json()) as T);
 }
 
 export function getLeagues(): Promise<League[]> {
@@ -213,7 +215,7 @@ export interface RecommendationHistoryFilters {
 export function getRecommendationHistory(
   filters: RecommendationHistoryFilters = {},
 ): Promise<RecommendationHistoryResponse> {
-  return request("/recommendations/history", { ...filters });
+  return request("/recommendations/history", { ...filters, team: filters.team && apiTeamName(filters.team) });
 }
 
 export function getPicks(league?: string): Promise<PicksUpcoming> {
@@ -241,7 +243,7 @@ export function getHitRateSlice(league: string, season: string): Promise<HitRate
 
 /** Los partidos de un equipo con lo que predijo cada modelo y si acertó. */
 export function getHitRateTeam(name: string): Promise<HitRateTeam> {
-  return request("/hit-rate/team", { name });
+  return request("/hit-rate/team", { name: apiTeamName(name) });
 }
 
 /** Pick del partido de varios partidos (el de un jugado, el calculado antes de jugarse). */
