@@ -189,3 +189,33 @@
 .s4f .ph-h{font-size:34px;white-space:normal}
 .s4f .hn.ph{gap:8px 16px}
 }
+/* Móvil: la barra común sin fijar (fija se comería media pantalla), cada filtro en su fila con el nombre alineado,
+   controles de 44 px para el dedo; Día y las pestañas se deslizan de lado en vez de ensanchar la página; la
+   jornada y el buscador a todo lo ancho. */
+@media (max-width:599px){
+.s4f.s4f .vbar.fbx{position:static;gap:10px 12px;padding:8px 0 12px}
+.s4f .fbx-g{flex:1 1 100%;min-width:0}
+/* La línea de Porcentajes (Más de / Menos de y ‹ 9,5 ›) no cabe en una fila: el ‹ › baja, alineado con los botones. */
+.s4f.s4f .fbx-g:has(.seg + .pt-step){flex-wrap:wrap}
+.s4f.s4f .fbx-g .seg + .pt-step{margin-left:70px}
+.s4f .fbx-l{flex:none;min-width:62px}
+.s4f.s4f .fbx :is(.seg,.dseg) button{white-space:nowrap}
+.s4f.s4f .fbx :is(.dseg,.vtabs){min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.s4f.s4f .fbx :is(.dseg,.vtabs)::-webkit-scrollbar{display:none}
+.s4f.s4f .fbx .vtabs{flex:1 1 100%;flex-wrap:nowrap}
+.s4f.s4f .fbx .vtab{flex:none;white-space:nowrap}
+.s4f.s4f .fbx .dseg button{flex:none;min-height:44px;padding:0 12px}
+.s4f.s4f .fbx .seg button{min-height:44px}
+.s4f.s4f .fbx select.fld{flex:1 1 auto;min-width:0;min-height:44px;font-size:14px}
+.s4f.s4f .fbx :is(.srch,.pt-search,.gl-q){flex:1 1 100%;max-width:none;margin-left:0}
+.s4f.s4f .fbx .srch,.s4f.s4f .fbx :is(.pt-search,.gl-q) input{min-height:44px;font-size:14px}
+.s4f.s4f .fbx > :has(.jbtn){flex:1 1 100%}
+.s4f.s4f .fbx :has(> .jbtn){display:flex;width:100%}
+.s4f.s4f .fbx .jbtn{flex:1 1 auto;min-width:0 !important;min-height:44px;overflow:hidden;white-space:nowrap}
+.s4f.s4f .fbx .jbtn > .cond{font-size:19px !important}
+.s4f.s4f .fbx .jbtn > span:not(.cond){min-width:0;overflow:hidden;text-overflow:ellipsis}
+.s4f.s4f .fbx .stp{flex:none;min-height:44px;min-width:40px}
+.s4f.s4f .fbx .pt-step{flex:none}
+.s4f .fbx-end{flex:1 1 100%;margin-left:0}
+.s4f .lrow{gap:6px 14px}
+}
