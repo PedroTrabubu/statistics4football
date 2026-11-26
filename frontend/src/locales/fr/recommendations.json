@@ -98,5 +98,7 @@
   },
   "marginLegend": "Trait : zéro, comme le marché. Carré : la marge ; bande : son intervalle à 95 %. Si la bande croise le zéro, cette marge ne se distingue pas du hasard.",
   "allLeagues": "Tous les championnats",
-  "noneYet": "Pas encore de sélections."
+  "noneYet": "Pas encore de sélections.",
+  "listPlayed": "Réussies : <bold>{{hits}} sur {{total}}</bold> ({{pct}})",
+  "listNext": "<bold>{{selections}}</bold> à jouer"
 }

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { dayLabel } from "../../lib/streaks";
 
@@ -78,6 +78,8 @@ export function DayFilter({
  * sin cajas. Cuántos hay y el orden, la leyenda, la vista y las acciones, y a
  * la derecha (`end`) el enlace a Aciertos. */
 export function ListRow({ children, end }: { children?: ReactNode; end?: ReactNode }) {
+  // Sin nada que decir (p. ej. una liga sin selecciones con «Todas»), no ocupa sitio.
+  if (Children.toArray(children).length === 0 && !end) return null;
   return (
     <div className="lrow">
       {children}

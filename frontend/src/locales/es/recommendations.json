@@ -98,5 +98,7 @@
   },
   "marginLegend": "Raya: cero, lo mismo que el mercado. Cuadro: el margen; franja: su intervalo al 95 %. Si la franja cruza el cero, ese margen no se distingue del azar.",
   "allLeagues": "Todas las ligas",
-  "noneYet": "Sin selecciones por ahora."
+  "noneYet": "Sin selecciones por ahora.",
+  "listPlayed": "Acertadas <bold>{{hits}} de {{total}}</bold> ({{pct}})",
+  "listNext": "<bold>{{selections}}</bold> por jugar"
 }

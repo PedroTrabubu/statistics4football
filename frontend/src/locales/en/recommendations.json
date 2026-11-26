@@ -96,5 +96,7 @@
   },
   "marginLegend": "Line: zero, the same as the market. Square: the margin; band: its 95% interval. If the band crosses zero, that margin can’t be told apart from chance.",
   "allLeagues": "All leagues",
-  "noneYet": "No selections yet."
+  "noneYet": "No selections yet.",
+  "listPlayed": "Hits: <bold>{{hits}} of {{total}}</bold> ({{pct}})",
+  "listNext": "<bold>{{selections}}</bold> to be played"
 }

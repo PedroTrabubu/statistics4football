@@ -10,6 +10,7 @@ import type {
 import { HitRateLink } from "../components/HitRateLink";
 import { LeagueSwitch } from "../components/LeagueSwitch";
 import { PageHero } from "../components/PageHero";
+import { DayFilter, FilterBar, ListRow } from "../components/s4f/Filters";
 import { LeagueHead } from "../components/s4f/LeagueHead";
 import { MatchdayNav, type MatchdayItem } from "../components/s4f/MatchdayNav";
 import { Corner } from "../components/s4f/Corner";
@@ -30,13 +31,16 @@ import {
 import { leagueName, onlyValidated, orderLeagues, useSelectedLeagueCode } from "../lib/leagues";
 import { matchPath } from "../lib/routes";
 import { sampleLabel, sampleTier } from "../lib/sampleLevel";
-import { dayKey, dayLabel, upcomingDays } from "../lib/streaks";
+import { dayKey, upcomingDays } from "../lib/streaks";
 import { pts } from "../lib/highProbability";
 import { useApi } from "../lib/useApi";
 import "../styles/s4f-alta.css";
 
 /** La próxima jornada en el selector (las jugadas van por "temporada|jornada"). */
 const NEXT = "next";
+
+/** El día de una selección («2026-10-27»), como el de la barra. */
+const dayOfRec = (iso: string) => dayKey(parseApiDate(iso));
 
 const R = "recommendations:";
 
@@ -119,17 +123,18 @@ function MarketBar({ value, mark, tone = false }: { value: number; mark: number 
 function UpcomingHighProbability({
   state,
   compact,
+  day,
   onShowHistory,
 }: {
   state: { data: Recommendation[] | null; loading: boolean; error: string | null };
   /** Con todas las ligas: sin selecciones, una línea corta. */
   compact: boolean;
+  /** El día elegido en la barra (clave «2026-10-27») o null: todos. */
+  day: string | null;
   onShowHistory: (() => void) | null;
 }) {
   const { t } = useTranslation();
   const { data: recommendations, loading, error } = state;
-  // Un dia concreto (clave "2026-10-27") o null: todos.
-  const [day, setDay] = useState<string | null>(null);
 
   if (loading) return <LoadingView label={t(`${R}loading`)} />;
   if (error) return <ErrorView message={t("common:error.api", { error })} />;
@@ -149,41 +154,9 @@ function UpcomingHighProbability({
   }
 
   const sorted = [...recommendations].sort((a, b) => a.date.localeCompare(b.date));
-  const dayOf = (iso: string) => dayKey(parseApiDate(iso));
-  const counts: Record<string, number> = {};
-  for (const rec of sorted) counts[dayOf(rec.date)] = (counts[dayOf(rec.date)] ?? 0) + 1;
-  const shown = day === null ? sorted : sorted.filter((rec) => dayOf(rec.date) === day);
-  const days = upcomingDays();
-  const count = (n: number) => t(`${R}dayCount`, { count: n });
+  const shown = day === null ? sorted : sorted.filter((rec) => dayOfRec(rec.date) === day);
   return (
     <>
-      <div className="ctl">
-        <span className="ctl-l">{t("common:dayTabs.label")}</span>
-        <div className="dseg" role="group" aria-label={t("common:dayTabs.label")}>
-          <button type="button" className={day === null ? "on" : undefined} aria-pressed={day === null} onClick={() => setDay(null)}>
-            <b>{t("common:dayTabs.all")}</b>
-            <span>{count(sorted.length)}</span>
-          </button>
-          {days.map((key, i) => {
-            const label = dayLabel(key, i);
-            const off = !counts[key];
-            return (
-              <button
-                key={key}
-                type="button"
-                className={day === key ? "on" : off ? "off" : undefined}
-                aria-pressed={day === key}
-                aria-disabled={off}
-                title={off ? t("common:dayTabs.noMatches") : count(counts[key])}
-                onClick={() => !off && setDay(key)}
-              >
-                <b>{label.name}</b>
-                <span>{label.date}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
       {shown.length === 0 ? (
         <EmptyView message={t("common:dayTabs.noMatches")} />
       ) : (
@@ -338,24 +311,41 @@ function LeagueHighProbability({ league, compact }: { league: League; compact: b
     const top = anchor.current.getBoundingClientRect().top + window.scrollY - 70;
     if (window.scrollY > top) window.scrollTo({ top });
   };
-  const lead = group
-    ? t("picks:probablePage.hitsOfPct", { hits: group.won, total: group.total, pct: withPercent(String(group.total ? Math.round((group.won / group.total) * 100) : 0)) })
-    : t("picks:probablePage.jornada.pending");
+  // Día (solo la próxima, con selecciones): un día concreto («2026-10-27») o null, todos.
+  const [day, setDay] = useState<string | null>(null);
+  const days = useMemo(() => upcomingDays(), []);
+  const dayCounts: Record<string, number> = {};
+  for (const rec of recs) dayCounts[dayOfRec(rec.date)] = (dayCounts[dayOfRec(rec.date)] ?? 0) + 1;
+  const count = (n: number) => t(`${R}dayCount`, { count: n });
+  const inDay = day === null ? recs.length : (dayCounts[day] ?? 0);
 
   return (
     <>
       <div ref={anchor} aria-hidden="true" style={{ height: compact ? 0 : 20 }} />
-      <div className="vbar">
-        <MatchdayNav
-          items={items}
-          value={picked}
-          onChange={change}
-          lead={lead}
-          legend={{ done: t(`${R}played.legendDone`), next: nextLabel }}
-        />
-        {/* Con todas las ligas, una sola vez al pie. */}
-        {!compact && <HitRateLink section="highProbability" league={league.code} />}
-      </div>
+      {/* Barra común: la jornada y, en la próxima con selecciones, el día. */}
+      <FilterBar>
+        <MatchdayNav items={items} value={picked} onChange={change} legend={{ done: t(`${R}played.legendDone`), next: nextLabel }} />
+        {!group && recs.length > 0 && <DayFilter days={days} value={day} onChange={setDay} counts={dayCounts} countLabel={count} allTitle={count(recs.length)} />}
+      </FilterBar>
+      {/* Fila de la lista: lo acertado de la jornada o cuántas hay por jugar, y el enlace a Aciertos (con todas las
+          ligas, una sola vez al pie). */}
+      <ListRow end={compact ? undefined : <HitRateLink section="highProbability" league={league.code} />}>
+        {group ? (
+          <span>
+            <Trans
+              i18nKey={`${R}listPlayed`}
+              values={{ hits: group.won, total: group.total, pct: withPercent(String(group.total ? Math.round((group.won / group.total) * 100) : 0)) }}
+              components={{ bold: <b className="num" /> }}
+            />
+          </span>
+        ) : (
+          recs.length > 0 && (
+            <span>
+              <Trans i18nKey={`${R}listNext`} values={{ selections: count(inDay) }} components={{ bold: <b /> }} />
+            </span>
+          )
+        )}
+      </ListRow>
       {group ? (
         <section className="grp" style={{ marginTop: 18 }}>
           {history.error && <ErrorView message={t("common:error.api", { error: history.error })} />}
@@ -364,7 +354,7 @@ function LeagueHighProbability({ league, compact }: { league: League; compact: b
           ))}
         </section>
       ) : (
-        <UpcomingHighProbability state={upcoming} compact={compact} onShowHistory={last ? () => change(last.key) : null} />
+        <UpcomingHighProbability state={upcoming} compact={compact} day={day} onShowHistory={last ? () => change(last.key) : null} />
       )}
     </>
   );
