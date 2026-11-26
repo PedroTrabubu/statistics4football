@@ -137,8 +137,15 @@
 .s4f .topt button{padding:0 0 1px;background:none;border:0;border-bottom:1.5px solid transparent;border-radius:0;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
 .s4f .topt button:hover{color:var(--ink)}
 .s4f .topt button[aria-pressed="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
-.s4f .lrow .tlink{display:inline-flex;align-items:center;gap:6px;padding:0;background:none;border:0;color:var(--ink2);font:inherit;font-weight:600;cursor:pointer}
-.s4f .lrow .tlink:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.s4f .tlink{display:inline-flex;align-items:center;gap:6px;padding:0;background:none;border:0;color:var(--ink2);font:inherit;font-size:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.s4f .tlink:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.s4f .fbx .tlink{font-size:13px}
+.s4f.s4f .fbx-static{position:static}
+/* Partidos en la fila de la lista: la leyenda del 1X2 y lo jugado (cuadritos y acierto). */
+.s4f .lrow .pt-leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.s4f .lrow .pt-leg > span{display:inline-flex;align-items:center;gap:6px}
+.s4f .lrow .pg{margin-left:0;font-size:12.5px}
+.s4f .lrow .prog > span{width:10px;height:10px}
 /* Cabecera de columna que ordena: la del orden elegido, en tinta con ▼. */
 .s4f .th-sort{padding:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
 .s4f .th-sort:hover{color:var(--ink)}

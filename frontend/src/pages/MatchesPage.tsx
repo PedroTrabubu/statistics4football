@@ -4,15 +4,16 @@ import { useSearchParams } from "react-router-dom";
 import { getLeagueMatchdays, getLeagues, getMatches } from "../api/client";
 import type { League, Match } from "../api/types";
 import { LeagueSwitch } from "../components/LeagueSwitch";
-import { MatchdayBrowser, MatchesBar, MatchGroups, MetaRow, ModelNote, ProbLegend } from "../components/MatchdayBrowser";
+import { MatchdayBrowser, MatchGroups, ModelNote, ProbLegend } from "../components/MatchdayBrowser";
 import { PageHero } from "../components/PageHero";
+import { DayFilter, FilterBar, ListRow } from "../components/s4f/Filters";
 import { LeagueHead } from "../components/s4f/LeagueHead";
 import { ErrorView, LoadingView } from "../components/StatusView";
 import { formatSeason, parseApiDate } from "../lib/format";
 import { leagueName, leagueParam, orderLeagues, parseLeagueParam, useSelectedLeagueCode } from "../lib/leagues";
 import { useCardData } from "../lib/matchCards";
 import { ALL_PARAM, QUERY } from "../lib/routes";
-import { dayKey, dayLabel, upcomingDays } from "../lib/streaks";
+import { dayKey, upcomingDays } from "../lib/streaks";
 import { useApi } from "../lib/useApi";
 
 /** Los partidos de los próximos días (hoy incluido, también los ya jugados) de las ligas que se ven. */
@@ -100,12 +101,12 @@ export function MatchesPage() {
       <PageHero title={t("nav:matches")} />
       {leagueSwitch()}
       {/* Sin fijar: cada liga lleva debajo su barra fija de la jornada. */}
-      <div className="pbar pday">{dayBar}</div>
+      <FilterBar fixed={false}>{dayBar}</FilterBar>
       {dayView ?? (
         <>
-          <MetaRow>
+          <ListRow>
             <ProbLegend />
-          </MetaRow>
+          </ListRow>
           {shown && shown.map((l) => <LeagueBlock key={l.id} league={l} />)}
           <ModelNote />
         </>
@@ -143,36 +144,17 @@ function DayBar({
   onChange: (day: string | null) => void;
 }) {
   const { t } = useTranslation();
-  const perDay = new Map<string, number>();
-  for (const m of week.data ?? []) perDay.set(dayOf(m), (perDay.get(dayOf(m)) ?? 0) + 1);
+  const perDay: Record<string, number> = {};
+  for (const m of week.data ?? []) perDay[dayOf(m)] = (perDay[dayOf(m)] ?? 0) + 1;
   return (
-    <div className="fl-g">
-      <span className="fl-l">{t("common:dayTabs.label")}</span>
-      <div className="dseg" role="group" aria-label={t("common:dayTabs.label")}>
-        <button type="button" className={value === null ? "on" : undefined} aria-pressed={value === null} onClick={() => onChange(null)}>
-          <b>{t("common:dayTabs.all")}</b>
-          <span>{t("matches:day.allSub")}</span>
-        </button>
-        {days.map((key, i) => {
-          const label = dayLabel(key, i);
-          const off = week.data !== null && !perDay.has(key);
-          return (
-            <button
-              key={key}
-              type="button"
-              className={value === key ? "on" : off ? "off" : undefined}
-              aria-pressed={value === key}
-              aria-disabled={off}
-              title={off ? t("common:dayTabs.noMatches") : week.data ? t("matches:groups.count", { count: perDay.get(key) ?? 0 }) : undefined}
-              onClick={() => !off && onChange(key)}
-            >
-              <b>{label.name}</b>
-              <span>{label.date}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
+    <DayFilter
+      days={days}
+      value={value}
+      onChange={onChange}
+      counts={week.data ? perDay : null}
+      countLabel={(n) => t("matches:groups.count", { count: n })}
+      allTitle={t("matches:day.allSub")}
+    />
   );
 }
 
@@ -185,9 +167,9 @@ function DayMatches({ leagues, week, day, showLeague }: { leagues: League[]; wee
   if (ofDay.length === 0) return <p className="pm-empty" style={{ marginTop: 22 }}>{t("common:dayTabs.noMatches")}</p>;
   return (
     <>
-      <MetaRow>
+      <ListRow>
         <ProbLegend />
-      </MetaRow>
+      </ListRow>
       {leagues.map((l) => {
         const matches = ofDay.filter((m) => m.league_id === l.id).sort((a, b) => a.date.localeCompare(b.date));
         return matches.length > 0 ? <LeagueDay key={l.id} league={l} matches={matches} showLeague={showLeague} /> : null;
@@ -214,7 +196,7 @@ function SeasonSelect({ seasons, value, onChange }: { seasons: string[]; value: 
     <select className="fld fld-s" aria-label={t("matches:browser.season")} value={value} onChange={(e) => onChange(e.target.value)}>
       {seasons.map((s) => (
         <option key={s} value={s}>
-          {t("matches:browser.seasonOption", { season: formatSeason(s) })}
+          {formatSeason(s)}
         </option>
       ))}
     </select>
@@ -243,7 +225,7 @@ function LeagueMatches({
       {leagueSwitch(info?.season ? <SeasonSelect seasons={info.seasons} value={info.season} onChange={setSeason} /> : undefined)}
       {dayView ? (
         <>
-          <MatchesBar>{dayBar}</MatchesBar>
+          <FilterBar>{dayBar}</FilterBar>
           {dayView}
         </>
       ) : (

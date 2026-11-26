@@ -481,7 +481,6 @@
   },
   "browser": {
     "season": "Season",
-    "seasonOption": "Season {{season}}",
     "played": "{{played}}/{{total}} played",
     "previous": "Previous matchday",
     "matchday": "Matchday",

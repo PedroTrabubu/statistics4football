@@ -10,6 +10,7 @@ import { nextPendingMatchday } from "../lib/matchdays";
 import { outcomeOf } from "../lib/resultProbabilities";
 import { QUERY, ROUTES, withQuery } from "../lib/routes";
 import { useApi } from "../lib/useApi";
+import { FilterBar, ListRow } from "./s4f/Filters";
 import { MatchCard } from "./s4f/MatchCard";
 import { EmptyView, ErrorView, LoadingView } from "./StatusView";
 import "../styles/s4f-partidos.css";
@@ -110,15 +111,6 @@ export function ProbLegend() {
   );
 }
 
-/** Fila bajo la barra fija: la leyenda a la izquierda y lo jugado de la jornada a la derecha. */
-export function MetaRow({ children }: { children: ReactNode }) {
-  return <div className="rc-meta">{children}</div>;
-}
-
-/** Barra fija de Partidos: la jornada y el día (o solo el día). */
-export function MatchesBar({ children }: { children: ReactNode }) {
-  return <div className="pbar">{children}</div>;
-}
 
 /** Pie de la lista: de dónde salen los porcentajes y dónde se explica. */
 export function ModelNote() {
@@ -250,7 +242,7 @@ export function MatchdayBrowser({
     <>
       {calendar.error && <ErrorView message={t("common:error.api", { error: calendar.error })} />}
       {(hasBar || dayBar) && (
-        <MatchesBar>
+        <FilterBar>
           {info && current && (
           <div ref={menuRef} style={{ position: "relative", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 12px" }}>
             <div role="group" aria-label={t("matches:browser.matchday")} style={{ display: "inline-flex", alignItems: "stretch", border: "1px solid var(--line)", borderRadius: 4 }}>
@@ -263,7 +255,7 @@ export function MatchdayBrowser({
               >
                 <Arrow back />
               </button>
-              <button className="jbtn" type="button" style={{ minWidth: 268 }} aria-haspopup="true" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
+              <button className="jbtn" type="button" style={{ minWidth: 210 }} aria-haspopup="true" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
                 <span className="cond num" style={{ fontSize: 26, lineHeight: 1 }}>
                   {label(current.matchday)}
                 </span>
@@ -281,8 +273,8 @@ export function MatchdayBrowser({
               </button>
             </div>
             {home !== null && selected !== home && (
-              <button className="ghost" type="button" onClick={() => go(home)} style={{ minHeight: 40 }}>
-                {t("matches:browser.backTo", { label: backLabel(home) })}
+              <button className="tlink" type="button" onClick={() => go(home)}>
+                ← {t("matches:browser.backTo", { label: backLabel(home) })}
               </button>
             )}
             {menu && (
@@ -331,14 +323,9 @@ export function MatchdayBrowser({
           )}
           {dayBar}
           {!single && progress}
-        </MatchesBar>
+        </FilterBar>
       )}
-      {single && (progress || anyProbs) && (
-        <MetaRow>
-          {anyProbs && <ProbLegend />}
-          {progress}
-        </MetaRow>
-      )}
+      {single && (progress || anyProbs) && <ListRow end={progress}>{anyProbs && <ProbLegend />}</ListRow>}
       {info?.estimated && (
         <p className="f-note" style={{ marginTop: 10 }}>
           {t("matches:browser.estimated")}

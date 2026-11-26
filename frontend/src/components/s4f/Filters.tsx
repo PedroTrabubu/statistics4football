@@ -7,8 +7,9 @@ import { dayLabel } from "../../lib/streaks";
  * nombre en versalitas. Orden: la jornada, los filtros y, al final a la
  * derecha, el buscador corto. Solo lo que cambia los datos; lo que cambia
  * cómo se ven va en la fila de la lista (`ListRow`). */
-export function FilterBar({ children }: { children: ReactNode }) {
-  return <div className="vbar fbx">{children}</div>;
+export function FilterBar({ children, fixed = true }: { children: ReactNode; fixed?: boolean }) {
+  // Sin fijar cuando debajo va otra barra fija (el día de Partidos con «Todas», sobre la jornada de cada liga).
+  return <div className={fixed ? "vbar fbx" : "vbar fbx fbx-static"}>{children}</div>;
 }
 
 /** Un filtro de la barra: su nombre («DÍA», «FUERZA») y el control. */
@@ -34,7 +35,8 @@ export function DayFilter({
   isOff,
 }: {
   days: string[];
-  value: string | null;
+  /** undefined: aún sin elegir (ninguno marcado). */
+  value: string | null | undefined;
   onChange: (day: string | null) => void;
   counts: Record<string, number> | null;
   /** «3 partidos», «5 rachas»… */
