@@ -42,7 +42,9 @@
 .s4f .lgl-t.on{font-weight:700}
 
 /* La barra de filtros que va justo después de la cabecera, con aire (como en Clasificación y Aciertos). */
-.s4f.s4f .hn.ph + :is(.fbar,.pbar){margin-top:20px}
+.s4f.s4f .hn.ph + :is(.fbar,.pbar,.fbx){margin-top:20px}
+/* Tras la barra común, la fila de la lista va pegada (Porcentajes traía 28 px de aire). */
+.s4f.s4f .fbx + .pt-list{margin-top:0}
 /* Buscador de Porcentajes y Árbitros: corto y al final de la fila, no a todo lo ancho. */
 .s4f.s4f .fbar .pt-search{flex:0 1 260px;margin-left:auto}
 
@@ -150,3 +152,17 @@
 .s4f .th-sort{padding:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
 .s4f .th-sort:hover{color:var(--ink)}
 .s4f .th-sort.on{color:var(--ink);font-weight:700}
+/* Porcentajes y Árbitros en la barra común: botones, ‹ línea › y buscador a 32 px. */
+.s4f.s4f .fbx .seg button{min-height:32px;padding:0 11px;font-size:13px}
+.s4f.s4f .fbx .pt-step-v{min-width:48px;font-size:19px}
+.s4f.s4f .fbx .pt-search{flex:1 1 170px;min-width:0;max-width:240px;margin-left:auto}
+.s4f.s4f .fbx .pt-search > input{min-height:32px;font-size:13px}
+/* La fila de la lista: comparar, ver y desplegar a la derecha, en texto. */
+.s4f .lrow-acts{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
+.s4f.s4f .lrow .ghost{min-height:0;min-width:0;height:auto;padding:0;gap:6px;background:none;border:0;color:var(--ink2);font-size:12.5px;font-weight:600}
+.s4f.s4f .lrow .ghost:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.s4f.s4f .lrow .ghost svg{width:14px;height:14px}
+.s4f.s4f .lrow .cmpchip{min-height:24px;padding:0 2px 0 8px;background:none;border:1px solid var(--line);color:var(--ink);font-size:12.5px}
+.s4f.s4f .lrow .cmpchip button{width:20px;height:20px}
+.s4f .pt-cols .th-sort{font-weight:inherit}
+.s4f .pt-cols .th-sort.on{font-weight:700}

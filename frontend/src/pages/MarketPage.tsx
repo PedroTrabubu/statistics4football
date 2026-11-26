@@ -8,6 +8,7 @@ import { NextMatchdayMenu } from "../components/NextMatchdayCompare";
 import { PageHero } from "../components/PageHero";
 import { Corner } from "../components/s4f/Corner";
 import { Crest } from "../components/s4f/Crest";
+import { FilterBar, FilterGroup, ListRow, TextOptions } from "../components/s4f/Filters";
 import { HitBar } from "../components/s4f/HitBar";
 import { EmptyView, ErrorView, LoadingView } from "../components/StatusView";
 import { formatFixed, formatMatchDate, formatSeason, withPercent } from "../lib/format";
@@ -42,6 +43,9 @@ const LOW_SAMPLE = 5;
 
 /** Valor del selector de temporada para "todas" (solo por árbitro). */
 const ALL_SEASONS = "all";
+
+/** Hasta aquí, las opciones van en botones; con más, en un desplegable (frontend/DESIGN.md, «Barra de filtros»). */
+const MAX_BUTTONS = 5;
 
 /** Partidos que se cuentan: toda la temporada o los últimos N. */
 const LAST_N_OPTIONS: (number | null)[] = [null, 10, 5];
@@ -236,6 +240,9 @@ function MarketView({
     const list = to === "over" ? overOptions : underOptions;
     chooseOption(list.find((o) => o.short === option.short) ?? list[0]);
   };
+  // Opciones sueltas que son números con signo (hándicap de córners): con ‹ ›, como la línea.
+  const plainStepper = plainOptions.length > MAX_BUTTONS && plainOptions.every((o) => /^[+\-−]\d/.test(o.short ?? o.label));
+  const plainIndex = Math.max(0, plainOptions.findIndex((o) => o.key === option.key));
 
   // Leyenda y titular dicen lo elegido.
   const opposite =
@@ -278,10 +285,10 @@ function MarketView({
         }
       />
 
-      <div className="fbar">
+      {/* Barra común: lo que cambia los datos (mercado o variante, opción, línea, partidos) y el buscador. */}
+      <FilterBar>
         {mode === "referee" && (
-          <span className="fl-g fl-x">
-            <span className="fl-l">{t("markets:page.market")}</span>
+          <FilterGroup label={t("markets:page.market")}>
             <select
               className="fld"
               aria-label={t("markets:page.market")}
@@ -294,11 +301,10 @@ function MarketView({
                 </option>
               ))}
             </select>
-          </span>
+          </FilterGroup>
         )}
         {mode === "team" && variants.length > 1 && (
-          <span className="fl-g fl-x">
-            <span className="fl-l">{market.family?.label ?? t("markets:page.statistic")}</span>
+          <FilterGroup label={market.family?.label ?? t("markets:page.statistic")}>
             <select
               className="fld"
               aria-label={t("markets:page.statistic")}
@@ -311,11 +317,35 @@ function MarketView({
                 </option>
               ))}
             </select>
-          </span>
+          </FilterGroup>
         )}
-        {plainOptions.length > 1 && (
-          <span className="fl-g fl-x">
-            <span className="fl-l">{t("markets:page.option")}</span>
+        {plainOptions.length > 1 && plainStepper && (
+          <FilterGroup label={t("markets:page.handicapLabel")}>
+            <div role="group" aria-label={t("markets:page.handicapLabel")} className="pt-step">
+              <button className="stp" type="button" aria-label={t("markets:page.lineDown")} disabled={plainIndex <= 0} onClick={() => chooseOption(plainOptions[Math.max(0, plainIndex - 1)])}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <span className="num cond pt-step-v" aria-live="polite">
+                {option.short ?? option.label}
+              </span>
+              <button
+                className="stp"
+                type="button"
+                aria-label={t("markets:page.lineUp")}
+                disabled={plainIndex >= plainOptions.length - 1}
+                onClick={() => chooseOption(plainOptions[Math.min(plainOptions.length - 1, plainIndex + 1)])}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+          </FilterGroup>
+        )}
+        {plainOptions.length > 1 && !plainStepper && plainOptions.length <= MAX_BUTTONS && (
+          <FilterGroup label={t("markets:page.option")}>
             <div className="seg" role="group" aria-label={t("markets:page.option")}>
               {plainOptions.map((o) => (
                 <button
@@ -329,11 +359,29 @@ function MarketView({
                 </button>
               ))}
             </div>
-          </span>
+          </FilterGroup>
+        )}
+        {plainOptions.length > MAX_BUTTONS && !plainStepper && (
+          <FilterGroup label={t("markets:page.option")}>
+            <select
+              className="fld"
+              aria-label={t("markets:page.option")}
+              value={option.key}
+              onChange={(e) => {
+                const picked = plainOptions.find((o) => o.key === e.target.value);
+                if (picked) chooseOption(picked);
+              }}
+            >
+              {plainOptions.map((o) => (
+                <option key={o.key} value={o.key}>
+                  {o.short ?? o.label}
+                </option>
+              ))}
+            </select>
+          </FilterGroup>
         )}
         {lineOptions.length > 0 && shownLine && (
-          <span className="fl-g fl-x">
-            <span className="fl-l">{t("markets:page.line")}</span>
+          <FilterGroup label={t("markets:page.line")}>
             {overOptions.length > 0 && underOptions.length > 0 && (
               <div className="seg" role="group" aria-label={t("markets:page.lineDirection")}>
                 {(["over", "under"] as const).map((d) => (
@@ -378,10 +426,9 @@ function MarketView({
                 </svg>
               </button>
             </div>
-          </span>
+          </FilterGroup>
         )}
-        <span className="fl-g fl-x">
-          <span className="fl-l">{t("markets:page.matches")}</span>
+        <FilterGroup label={t("markets:page.matches")}>
           <div className="seg" role="group" aria-label={t("markets:page.matches")}>
             {LAST_N_OPTIONS.map((n) => (
               <button
@@ -395,7 +442,7 @@ function MarketView({
               </button>
             ))}
           </div>
-        </span>
+        </FilterGroup>
         <span className="pt-search">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
@@ -410,73 +457,76 @@ function MarketView({
             onChange={(e) => setQuery(e.target.value)}
           />
         </span>
-      </div>
+      </FilterBar>
 
       <div className="pt-list" ref={listTop}>
-        <div className="pt-tools">
-          <span className="pt-count">
-            <span>
-              {t(`markets:page.count.${mode}`, { count: visible.length })} · {t("markets:page.sortedBy")}
+        {/* Fila de la lista: cuántos y el orden (con sus dos opciones a la vista), la leyenda y, a la derecha,
+            comparar, la vista y desplegar, todo en texto. */}
+        <ListRow
+          end={
+            <span className="lrow-acts">
+              {comparing.length > 0 && (
+                <span className="cmpchip">
+                  {comparing.length === 2
+                    ? t("markets:page.comparingShort", {
+                        first: rows.find((r) => r.group.key === comparing[0])!.group.name,
+                        second: rows.find((r) => r.group.key === comparing[1])!.group.name,
+                      })
+                    : t(`markets:page.pickAnother.${mode}`, {
+                        name: rows.find((r) => r.group.key === comparing[0])!.group.name,
+                      })}
+                  <button type="button" aria-label={t("markets:page.clear")} onClick={() => setPicked([])}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                      <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                  </button>
+                </span>
+              )}
+              {mode === "team" && (
+                <NextMatchdayMenu
+                  leagueId={leagueId}
+                  leagueCode={leagueCode}
+                  available={new Set(rows.map((r) => r.group.key))}
+                  picked={comparing}
+                  onCompare={compareMatch}
+                />
+              )}
+              {mode === "team" && (
+                <TextOptions
+                  label={t("markets:page.seeIn")}
+                  ariaLabel={t("markets:page.view")}
+                  options={[
+                    { value: "split", label: t("markets:page.viewSplit") },
+                    { value: "all", label: t("markets:page.viewAllShort") },
+                  ]}
+                  value={viewMode}
+                  onChange={setViewMode}
+                />
+              )}
+              <button className="tlink" type="button" aria-expanded={allOpen} onClick={() => setOpenKeys(allOpen ? [] : visible.map((r) => r.group.key))}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  {allOpen ? <path d="m7 15 5-5 5 5" /> : <path d="m7 9 5 5 5-5" />}
+                  {allOpen ? <path d="m7 20 5-5 5 5" /> : <path d="m7 4 5 5 5-5" />}
+                </svg>
+                {allOpen ? t("markets:page.collapseAll") : t("markets:page.expandAll")}
+              </button>
             </span>
-            <select
-              className="fld fld-s"
-              aria-label={t("markets:page.sort")}
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortMode)}
-            >
-              <option value="pct">%</option>
-              <option value="name">{t("markets:page.sortNameShort")}</option>
-            </select>
-          </span>
-          <span className="pt-acts">
-            {mode === "team" && (
-              <NextMatchdayMenu
-                leagueId={leagueId}
-                leagueCode={leagueCode}
-                available={new Set(rows.map((r) => r.group.key))}
-                picked={comparing}
-                onCompare={compareMatch}
-              />
-            )}
-            {mode === "team" && (
+          }
+        >
+          <TextOptions
+            label={
               <>
-                <span className="fl-l">{t("markets:page.see")}</span>
-                <div className="seg" role="group" aria-label={t("markets:page.view")}>
-                  <button
-                    type="button"
-                    className={viewMode === "split" ? "on" : undefined}
-                    aria-pressed={viewMode === "split"}
-                    onClick={() => setViewMode("split")}
-                  >
-                    {t("markets:page.viewSplit")}
-                  </button>
-                  <button
-                    type="button"
-                    className={viewMode === "all" ? "on" : undefined}
-                    aria-pressed={viewMode === "all"}
-                    onClick={() => setViewMode("all")}
-                  >
-                    {t("markets:page.viewAllShort")}
-                  </button>
-                </div>
+                <b>{t(`markets:page.count.${mode}`, { count: visible.length })}</b> · {t("markets:page.sortedBy")}
               </>
-            )}
-            <button
-              type="button"
-              className="ghost"
-              aria-expanded={allOpen}
-              onClick={() => setOpenKeys(allOpen ? [] : visible.map((r) => r.group.key))}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                {allOpen ? <path d="m7 15 5-5 5 5" /> : <path d="m7 9 5 5 5-5" />}
-                {allOpen ? <path d="m7 20 5-5 5 5" /> : <path d="m7 4 5 5 5-5" />}
-              </svg>
-              {allOpen ? t("markets:page.collapseAll") : t("markets:page.expandAll")}
-            </button>
-          </span>
-        </div>
-
-        <div className="pt-legend">
+            }
+            ariaLabel={t("markets:page.sort")}
+            options={[
+              { value: "pct", label: "%" },
+              { value: "name", label: t("markets:page.sortNameShort") },
+            ]}
+            value={sort}
+            onChange={setSort}
+          />
           <span className="pt-leg">
             <span>
               <span className="sq sq-m hit" />
@@ -487,32 +537,25 @@ function MarketView({
               {phrases.miss}
             </span>
             <span>
-              <Corner pct={75} size={16} low />
+              <Corner pct={75} size={14} low />
               {t("markets:page.lowSampleShort", { n: LOW_SAMPLE })}
             </span>
           </span>
-          {comparing.length > 0 && (
-            <span className="cmpchip">
-              {comparing.length === 2
-                ? t("markets:page.comparingShort", {
-                    first: rows.find((r) => r.group.key === comparing[0])!.group.name,
-                    second: rows.find((r) => r.group.key === comparing[1])!.group.name,
-                  })
-                : t(`markets:page.pickAnother.${mode}`, {
-                    name: rows.find((r) => r.group.key === comparing[0])!.group.name,
-                  })}
-              <button type="button" aria-label={t("markets:page.clear")} onClick={() => setPicked([])}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
-                  <path d="M18 6 6 18M6 6l12 12" />
-                </svg>
-              </button>
-            </span>
-          )}
-        </div>
+        </ListRow>
 
-        <div className="pt-cols" aria-hidden="true">
-          <span style={{ flex: `0 0 ${COL_W}` }}>%</span>
-          <span style={{ flex: "1 1 260px" }}>{t(`markets:page.column.${mode}`)}</span>
+        {/* Cabeceras: % y el nombre marcan el orden elegido y también ordenan. */}
+        <div className="pt-cols">
+          <span style={{ flex: `0 0 ${COL_W}` }} aria-sort={sort === "pct" ? "descending" : "none"}>
+            <button type="button" className={sort === "pct" ? "th-sort on" : "th-sort"} onClick={() => setSort("pct")}>
+              %{sort === "pct" && <span aria-hidden="true"> ▼</span>}
+            </button>
+          </span>
+          <span style={{ flex: "1 1 260px" }} aria-sort={sort === "name" ? "ascending" : "none"}>
+            <button type="button" className={sort === "name" ? "th-sort on" : "th-sort"} onClick={() => setSort("name")}>
+              {t(`markets:page.column.${mode}`)}
+              {sort === "name" && <span aria-hidden="true"> ▲</span>}
+            </button>
+          </span>
           <span style={{ flex: "1 1 340px" }}>{mode === "team" ? t("markets:page.column.total") : t("markets:page.column.totalOnly")}</span>
           <span style={{ flex: "0 0 20px" }} />
         </div>

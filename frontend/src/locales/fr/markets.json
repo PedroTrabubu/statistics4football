@@ -384,7 +384,9 @@
     },
     "formLabel_one": "Dernier match : {{hits}} oui, {{misses}} non",
     "formLabel_many": "{{count}} derniers matchs : {{hits}} oui, {{misses}} non",
-    "formLabel_other": "{{count}} derniers matchs : {{hits}} oui, {{misses}} non"
+    "formLabel_other": "{{count}} derniers matchs : {{hits}} oui, {{misses}} non",
+    "handicapLabel": "Handicap",
+    "seeIn": "Voir :"
   },
   "phrase": {
     "dir": {

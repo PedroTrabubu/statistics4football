@@ -375,7 +375,9 @@
       "below_other": "{{count}} points below the league average ({{avg}})."
     },
     "formLabel_one": "Last match: {{hits}} yes, {{misses}} no",
-    "formLabel_other": "Last {{count}} matches: {{hits}} yes, {{misses}} no"
+    "formLabel_other": "Last {{count}} matches: {{hits}} yes, {{misses}} no",
+    "handicapLabel": "Handicap",
+    "seeIn": "View:"
   },
   "phrase": {
     "dir": {
