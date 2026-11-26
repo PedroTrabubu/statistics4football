@@ -95,10 +95,19 @@
 .s4f .sh-top{padding:0 12px}
 .s4f .sh-burger{display:inline-flex}
 .s4f .sh{display:block}
-.s4f .sh-side{position:fixed;top:56px;bottom:0;left:0;z-index:40;width:min(300px,86vw);height:auto;transform:translateX(-105%);transition:transform .2s ease}
-.s4f.side-drawer .sh-side{transform:none}
+/* El menú, a pantalla completa bajo la barra de arriba (con la ✕ en la hamburguesa); entradas a 48 px para el dedo. */
+.s4f .sh-side{position:fixed;inset:56px 0 0;z-index:40;width:auto;height:auto;padding:8px 0 16px;border-right:0;background:var(--bg);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s}
+.s4f.side-drawer .sh-side{opacity:1;visibility:visible;transform:none;transition:opacity .18s ease,transform .18s ease}
+.s4f .sh-nav{padding:0 20px 12px 24px}
+.s4f .sh-i{min-height:48px;font-size:21px}
+.s4f .sh-i.on::before{left:-14px}
+.s4f .sh-g{margin-top:22px}
+.s4f .sh-sub{margin-left:34px}
+.s4f .sh-sg{min-height:42px;font-size:12px}
+.s4f .sh-a{min-height:40px;font-size:16px}
+.s4f .sh-foot{padding:12px 24px 0}
+.s4f .sh-gl{min-height:44px;font-size:16px}
 .s4f .sh-tg{display:none}
-.s4f.side-drawer .sh-scrim{display:block;position:fixed;inset:56px 0 0;z-index:35;padding:0;background:rgba(0,0,0,.35);border:0}
 .s4f .sh-main{padding:16px 16px 0}
 }
 @media (prefers-reduced-motion:reduce){
@@ -175,3 +184,8 @@
 /* Mi seguimiento en la barra común: «Ir a» a la derecha y el mes elegido, con borde en vez de bloque negro. */
 .s4f .fbx-end{margin-left:auto}
 .s4f.s4f .fbx .mchip{min-height:28px;padding:0 8px;background:none;border:1px solid var(--line);color:var(--ink);font-size:12.5px;font-weight:600}
+/* Móvil: el título de la página baja de línea en vez de cortarse, a 34 px. */
+@media (max-width:599px){
+.s4f .ph-h{font-size:34px;white-space:normal}
+.s4f .hn.ph{gap:8px 16px}
+}

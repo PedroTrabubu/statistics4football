@@ -1,4 +1,4 @@
-import { type ComponentType, type SVGProps, useMemo, useState } from "react";
+import { type ComponentType, type SVGProps, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, Outlet, useLocation, useMatch } from "react-router-dom";
 import { LeagueBarSlot } from "../lib/leagueBar";
@@ -113,6 +113,24 @@ export function Layout() {
   const [drawerAt, setDrawerAt] = useState<string | null>(null);
   const drawer = drawerAt === location.pathname;
 
+  // Abierto, el menú ocupa la pantalla: la página de debajo no se desplaza; Escape lo cierra, y también pasar a
+  // escritorio (donde el lateral ya está a la vista).
+  useEffect(() => {
+    if (!drawer) return;
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDrawerAt(null);
+    const wide = window.matchMedia("(min-width: 900px)");
+    const onWide = () => wide.matches && setDrawerAt(null);
+    document.addEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
+    return () => {
+      document.body.style.overflow = before;
+      document.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+    };
+  }, [drawer]);
+
   const toggleCollapsed = () => {
     setCollapsed((now) => {
       saveCollapsed(!now);
@@ -160,7 +178,13 @@ export function Layout() {
       </header>
 
       <div className="sh">
-        <aside className="sh-side" id="sh-side" aria-label={t("nav:sections")}>
+        {/* Al elegir una sección en el menú del móvil, se cierra (también si es la página en la que se está). */}
+        <aside
+          className="sh-side"
+          id="sh-side"
+          aria-label={t("nav:sections")}
+          onClick={(e) => drawer && (e.target as HTMLElement).closest("a") && setDrawerAt(null)}
+        >
           <nav className="sh-nav">
             {link({ to: ROUTES.matches, label: "nav:matches", icon: IconMatches })}
 
@@ -177,7 +201,8 @@ export function Layout() {
               <span className="sh-tx">{t("nav:percentages")}</span>
               <IconChevronRight className="sh-ch" width={14} height={14} strokeWidth={2} aria-hidden="true" />
             </NavLink>
-            {inPercentages && (
+            {/* Los grupos de Porcentajes: dentro de Porcentajes y, en el menú del móvil, siempre. */}
+            {(inPercentages || drawer) && (
               <div className="sh-sub">
                 {NAV_GROUPS.map((group) => {
                   const open = openGroup === group;
