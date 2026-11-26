@@ -108,5 +108,12 @@
     "po": "Promoción de ascenso"
   },
   "seeHitRate": "Ver aciertos →",
-  "hitRateOf": "Acierto {{season}}: {{pct}} →"
+  "hitRateOf": "Acierto {{season}}: {{pct}} →",
+  "filterBar": {
+    "toggle": "Filtros"
+  },
+  "listRow": {
+    "more": "Más",
+    "less": "Menos"
+  }
 }

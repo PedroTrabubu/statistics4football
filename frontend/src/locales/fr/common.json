@@ -108,5 +108,12 @@
     "po": "Barrages d’accession"
   },
   "seeHitRate": "Voir le taux de réussite →",
-  "hitRateOf": "Réussite {{season}} : {{pct}} →"
+  "hitRateOf": "Réussite {{season}} : {{pct}} →",
+  "filterBar": {
+    "toggle": "Filtres"
+  },
+  "listRow": {
+    "more": "Plus",
+    "less": "Moins"
+  }
 }

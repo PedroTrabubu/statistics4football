@@ -202,10 +202,14 @@ no cabe (dos equipos en una línea, columnas estrechas), el **corto** de siempre
 el corto, con `components/s4f/TeamLabel`.
 
 ### Móvil (≤ 599 px)
-- Menú a pantalla completa (≤ 899 px); el título de la página baja de línea a 34 px y las ligas van debajo, a la
-  izquierda.
-- Barra de filtros sin fijar: cada filtro en su fila con la etiqueta alineada, controles de 44 px; Día, las pestañas
-  y los índices de sección se deslizan de lado.
+- Menú a pantalla completa (≤ 899 px). Cabecera recogida: título a 28 px (baja de línea si no cabe) y debajo las
+  ligas en una sola línea que se desliza (la elegida, a la vista) con la temporada al final de esa línea.
+- Barra de filtros sin fijar y **plegada** si tiene dos filtros o más: una línea con lo elegido («OPCIÓN Sí ·
+  PARTIDOS Temporada») y el botón «Filtros», que abre cada filtro en su fila (etiqueta alineada, controles de
+  44 px). La jornada, las pestañas y el buscador siguen a la vista. Día, las pestañas y los índices de sección se
+  deslizan de lado.
+- Fila de la lista **plegada**: a la vista, cuántos y el orden; la leyenda, la vista, las acciones y el enlace a
+  Aciertos, dentro de «Más ▾» (si son dos cosas o más). Nada se quita: solo se pliega.
 - Nada ensancha la página: las tablas anchas (Clasificación, Aciertos, Mi seguimiento) se deslizan dentro de su caja
   con la primera columna fija; los bloques de varias columnas se apilan; las filas de dos equipos pasan a dos
   líneas (fecha, cifra y Sí/No arriba; equipos y marcador debajo).

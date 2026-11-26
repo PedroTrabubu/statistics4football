@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { League } from "../api/types";
@@ -33,11 +33,21 @@ export function LeagueSwitch({
 }) {
   const { t } = useTranslation();
   const slot = useLeagueBarSlot();
+  const group = useRef<HTMLDivElement>(null);
+
+  // En móvil las ligas van en una línea que se desliza: la elegida, a la vista (centrada si hay sitio).
+  useEffect(() => {
+    const g = group.current;
+    const on = g?.querySelector<HTMLElement>(".lgl-b.on");
+    if (!g || !on || g.scrollWidth <= g.clientWidth) return;
+    g.scrollLeft += on.getBoundingClientRect().left - g.getBoundingClientRect().left - (g.clientWidth - on.offsetWidth) / 2;
+  }, [value, leagues, slot]);
+
   if (!slot) return null;
 
   return createPortal(
     <div className="lgl">
-      <div className="lgl-g" role="group" aria-label={t("common:league.label")}>
+      <div ref={group} className="lgl-g" role="group" aria-label={t("common:league.label")}>
         {leagues && allowAll && (
           <button
             type="button"

@@ -40,6 +40,12 @@
 .s4f.s4f .ac-tr{grid-template-columns:150px 92px 70px 220px;gap:6px 14px;min-width:max-content}
 .s4f.s4f .ac-hr{grid-template-columns:130px 100px 200px 64px 200px;gap:6px 14px;min-width:max-content}
 .s4f.s4f :is(.ac-mr,.ac-tr,.ac-hr) > :first-child{position:sticky;left:0;z-index:1;background:var(--bg)}
+/* Las cuatro cifras de cada modelo (Predicciones, Acertadas…), de dos en dos: en cuatro, «Predicciones» y «3589»
+   no cabían y ensanchaban la página. */
+.s4f.s4f .tl{grid-template-columns:repeat(2,minmax(0,1fr))}
+.s4f.s4f .tl > div:nth-child(2n){border-right:0}
+.s4f.s4f .tl > div:nth-child(2n+1){padding-left:0}
+.s4f.s4f .tl > div:nth-child(n+3){border-top:1px solid var(--rule)}
 }
 @media (max-width:599px){
 /* Margen liga a liga (Alta y Aciertos 06): la liga y sus cifras arriba, la barra del margen debajo a todo lo ancho. */
@@ -96,5 +102,10 @@
 .s4f.s4f .hn-ex .hn-f{flex-wrap:wrap;gap:14px 24px}
 .s4f.s4f .hn-ex .hn-v > b{font-size:32px}
 .s4f.s4f :is(.hd,.mg,.ps2,.wl2,.rmc,.hb,.evc){grid-template-columns:minmax(0,1fr)}
+/* El resumen grande: ROI, volumen y acierto frente a las cuotas, uno debajo de otro (en tres columnas, «945,00 €»
+   se montaba sobre la de al lado). */
+.s4f.s4f .m3{grid-template-columns:minmax(0,1fr)}
+.s4f.s4f .m3 > div{padding:12px 0}
+.s4f.s4f .m3 > div + div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}
 .s4f.s4f .tcs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
