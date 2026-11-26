@@ -188,6 +188,8 @@
 @media (max-width:599px){
 .s4f .ph-h{font-size:34px;white-space:normal}
 .s4f .hn.ph{gap:8px 16px}
+/* Las ligas, debajo del título y a la izquierda (a la derecha dejaban un hueco cuando son pocas). */
+.s4f .ph-lg{margin-left:0}
 }
 /* Móvil: la barra común sin fijar (fija se comería media pantalla), cada filtro en su fila con el nombre alineado,
    controles de 44 px para el dedo; Día y las pestañas se deslizan de lado en vez de ensanchar la página; la

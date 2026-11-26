@@ -1,0 +1,98 @@
+/* Móvil y tablet estrecha (frontend/DESIGN.md §10): ajustes de cada página por debajo de 600 px. Se carga tras la
+   base y el armazón, pero las hojas de cada página llegan después: por eso todo va con .s4f.s4f (más peso). La barra
+   común y el menú están en s4f-shell.css. */
+@media (max-width:599px){
+/* El índice de secciones en la barra (Aciertos, Glosario): una línea que se desliza, sin ensanchar la página. */
+.s4f.s4f .fbx :is(.ac-sn,.gl-sn){flex:1 1 100%;min-width:0;max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.s4f.s4f .fbx :is(.ac-sn,.gl-sn)::-webkit-scrollbar{display:none}
+.s4f.s4f .fbx :is(.ac-sn,.gl-sn) a{flex:none}
+/* Ficha: el índice fijo de las secciones, igual (sin la barra de desplazamiento, que le añadía alto). */
+.s4f.s4f .snav-links{scrollbar-width:none}
+.s4f.s4f .snav-links::-webkit-scrollbar{display:none}
+
+/* Glosario: cada término encima de su definición (en dos columnas, la definición quedaba de 15 px). */
+.s4f.s4f .gl-t{grid-template-columns:minmax(0,1fr);gap:6px;padding:14px 0}
+.s4f.s4f .gl-t dt{font-size:22px}
+
+/* Clasificación: la tabla se desliza de lado dentro de su caja, con el puesto y el equipo fijos a la izquierda. */
+.s4f.s4f .ct{--ct-pos:34px;--ct-tm:132px;--ct-tm-wide:132px;overflow-x:auto;scrollbar-width:thin}
+.s4f.s4f :is(.ct-h,.ct-r) > .cc:nth-child(-n+2),.s4f.s4f .ct-g > .cc:first-child{position:sticky;z-index:1;background:var(--bg)}
+.s4f.s4f :is(.ct-h,.ct-r) > .cc:nth-child(1),.s4f.s4f .ct-g > .cc:first-child{left:0}
+.s4f.s4f :is(.ct-h,.ct-r) > .cc:nth-child(2){left:34px;box-shadow:6px 0 6px -6px rgba(0,0,0,.25)}
+
+/* Rachas: cada racha como una ficha (la frase arriba; debajo, los seguidos y la rareza; y el próximo partido con su
+   fecha). Sin la fila de cabeceras: el orden se elige en la fila de la lista. */
+.s4f.s4f .sk-h{display:none}
+.s4f.s4f .sk-r{grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:"lg tx tx" ". sq rr" ". nm nm" ". dt dt";gap:8px 12px;padding:14px 0}
+.s4f.s4f .sk-r > :nth-child(1){grid-area:lg;align-self:start}
+.s4f.s4f .sk-r > :nth-child(2){grid-area:tx}
+.s4f.s4f .sk-r > :nth-child(3){grid-area:sq}
+.s4f.s4f .sk-r > :nth-child(4){grid-area:rr;justify-self:end}
+.s4f.s4f .sk-r > :nth-child(5){grid-area:nm;min-width:0}
+.s4f.s4f .sk-r > :nth-child(6){grid-area:dt;justify-self:start;text-align:left}
+}
+@media (max-width:599px){
+/* Aciertos: las tarjetas de los modelos, una debajo de otra; las tablas (ligas × modelos, equipos y la de cada
+   modelo) se deslizan de lado dentro de su caja, con la primera columna fija. */
+.s4f.s4f .ac-cards{grid-template-columns:minmax(0,1fr);gap:26px}
+.s4f.s4f :is(.ac-mx,.ac-tt),.s4f.s4f :has(> .ac-hr){overflow-x:auto;scrollbar-width:thin}
+.s4f.s4f .ac-mr{grid-template-columns:118px repeat(6,minmax(86px,1fr));min-width:max-content}
+.s4f.s4f .ac-tr{grid-template-columns:150px 92px 70px 220px;gap:6px 14px;min-width:max-content}
+.s4f.s4f .ac-hr{grid-template-columns:130px 100px 200px 64px 200px;gap:6px 14px;min-width:max-content}
+.s4f.s4f :is(.ac-mr,.ac-tr,.ac-hr) > :first-child{position:sticky;left:0;z-index:1;background:var(--bg)}
+}
+@media (max-width:599px){
+/* Margen liga a liga (Alta y Aciertos 06): la liga y sus cifras arriba, la barra del margen debajo a todo lo ancho. */
+.s4f.s4f .mc-r{grid-template-columns:minmax(0,1fr) 150px;gap:6px 12px;padding:8px 0}
+.s4f.s4f .mc-r > :nth-child(1){grid-column:1;grid-row:1}
+.s4f.s4f .mc-r > :nth-child(2){grid-column:1 / -1;grid-row:2}
+.s4f.s4f .mc-r > :nth-child(3){grid-column:2;grid-row:1}
+}
+@media (max-width:599px){
+/* Porcentajes y Árbitros: el córner y el nombre en la misma línea, la barra debajo a todo lo ancho y la flecha de
+   desplegar arriba a la derecha (no en una línea sola). */
+.s4f.s4f .pt-team .trow{position:relative;gap:10px 12px;padding:14px 28px 14px 0}
+.s4f.s4f .pt-team .pt-c1{flex:0 0 auto}
+.s4f.s4f .pt-team .pt-c2{flex:1 1 0}
+.s4f.s4f .pt-team .pt-c3{flex:1 1 100%}
+.s4f.s4f .pt-team .pt-c4{position:absolute;top:18px;right:0}
+/* Cada partido en dos líneas: el cuadrito, la fecha, la cifra y Sí/No arriba; los equipos con el marcador debajo,
+   para que quepan los nombres. */
+.s4f.s4f .pt-col :is(.mrow,.mrow-c){grid-template-columns:12px minmax(0,1fr) 44px minmax(0,1fr) auto auto;row-gap:2px;padding:6px 8px}
+.s4f.s4f .pt-col :is(.mrow,.mrow-c) > .sq{grid-row:1;grid-column:1}
+.s4f.s4f .pt-col :is(.mrow,.mrow-c) > .pt-date{grid-row:1;grid-column:2 / span 3}
+.s4f.s4f .pt-col :is(.mrow,.mrow-c) > .pt-mh{grid-row:2;grid-column:1 / span 2}
+.s4f.s4f .pt-col :is(.mrow,.mrow-c) > .pt-score{grid-row:2;grid-column:3;justify-self:center}
+.s4f.s4f .pt-col :is(.mrow,.mrow-c) > .pt-ma{grid-row:2;grid-column:4 / -1}
+.s4f.s4f .pt-col :is(.mrow,.mrow-c) > .cc{grid-row:1;grid-column:5}
+.s4f.s4f .pt-col :is(.mrow,.mrow-c) > .yn{grid-row:1;grid-column:6}
+}
+@media (max-width:599px){
+/* Picks: la fuerza, debajo del texto del pick (a la derecha le quitaba 100 px y partía la frase en dos líneas). */
+.s4f.s4f .pr{grid-template-columns:18px 30px 50px minmax(0,1fr)}
+.s4f.s4f .pm.pend .pr{grid-template-columns:30px 50px minmax(0,1fr)}
+.s4f.s4f .pr > :not(.pr-txt,.pr-side){grid-row:1 / span 2}
+.s4f.s4f .pr > .pr-txt{grid-row:1}
+.s4f.s4f .pr > .pr-side{grid-row:2;grid-column:-2;flex-direction:row;align-items:center}
+/* Alta, las ya jugadas: el partido arriba a todo lo ancho; debajo, la selección y las probabilidades. */
+.s4f.s4f .hr,.s4f.s4f .bk-hits .hr{grid-template-columns:22px minmax(0,1fr) auto;gap:8px 12px}
+.s4f.s4f .hr > :nth-child(2){grid-row:1;grid-column:2 / -1}
+.s4f.s4f .hr > .hr-p{grid-row:2;grid-column:2}
+.s4f.s4f .hr > .hr-pr{grid-row:2;grid-column:3}
+.s4f.s4f .bk-hits{padding-left:0}
+}
+/* Mi seguimiento, a cualquier ancho: sus tablas (por año, por mes, por casa…, y la lista de apuestas) piden unos
+   990 px; si no caben (portátil incluido), se deslizan de lado dentro de su caja con la primera columna fija. */
+.s4f.s4f .mys .tb{overflow-x:auto;scrollbar-width:thin}
+.s4f.s4f .mys :is(.tb-r,.bl-r){min-width:max-content}
+.s4f.s4f .mys :is(.tb-r,.bl-r) > :first-child{position:sticky;left:0;z-index:1;background:var(--bg)}
+.s4f.s4f .mys .tb-r.on > :first-child{background:linear-gradient(var(--hover),var(--hover)),var(--bg)}
+@media (max-width:599px){
+/* Mi seguimiento: las cifras de la cabecera bajan de línea y los bloques de dos o más columnas van uno debajo de
+   otro (las fichas por casa, de dos en dos). */
+.s4f.s4f .hn-ex{flex:1 1 100%;margin-left:0;padding-left:0;border-left:0}
+.s4f.s4f .hn-ex .hn-f{flex-wrap:wrap;gap:14px 24px}
+.s4f.s4f .hn-ex .hn-v > b{font-size:32px}
+.s4f.s4f :is(.hd,.mg,.ps2,.wl2,.rmc,.hb,.evc){grid-template-columns:minmax(0,1fr)}
+.s4f.s4f .tcs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

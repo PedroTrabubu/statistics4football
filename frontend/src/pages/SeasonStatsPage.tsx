@@ -288,8 +288,8 @@ export function SeasonStatsPage() {
   const wide = shown.length > 9;
   const colW = view === "clasificacion" ? "64px" : "84px";
   const gtc = wide
-    ? `48px minmax(150px, 1.4fr)${" minmax(0, 1fr)".repeat(shown.length)}${showForm ? " 140px" : ""}`
-    : `48px minmax(180px, 1fr)${shown.map((c) => ` ${t(c.label).length > 6 ? "104px" : colW}`).join("")}${showForm ? " 150px" : ""}`;
+    ? `var(--ct-pos, 48px) minmax(var(--ct-tm-wide, 150px), 1.4fr)${" minmax(0, 1fr)".repeat(shown.length)}${showForm ? " 140px" : ""}`
+    : `var(--ct-pos, 48px) minmax(var(--ct-tm, 180px), 1fr)${shown.map((c) => ` ${t(c.label).length > 6 ? "104px" : colW}`).join("")}${showForm ? " 150px" : ""}`;
   const grid: CSSProperties = { gridTemplateColumns: gtc };
   const groupStart = (i: number) => i > 0 && shown[i - 1].group !== shown[i].group;
   const formTitle = (r: FormResult) => t(`standings:form.${FORM_KEYS[r]}.title`);
