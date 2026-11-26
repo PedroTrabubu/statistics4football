@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 import { PageHero } from "../components/PageHero";
+import { FilterBar, ListRow } from "../components/s4f/Filters";
 import { fold, stripTags, textParts } from "../lib/glossaryText";
 import { ROUTES } from "../lib/routes";
 import "../styles/s4f-glosario.css";
@@ -83,7 +84,8 @@ export function GlossaryPage() {
     <>
       <PageHero title={t("nav:glossary")} />
 
-      <div className="gl-fb">
+      {/* Barra común: el índice de las secciones y, a la derecha, el buscador. */}
+      <FilterBar>
         {sections.length > 0 && (
           <nav className="gl-sn" aria-label={t("glossary:page.sections")}>
             {sections.map((s, i) => (
@@ -114,8 +116,8 @@ export function GlossaryPage() {
             </button>
           )}
         </label>
-      </div>
-      {query.trim() && found > 0 && <p className="gl-res">{t("glossary:page.results", { count: found, query: query.trim() })}</p>}
+      </FilterBar>
+      {query.trim() && found > 0 && <ListRow>{t("glossary:page.results", { count: found, query: query.trim() })}</ListRow>}
 
       {sections.map((s, i) => (
         <section key={s.id} id={s.id} className="gl-sec">
