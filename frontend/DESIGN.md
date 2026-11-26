@@ -337,8 +337,10 @@ ni tildes, lo que coincide marcado y «3 términos con «x»» debajo. Cada secc
 grande, cuántos términos y «Ver en Porcentajes →» (o su página); cada término en dos columnas (nombre en estrecha 25 px,
 definición de 16 px). Tarjetas y Puntos de tarjeta, en Mercados (sin la marca «Nueva» del lienzo).
 
-**Árbitros** (`/football/stats/referees`): **sin tablero en el mockup**. Aplicar el sistema (cabecera, filtros,
-líneas) con el formato del bloque Árbitro de la Ficha.
+**Árbitros** (`/football/stats/referees`): sin tablero en el mockup; **se queda con las filas de Porcentajes**
+(decisión del usuario, 2026-11-26): córner y % de la línea elegida, cuadritos, media por partido, intervalo del 95 % y
+si se separa de la liga, barra del total; al desplegar, sus partidos. Se probó un mapa de calor árbitro × línea (como
+«Líneas» de la Ficha) y se descartó.
 
 **Picks (combinadas)** (`/football/picks`): oculta con `SHOW_BETTING=false`; fuera del rediseño por ahora.
 
