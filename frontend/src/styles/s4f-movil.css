@@ -56,6 +56,8 @@
 .s4f.s4f .pt-team .pt-c2{flex:1 1 0}
 .s4f.s4f .pt-team .pt-c3{flex:1 1 100%}
 .s4f.s4f .pt-team .pt-c4{position:absolute;top:18px;right:0}
+/* Sin la cabecera de columnas (se apilaba en tres líneas): el orden (% · nombre) sigue en la fila de la lista. */
+.s4f.s4f .pt-cols{display:none}
 /* Cada partido en dos líneas: el cuadrito, la fecha, la cifra y Sí/No arriba; los equipos con el marcador debajo,
    para que quepan los nombres. */
 .s4f.s4f .pt-col :is(.mrow,.mrow-c){grid-template-columns:12px minmax(0,1fr) 44px minmax(0,1fr) auto auto;row-gap:2px;padding:6px 8px}
