@@ -568,7 +568,6 @@
     "noPending": "No hay partidos pendientes en esta liga",
     "season": "Temporada",
     "allSeasons": "Todas las temporadas",
-    "seasonCurrent": "{{season}} (actual)",
     "searchingNext": "Buscando la próxima jornada...",
     "firstSeason": "Primera temporada con datos: los patrones solo pueden usar esta temporada.",
     "checking": "Comprobando partidos: {{done}} de {{total}}...",
@@ -768,7 +767,11 @@
     "playedTitle": "Ya jugados",
     "playedNote_one": "{{count}} partido de esta jornada, con sus picks acertados o fallados",
     "playedNote_many": "{{count}} partidos de esta jornada, con sus picks acertados o fallados",
-    "playedNote_other": "{{count}} partidos de esta jornada, con sus picks acertados o fallados"
+    "playedNote_other": "{{count}} partidos de esta jornada, con sus picks acertados o fallados",
+    "pickCount_one": "{{count}} pick",
+    "pickCount_many": "{{count}} picks",
+    "pickCount_other": "{{count}} picks",
+    "listNext": "<bold>{{matches}}</bold> · {{picks}} por jugar"
   },
   "row": {
     "met": "Se cumplió",

@@ -51,7 +51,14 @@
       "home": "En casa",
       "away": "Fuera de casa"
     },
-    "rarityLegend": "Rareza: cuanto más larga la barra, más rara la racha (escala logarítmica, de 1 de cada 20 a 1 de cada 10.000)."
+    "rarityLegend": "Rareza: cuanto más larga la barra, más rara la racha (escala logarítmica, de 1 de cada 20 a 1 de cada 10.000).",
+    "sortedBy": "ordenadas por",
+    "sortShort": {
+      "rarity": "más raras",
+      "length": "más largas"
+    },
+    "contextIn": "Contexto:",
+    "marketOption": "{{label}} ({{count}})"
   },
   "chance": {
     "lessThan": "menos de 1 de cada {{n}}",

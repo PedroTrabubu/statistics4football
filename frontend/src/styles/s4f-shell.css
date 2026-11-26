@@ -112,3 +112,34 @@
 .s4f .acc-lnk{margin-left:auto;font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;white-space:nowrap}
 .s4f .acc-lnk:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .s4f .page-foot .acc-lnk{margin-left:0}
+
+/* Barra de filtros común (components/s4f/Filters, DESIGN.md «Barra de filtros»): una fila fija con controles de
+   32 px; cada filtro con su nombre en versalitas; el buscador corto al final, a la derecha. Va sobre .vbar. */
+.s4f.s4f .vbar.fbx{justify-content:flex-start;gap:8px 18px;padding:6px 0 8px}
+.s4f .fbx-g{display:inline-flex;align-items:center;gap:8px}
+.s4f .fbx-l{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.s4f.s4f .fbx .dseg button{flex-direction:row;gap:6px;min-width:0;min-height:32px;padding:0 9px;font-size:13px;font-weight:600}
+.s4f.s4f .fbx .dseg button .num{font-size:11.5px;font-weight:600;color:var(--muted);opacity:1}
+.s4f.s4f .fbx .dseg button.on .num{color:inherit;opacity:.7}
+.s4f.s4f .fbx select.fld{min-height:32px;padding:0 8px;font-size:13px}
+/* El buscador cuenta con 170 px al repartir la fila (si no, salta a otra línea) y crece hasta 240 a la derecha. */
+.s4f.s4f .fbx .srch{flex:1 1 170px;min-width:0;max-width:240px;min-height:32px;margin-left:auto;font-size:13px}
+.s4f.s4f .fbx .jbtn{min-height:32px}
+.s4f.s4f .fbx .jbtn > span:not(.cond){font-size:12.5px !important}
+.s4f.s4f .fbx .stp{min-height:30px}
+/* La fila de la lista (nivel 3): texto de 12,5 px en gris, sin cajas; el enlace a Aciertos a la derecha. */
+.s4f .lrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;min-height:38px;padding:10px 0 6px;font-size:12.5px;color:var(--muted)}
+.s4f .lrow b{color:var(--ink);font-weight:700}
+.s4f .lrow-end{margin-left:auto}
+.s4f .lrow .acc-lnk{margin-left:0;font-size:12.5px;font-weight:700;color:var(--ink);border-bottom:1px solid var(--ink)}
+.s4f .lrow .acc-lnk:hover{text-decoration:none;border-bottom-width:2px}
+.s4f .topt{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.s4f .topt button{padding:0 0 1px;background:none;border:0;border-bottom:1.5px solid transparent;border-radius:0;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
+.s4f .topt button:hover{color:var(--ink)}
+.s4f .topt button[aria-pressed="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+.s4f .lrow .tlink{display:inline-flex;align-items:center;gap:6px;padding:0;background:none;border:0;color:var(--ink2);font:inherit;font-weight:600;cursor:pointer}
+.s4f .lrow .tlink:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+/* Cabecera de columna que ordena: la del orden elegido, en tinta con ▼. */
+.s4f .th-sort{padding:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
+.s4f .th-sort:hover{color:var(--ink)}
+.s4f .th-sort.on{color:var(--ink);font-weight:700}

@@ -543,7 +543,6 @@
     "noPending": "No matches left to play in this league",
     "season": "Season",
     "allSeasons": "All seasons",
-    "seasonCurrent": "{{season}} (current)",
     "searchingNext": "Looking for the next matchday...",
     "firstSeason": "First season with data: the patterns can only use this season.",
     "checking": "Checking matches: {{done}} of {{total}}...",
@@ -726,7 +725,10 @@
     "rankSep": "Fewer than {{n}} picks in this column: at the bottom, for guidance only",
     "playedTitle": "Already played",
     "playedNote_one": "{{count}} match from this matchday, with its picks hit or missed",
-    "playedNote_other": "{{count}} matches from this matchday, with their picks hit or missed"
+    "playedNote_other": "{{count}} matches from this matchday, with their picks hit or missed",
+    "pickCount_one": "{{count}} pick",
+    "pickCount_other": "{{count}} picks",
+    "listNext": "<bold>{{matches}}</bold> · {{picks}} to be played"
   },
   "row": {
     "met": "Happened",

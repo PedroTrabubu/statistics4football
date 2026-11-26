@@ -51,7 +51,14 @@
       "home": "À domicile",
       "away": "À l’extérieur"
     },
-    "rarityLegend": "Rareté : plus la barre est longue, plus la série est rare (échelle logarithmique, de 1 sur 20 à 1 sur 10 000)."
+    "rarityLegend": "Rareté : plus la barre est longue, plus la série est rare (échelle logarithmique, de 1 sur 20 à 1 sur 10 000).",
+    "sortedBy": "triées par",
+    "sortShort": {
+      "rarity": "les plus rares",
+      "length": "les plus longues"
+    },
+    "contextIn": "Contexte :",
+    "marketOption": "{{label}} ({{count}})"
   },
   "chance": {
     "lessThan": "moins de 1 sur {{n}}",

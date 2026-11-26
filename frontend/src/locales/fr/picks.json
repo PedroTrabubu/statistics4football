@@ -568,7 +568,6 @@
     "noPending": "Aucun match à venir dans ce championnat",
     "season": "Saison",
     "allSeasons": "Toutes les saisons",
-    "seasonCurrent": "{{season}} (en cours)",
     "searchingNext": "Recherche de la prochaine journée...",
     "firstSeason": "Première saison avec des données : les tendances ne peuvent utiliser que cette saison.",
     "checking": "Vérification des matchs : {{done}} sur {{total}}...",
@@ -768,7 +767,11 @@
     "playedTitle": "Déjà joués",
     "playedNote_one": "{{count}} match de cette journée, avec ses sélections réussies ou ratées",
     "playedNote_many": "{{count}} matchs de cette journée, avec leurs sélections réussies ou ratées",
-    "playedNote_other": "{{count}} matchs de cette journée, avec leurs sélections réussies ou ratées"
+    "playedNote_other": "{{count}} matchs de cette journée, avec leurs sélections réussies ou ratées",
+    "pickCount_one": "{{count}} sélection",
+    "pickCount_many": "{{count}} sélections",
+    "pickCount_other": "{{count}} sélections",
+    "listNext": "<bold>{{matches}}</bold> · {{picks}} à jouer"
   },
   "row": {
     "met": "Réalisé",

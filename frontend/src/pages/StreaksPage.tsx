@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import { getLeagues } from "../api/client";
@@ -6,6 +6,7 @@ import { HitRateLink } from "../components/HitRateLink";
 import { LeagueSwitch } from "../components/LeagueSwitch";
 import { PageHero } from "../components/PageHero";
 import { Crest } from "../components/s4f/Crest";
+import { DayFilter, FilterBar, FilterGroup, ListRow, TextOptions } from "../components/s4f/Filters";
 import { MatchdayNav, type MatchdayItem } from "../components/s4f/MatchdayNav";
 import { ErrorView, LoadingView } from "../components/StatusView";
 import { StreakSearch } from "../components/streaks/StreakStudy";
@@ -26,7 +27,6 @@ import {
   REFEREE_CHIP,
   categoryLabel,
   dayKey,
-  dayLabel,
   matchesChip,
   popularCategories,
   selectStreaks,
@@ -238,6 +238,14 @@ export function StreaksPage() {
   };
 
   const rows = view.rows.slice(0, shown);
+  // A la derecha de la fila de la lista: cuántas siguieron (del estudio) → Aciertos.
+  const hitLink = (
+    <HitRateLink
+      section="streaks"
+      league={leagueCode}
+      label={followed ? t("streaks:followedLink", { pct: withPercent(String(Math.round(followed.rate * 100))) }) : null}
+    />
+  );
 
   return (
     <div>
@@ -246,7 +254,8 @@ export function StreaksPage() {
       <LeagueSwitch leagues={leagues} value={leagueCode} onChange={changeLeague} allowAll />
 
       <div ref={anchor} aria-hidden="true" style={{ height: 20 }} />
-      <div className="vbar">
+      {/* Barra común (components/s4f/Filters): jornada, día, mercado y, a la derecha, el buscador. */}
+      <FilterBar>
         <MatchdayNav
           items={navItems}
           value={pickedKey}
@@ -254,114 +263,79 @@ export function StreaksPage() {
           menuHead={data?.[0]?.seasons[0] ? t("streaks:played.menuHead", { season: formatSeason(data[0].seasons[0]) }) : undefined}
           legend={{ done: t("streaks:played.legendDone"), next: t("streaks:tabs.next.label") }}
         />
-        <HitRateLink
-          section="streaks"
-          league={leagueCode}
-          label={followed ? t("streaks:followedLink", { pct: withPercent(String(Math.round(followed.rate * 100))) }) : null}
-        />
-      </div>
+        {tab === "next" && (
+          <>
+            <DayFilter
+              days={days}
+              value={day === "all" ? null : day}
+              onChange={(d) => setDay(d ?? "all")}
+              counts={data ? dayCounts : null}
+              isOff={(key) => data !== null && !matchDays.has(key)}
+              countLabel={(n) => t("streaks:page.count", { count: n })}
+              allTitle={t("streaks:page.allDays", { count: DAYS_AHEAD })}
+            />
+            <FilterGroup label={t("streaks:page.marketLabel")}>
+              <select className="fld" aria-label={t("streaks:page.marketLabel")} value={chip} onChange={(e) => setChip(e.target.value)}>
+                {CHIPS.map((c) => {
+                  const off = data !== null && c !== ALL_CHIP && !chipCounts[c];
+                  return (
+                    <option
+                      key={c}
+                      value={c}
+                      disabled={off}
+                      title={c === POPULAR_CHIP && popular.length ? t("streaks:page.popularTitle", { categories: popular.map(categoryLabel).join(", ") }) : undefined}
+                    >
+                      {data ? t("streaks:page.marketOption", { label: chipLabel(c), count: chipCounts[c] ?? 0 }) : chipLabel(c)}
+                    </option>
+                  );
+                })}
+              </select>
+            </FilterGroup>
+          </>
+        )}
+        <StreakSearch value={query} onChange={setQuery} />
+      </FilterBar>
 
       {tab === "played" &&
         (error ? (
           <ErrorView message={t("common:error.api", { error })} />
         ) : data ? (
-          <StudyViews key={pickedKey} data={data} study={study} matchday={Number(pickedKey)} query={query} onQuery={setQuery} />
+          <StudyViews key={pickedKey} data={data} study={study} matchday={Number(pickedKey)} query={query} link={hitLink} />
         ) : (
           <LoadingView label={t("streaks:page.loading")} />
         ))}
 
       {tab === "next" && (
         <>
-          {/* Sin segundo titular (lo dice la pestaña): solo el aviso si hubo que bajar el mínimo. */}
-          {data && view.minLength < MIN_LENGTH && (
-            <p className="f-note" style={{ marginTop: 18 }}>
-              {t("streaks:page.totalFallback", { count: view.rows.length, min: view.minLength, normal: MIN_LENGTH })}
-            </p>
-          )}
-          <div className="ctl">
-            <span className="ctl-l">{t("common:dayTabs.label")}</span>
-            <div className="dseg" role="group" aria-label={t("common:dayTabs.label")}>
-              <button type="button" className={day === "all" ? "on" : undefined} aria-pressed={day === "all"} onClick={() => setDay("all")}>
-                <b>{t("common:dayTabs.all")}</b>
-                <span>{t("streaks:page.allDays", { count: DAYS_AHEAD })}</span>
-              </button>
-              {days.map((key, i) => {
-                const label = dayLabel(key, i);
-                const off = data !== null && !matchDays.has(key);
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    className={day === key ? "on" : off ? "off" : undefined}
-                    aria-pressed={day === key}
-                    aria-disabled={off}
-                    title={off ? t("common:dayTabs.noMatches") : t("streaks:page.count", { count: dayCounts[key] ?? 0 })}
-                    onClick={() => !off && setDay(key)}
-                  >
-                    <b>{label.name}</b>
-                    <span>{label.date}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div className="ctl" style={{ alignItems: "flex-start" }}>
-            <span className="ctl-l" style={{ paddingTop: 9 }}>
-              {t("streaks:page.marketLabel")}
-            </span>
-            <div className="cf" role="group" aria-label={t("streaks:page.marketLabel")} style={{ flex: "1 1 600px" }}>
-              {CHIPS.map((c) => {
-                const off = data !== null && c !== ALL_CHIP && !chipCounts[c];
-                return (
-                  <button
-                    key={c}
-                    type="button"
-                    className={chip === c ? "on" : off ? "off" : undefined}
-                    aria-pressed={chip === c}
-                    aria-disabled={off}
-                    title={c === POPULAR_CHIP && popular.length ? t("streaks:page.popularTitle", { categories: popular.map(categoryLabel).join(", ") }) : undefined}
-                    onClick={() => !off && setChip(c)}
-                  >
-                    {chipLabel(c)}
-                    {data && <span>{chipCounts[c] ?? 0}</span>}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div className="ctl">
-            <StreakSearch value={query} onChange={setQuery} />
-            <span className="ctl-l">{t("streaks:page.contextLabel")}</span>
-            <div className="dseg" role="group" aria-label={t("streaks:page.contextLabel")}>
-              {CONTEXT_OPTIONS.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={context === value ? "on" : undefined}
-                  aria-pressed={context === value}
-                  onClick={() => setContext(value)}
-                  style={{ minHeight: 40, flexDirection: "row" }}
-                >
-                  {t(`streaks:page.contextShort.${value}`)}
-                </button>
-              ))}
-            </div>
-            <span className="ctl-l">{t("streaks:page.sortLabel")}</span>
-            <div className="dseg" role="group" aria-label={t("streaks:page.sortLabel")}>
-              {(["rarity", "length"] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={sort === value ? "on" : undefined}
-                  aria-pressed={sort === value}
-                  onClick={() => setSort(value)}
-                  style={{ minHeight: 40, flexDirection: "row" }}
-                >
-                  {t(`streaks:page.sort.${value}`)}
-                </button>
-              ))}
-            </div>
-          </div>
+          {/* La fila de la lista: cuántas y el orden, el contexto y el enlace a Aciertos. Sin segundo titular: si
+              hubo que bajar el mínimo, lo dice la cuenta. */}
+          <ListRow end={hitLink}>
+            {data && (
+              <TextOptions
+                label={
+                  <>
+                    <b>
+                      {view.minLength < MIN_LENGTH
+                        ? t("streaks:page.totalFallback", { count: view.rows.length, min: view.minLength, normal: MIN_LENGTH })
+                        : t("streaks:page.count", { count: view.rows.length })}
+                    </b>{" "}
+                    · {t("streaks:page.sortedBy")}
+                  </>
+                }
+                ariaLabel={t("streaks:page.sortLabel")}
+                options={(["rarity", "length"] as const).map((value) => ({ value, label: t(`streaks:page.sortShort.${value}`), title: t(`streaks:page.sort.${value}`) }))}
+                value={sort}
+                onChange={setSort}
+              />
+            )}
+            <TextOptions
+              label={t("streaks:page.contextIn")}
+              ariaLabel={t("streaks:page.contextLabel")}
+              options={CONTEXT_OPTIONS.map((value) => ({ value, label: t(`streaks:page.contextShort.${value}`) }))}
+              value={context}
+              onChange={setContext}
+            />
+          </ListRow>
 
           {error && <ErrorView message={t("common:error.api", { error })} />}
           {!error && (loading || !data) && <LoadingView label={t("streaks:page.loading")} />}
@@ -377,8 +351,20 @@ export function StreaksPage() {
                 <div className="sk-r sk-h" role="row">
                   <span role="columnheader">{t("streaks:page.column.league")}</span>
                   <span role="columnheader">{t("streaks:page.column.streak")}</span>
-                  <span role="columnheader">{t("streaks:page.column.inRow")}</span>
-                  <span role="columnheader">{t("streaks:page.column.rarity")}</span>
+                  {/* Las dos columnas del orden: la elegida, marcada; pulsarlas también ordena. */}
+                  {(
+                    [
+                      ["length", "inRow"],
+                      ["rarity", "rarity"],
+                    ] as const
+                  ).map(([value, column]) => (
+                    <span key={value} role="columnheader" aria-sort={sort === value ? "descending" : "none"}>
+                      <button type="button" className={sort === value ? "th-sort on" : "th-sort"} title={t(`streaks:page.sort.${value}`)} onClick={() => setSort(value)}>
+                        {t(`streaks:page.column.${column}`)}
+                        {sort === value && <span aria-hidden="true"> ▼</span>}
+                      </button>
+                    </span>
+                  ))}
                   <span role="columnheader">{t("streaks:page.column.nextMatch")}</span>
                   <span role="columnheader" style={{ textAlign: "right" }}>
                     {t("streaks:page.column.date")}
@@ -532,20 +518,21 @@ function StudyViews({
   study,
   matchday,
   query,
-  onQuery,
+  link,
 }: {
   data: LeagueStreaks[];
   study: StudyState;
   matchday: number;
   query: string;
-  onQuery: (v: string) => void;
+  /** El enlace a Aciertos, a la derecha de la fila de la lista. */
+  link: ReactNode;
 }) {
   const { t } = useTranslation();
   const { result, progress } = study;
   if (!result) {
     return <LoadingView label={t("streaks:study.loading", { pct: withPercent(String(Math.round(progress * 100))) })} />;
   }
-  return <PlayedView events={result.events} data={data} matchday={matchday} query={query} onQuery={onQuery} />;
+  return <PlayedView events={result.events} data={data} matchday={matchday} query={query} link={link} />;
 }
 
 /** Las rachas que habría mostrado la tabla antes de cada partido de esta
@@ -555,14 +542,14 @@ function PlayedView({
   data,
   matchday,
   query,
-  onQuery,
+  link,
 }: {
   events: StudyEvent[];
   data: LeagueStreaks[];
   /** La jornada elegida en la barra fija. */
   matchday: number;
   query: string;
-  onQuery: (v: string) => void;
+  link: ReactNode;
 }) {
   const { t } = useTranslation();
   const current = useMemo(() => new Set(data.map((d) => d.seasons[0])), [data]);
@@ -586,31 +573,32 @@ function PlayedView({
   const firstId = matches[0]?.[0].result.id;
   return (
     <>
-      <p className="f-note" style={{ marginTop: 26, maxWidth: 900 }}>
-        {t("streaks:played.note", { min: MIN_LENGTH })}
-      </p>
-      <div className="ctl" style={{ marginTop: 18 }}>
-        <StreakSearch value={query} onChange={onQuery} />
+      {/* La fila de la lista: cuántas siguieron, desplegar todos y el enlace a Aciertos; debajo, qué se enseña. */}
+      <ListRow end={link}>
         {list.length > 0 && (
           <>
-            <span style={{ fontSize: 15 }}>
-              <Trans i18nKey="streaks:played.summaryShort" values={{ hits, count: list.length }} components={{ bold: <b className="num" /> }} />{" "}
-              <span className="f-note">({pct(hits / list.length)})</span>
+            <span>
+              <Trans i18nKey="streaks:played.summaryShort" values={{ hits, count: list.length }} components={{ bold: <b className="num" /> }} /> (
+              {pct(hits / list.length)})
             </span>
             <button
-              className="fx"
+              className="tlink"
               type="button"
-              style={{ marginTop: 0 }}
+              aria-expanded={allOpen}
               onClick={() => {
                 setAllOpen((v) => !v);
                 setOpen({});
               }}
             >
+              <Chev />
               {allOpen ? t("streaks:played.collapseAll") : t("streaks:played.expandAll")}
             </button>
           </>
         )}
-      </div>
+      </ListRow>
+      <p className="f-note" style={{ maxWidth: 900 }}>
+        {t("streaks:played.note", { min: MIN_LENGTH })}
+      </p>
       {list.length === 0 ? (
         <p className="pm-empty" style={{ marginTop: 18 }}>
           {query.trim() ? t("streaks:search.emptyPlayed", { query: query.trim() }) : t("streaks:played.empty")}

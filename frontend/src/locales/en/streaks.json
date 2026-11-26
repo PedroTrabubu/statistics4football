@@ -48,7 +48,14 @@
       "home": "At home",
       "away": "Away"
     },
-    "rarityLegend": "Rarity: the longer the bar, the rarer the streak (log scale, from 1 in 20 to 1 in 10,000)."
+    "rarityLegend": "Rarity: the longer the bar, the rarer the streak (log scale, from 1 in 20 to 1 in 10,000).",
+    "sortedBy": "sorted by",
+    "sortShort": {
+      "rarity": "rarest",
+      "length": "longest"
+    },
+    "contextIn": "Context:",
+    "marketOption": "{{label}} ({{count}})"
   },
   "chance": {
     "lessThan": "less than 1 in {{n}}",

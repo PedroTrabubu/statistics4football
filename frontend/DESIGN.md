@@ -155,13 +155,23 @@ El % va fuera, a la derecha; el escudo fuera, junto al nombre.
   la activa con su nombre y raya de 2 px; «Todas» delante donde existe; cada página con sus ligas. Sin placa blanca:
   en el tema oscuro los logos de tinta oscura (Premier, Ligue 1, Champions) se pintan en blanco.
 
-### Barra de filtros
-- Fina: controles de **34 px** en escritorio (44 px en móvil), sin filete arriba, línea gris debajo; fija arriba.
-- **Separada del título**: unos 30 px entre el título y la barra en todas las páginas (no pegada a la cabecera).
-- **Buscador corto** (260 px como mucho), al final de la fila y a la derecha, no a todo lo ancho.
-- Cada grupo con su **nombre en versalitas** (OPCIÓN, CÓRNERS, LÍNEA, PARTIDOS, VER).
-- Segmentados (`.seg`): borde 1 px `--line`, radio 4 px; el elegido en tinta con texto blanco. Selects con el mismo
-  borde. Pestañas de vista: texto estrecho 18 px subrayado (no píldoras).
+### Barra de filtros (nivel 2) y fila de la lista (nivel 3)
+Mockup aprobado: lienzo «Barra de filtros común» (claude.ai). Piezas en `components/s4f/Filters.tsx` (`FilterBar`,
+`FilterGroup`, `DayFilter`, `ListRow`, `TextOptions`), estilos en `s4f-shell.css` (`.fbx`, `.lrow`, `.topt`, `.th-sort`).
+Hechas: Rachas y Picks probables; el resto, pendiente de pasar a estas piezas.
+- **Barra = lo que cambia los datos**, en **una fila**, fija bajo la barra de arriba, a 20 px del título: controles de
+  **32 px** (44 en móvil), línea gris debajo. Orden fijo: la jornada (‹ › con su menú) · los filtros · al final a la
+  derecha el **buscador corto** (crece hasta 240 px; reparte con 170 para no saltar de línea).
+- Cada filtro con su **nombre en versalitas** (DÍA, FUERZA, MERCADO, LÍNEA, PARTIDOS). Botones de una sola línea; el
+  número, pequeño y gris tras el texto («Alta 22»). **Día**: Todos · Hoy · Mañana · Sáb…, la fecha y cuántos hay al pasar
+  el ratón, sin nada en gris. **Hasta 5 opciones cortas, botones; con más o si no caben, desplegable** con su número
+  («Todas (58)»).
+- **Fila de la lista = cómo se ven**, justo debajo y sin fijar: texto de 12,5 px en gris, **sin cajas**. Cuántos hay y
+  el **orden con sus opciones a la vista** («58 rachas · ordenadas por **más raras** · más largas»; el elegido en tinta y
+  subrayado), la leyenda, la vista y las acciones como texto, avisos cortos y, a la derecha, el enlace a Aciertos con
+  su cifra. La cabecera de la columna marca el orden activo (▼) y también ordena al pulsarla. Sin colores nuevos.
+- Segmentados (`.seg`/`.dseg`): borde 1 px `--line`, radio 4 px; el elegido en tinta con texto blanco. Pestañas de
+  vista: texto estrecho 18 px subrayado (no píldoras). **Temporada**: siempre en la cabecera, «26/27 ▾» sin rótulo.
 
 ### Barra 1X2
 Fina (6–8 px), a lo ancho de su bloque, tres tramos separados 3 px: **local `--ink`**, **empate ink al 30 %**,
@@ -267,12 +277,13 @@ usan frases cortas propias de cada estadística (`lib/marketPhrases.ts`): «Marc
 Córners: Local y Visitante lado a lado.
 
 **Picks probables** (`/football/probable-picks`): título «Picks probables» (el del menú), sin cifras; temporada junto a las
-ligas, siempre a la vista. **Sin pestañas: se recorren las jornadas como en Partidos.** Barra fija con «‹ Jornada 14 ·
-27–30 nov ›» (a la izquierda, «Por jugar» o «42 de 60 (70 %)») y la rejilla de la temporada (raya = picks cumplidos,
-punto verde = próxima jornada); a la derecha, «Acierto 26/27: 78 % →» discreto (de la temporada elegida). De partida, la **próxima jornada** (sus picks
-por jugar, sin titular ni frase de resumen: los botones de Día y Fuerza ya llevan los números); hacia atrás, las jugadas
-con sus picks comprobados. En una temporada anterior, la última jugada. El resumen y la tabla por equipo están en
-Aciertos (05 Picks y 01 Equipos). Día y Fuerza con botones; tarjetas por partido en 2
+ligas, siempre a la vista. **Sin pestañas: se recorren las jornadas como en Partidos.** Barra común en una fila:
+«‹ Jornada 14 · 27–30 nov ›» (con la rejilla de la temporada: raya = picks cumplidos, punto verde = próxima), DÍA y
+FUERZA; fila de la lista con «Jornadas 14 y 23 · fechas», «**12 partidos** · 72 picks por jugar», el aviso de la fuerza
+y, a la derecha, «Acierto 26/27: 78 % →» (de la temporada elegida). De partida, la **próxima jornada** (sus picks
+por jugar); hacia atrás, las jugadas con sus picks comprobados (la barra, con la jornada y FUERZA; lo acertado, en el
+resumen de la jornada). En una temporada anterior, la última jugada. El resumen y la tabla por equipo están en
+Aciertos (05 Picks y 01 Equipos). Tarjetas por partido en 2
 columnas (predecibilidad con escala mini, pick del partido, picks en filas, duelo de córners); jugadas con fondo
 verde/rojo suave + ✓/✗. En Próxima jornada, los partidos de esa jornada ya jugados van debajo de los pendientes,
 bajo «Ya jugados», con su resultado y sus picks comprobados. El recuadro del «Pick del partido» **sin fondo gris ni raya negra gruesa**: blanco con línea
@@ -291,13 +302,15 @@ ahora.». «Acierto 26/27: x % →» a la derecha de la barra (con «Todas», un
 están en Aciertos (06 Alta prob. y 01 Equipos). **Pie**: «Cómo elige las selecciones» plegado y «Aún sin validar: …».
 
 **Rachas** (`/football/streaks`): cabecera solo con el título; cuántas siguieron al partido siguiente va en el
-enlace a Aciertos («Siguieron: 71 % →», del estudio, que se calcula por trozos en segundo plano al abrir la página). Próxima jornada sin segundo titular (solo un aviso si hubo que bajar
-el mínimo de partidos): Día con botones; Mercado como texto con su número y raya bajo el elegido (sin píldoras);
-buscador, Contexto y Orden con botones; tabla con liga, frase (lo normal en la liga y desde cuándo; la rareza va
+enlace a Aciertos («Siguieron: 71 % →», del estudio, que se calcula por trozos en segundo plano al abrir la página).
+Barra común en una fila: jornada, DÍA, MERCADO (desplegable con el número de cada uno; vacíos sin pulsar) y el
+buscador. Fila de la lista: «58 rachas · ordenadas por **más raras** · más largas» (si hubo que bajar el mínimo de
+partidos, lo dice la cuenta), «Contexto: **Cualquiera** · Todos los partidos · En casa · Fuera de casa» y el enlace;
+las cabeceras Seguidos y Rareza marcan el orden y ordenan. Tabla con liga, frase (lo normal en la liga y desde cuándo; la rareza va
 solo en su columna), cuadritos de los seguidos, barra de rareza logarítmica, próximo partido y fecha. **Pie**:
 «¿Qué es la rareza?» y «Qué rachas salen», plegados. **Sin pestañas: se recorren las jornadas** con el selector común
 (la próxima, con las fechas de los próximos 7 días, y hacia atrás las jugadas de esta temporada con rachas, que salen
-del estudio cuando acaba de calcularse): una jugada enseña su buscador, «Siguieron x de y», «Desplegar todos» y las
+del estudio cuando acaba de calcularse): una jugada enseña en la fila de la lista «Siguieron x de y» y «Desplegar todos», y las
 rachas de cada partido plegadas por partido (el primero abierto). «¿Se prolongan las rachas?» y su tabla por equipo
 están en Aciertos (07 Rachas), a donde lleva ese enlace. El estudio (`lib/streakStudy.ts`) y sus vistas
 (`components/streaks/StreakStudy.tsx`) los comparten las dos páginas. Sin la etiqueta «Calculado con datos anteriores».

@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -13,6 +13,7 @@ import {
 import type { Match, MatchdayInfo, MatchResult } from "../api/types";
 import { HitRateLink } from "../components/HitRateLink";
 import { LeagueSwitch } from "../components/LeagueSwitch";
+import { DayFilter, FilterBar, FilterGroup, ListRow } from "../components/s4f/Filters";
 import { PageHero } from "../components/PageHero";
 import { PickCard } from "../components/picks/PickCard";
 import { Corner } from "../components/s4f/Corner";
@@ -35,7 +36,7 @@ import {
   type Strength,
 } from "../lib/patterns";
 import { QUERY, STRENGTH_PARAMS, fromParam } from "../lib/routes";
-import { DAYS_AHEAD, dayKey, dayLabel, upcomingDays } from "../lib/streaks";
+import { DAYS_AHEAD, dayKey, upcomingDays } from "../lib/streaks";
 import { useApi } from "../lib/useApi";
 import { usePlayedPicks, type SeasonData } from "../lib/usePlayedPicks";
 import "../styles/s4f-picks.css";
@@ -228,6 +229,22 @@ export function PicksHistoryPage() {
   const history = view !== "proxima" && !deciding;
   const shown = check;
   const shownError = data.error;
+  const showNext = !deciding && view === "proxima" && nextMatchday !== null;
+  const showPlayed = history && !!shown.results && shown.results.length > 0 && !!season && view === "jornadas" && !!playedResults && matchday !== null;
+  // La jornada (‹ › y su rejilla), al principio de la barra de cada vista.
+  const nav =
+    !deciding && matchday !== null && season ? (
+      <JornadaNav
+        results={playedResults}
+        matchdays={matchdays}
+        matchday={matchday}
+        season={season}
+        next={withNext && nextMatchday !== null && nextRange ? { matchday: nextMatchday, start: nextRange.start, end: nextRange.end } : null}
+        onMatchday={(m) => setParam({ [QUERY.matchday]: m === nextMatchday && withNext ? null : String(m) })}
+      />
+    ) : null;
+  // A la derecha de la fila de la lista: el acierto de la temporada → Aciertos.
+  const hitLink = <HitRateLink section="probablePicks" league={leagueCode} season={season} />;
 
   return (
     <div>
@@ -239,44 +256,37 @@ export function PicksHistoryPage() {
         onChange={changeLeague}
         aside={
           seasons && season ? (
-            <label style={{ display: "inline-flex", alignItems: "center", gap: 10, fontSize: 14, fontWeight: 600 }}>
-              {t(`${P}season`)}
-              <select
-                className="fld"
-                style={{ minHeight: 40 }}
-                value={season}
-                onChange={(e) => setParam({ [QUERY.season]: e.target.value === seasons[0] ? null : e.target.value, [QUERY.matchday]: null })}
-              >
-                {seasons.map((s, i) => (
-                  <option key={s} value={s}>
-                    {i === 0 ? t(`${P}seasonCurrent`, { season: formatSeason(s) }) : formatSeason(s)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <select
+              className="fld"
+              aria-label={t(`${P}season`)}
+              value={season}
+              onChange={(e) => setParam({ [QUERY.season]: e.target.value === seasons[0] ? null : e.target.value, [QUERY.matchday]: null })}
+            >
+              {seasons.map((s) => (
+                <option key={s} value={s}>
+                  {formatSeason(s)}
+                </option>
+              ))}
+            </select>
           ) : undefined
         }
       />
 
       <div aria-hidden="true" style={{ height: 20 }} />
-      <div className="vbar">
-        {!deciding && matchday !== null && season && (
-          <JornadaNav
-            results={playedResults}
-            matchdays={matchdays}
-            matchday={matchday}
-            season={season}
-            next={withNext && nextMatchday !== null && nextRange ? { matchday: nextMatchday, start: nextRange.start, end: nextRange.end } : null}
-            strength={strength}
-            onMatchday={(m) => setParam({ [QUERY.matchday]: m === nextMatchday && withNext ? null : String(m) })}
-          />
-        )}
-        <HitRateLink section="probablePicks" league={leagueCode} season={season} />
-      </div>
+      {/* Cada vista pinta la barra común con sus filtros (jornada, día, fuerza) y la fila de la lista con el enlace a
+          Aciertos; mientras carga o sin datos, solo la jornada y el enlace. */}
+      {!showNext && !showPlayed && (
+        <>
+          {nav && <FilterBar>{nav}</FilterBar>}
+          <ListRow end={hitLink} />
+        </>
+      )}
 
       {deciding && <LoadingView label={t(`${P}searchingNext`)} />}
-      {!deciding && view === "proxima" && nextMatchday !== null && (
+      {showNext && nextMatchday !== null && (
         <NextMatchday
+          nav={nav}
+          link={hitLink}
           matchday={nextMatchday}
           info={nextInfo?.matchdays.find((m) => m.matchday === nextMatchday) ?? null}
           upcoming={upcoming}
@@ -310,9 +320,11 @@ export function PicksHistoryPage() {
       {history && shown.results && shown.results.length === 0 && <EmptyView message={t(`${P}noPlayed`)} />}
       {history && shown.results && shown.results.length > 0 && season && (
         <>
-          {view === "jornadas" && playedResults && matchday !== null && (
+          {showPlayed && playedResults && matchday !== null && (
             <MatchdayResults
               key={current?.key}
+              nav={nav}
+              link={hitLink}
               results={playedResults}
               duels={seasonDuels.data}
               matchday={matchday}
@@ -385,6 +397,8 @@ function StrengthSeg({
 /** Los partidos pendientes de la proxima jornada (y de los proximos dias)
  * con sus picks, todos o los de un dia. */
 function NextMatchday({
+  nav,
+  link,
   matchday,
   info,
   upcoming,
@@ -398,6 +412,10 @@ function NextMatchday({
   day,
   onDay,
 }: {
+  /** La jornada, al principio de la barra. */
+  nav: ReactNode;
+  /** El enlace a Aciertos, a la derecha de la fila de la lista. */
+  link: ReactNode;
   matchday: number;
   info: MatchdayInfo | null;
   upcoming: { match: Match; picks: ProbablePick[]; duelPicks: ProbablePick[] }[] | null;
@@ -449,40 +467,44 @@ function NextMatchday({
   const matchCount = (n: number) => t(`${P}matchCount`, { count: n });
   const range = several && dates.length > 0 ? formatDateRange(dates[0], dates[dates.length - 1]) : info ? formatDateRange(info.start, info.end) : null;
 
+  const ready = !error && upcoming !== null && upcoming.length > 0;
+  const shownPicks = strength === null ? counts.alta + counts.media + counts.baja : counts[strength];
+
   return (
     <>
-      {several && (
-        <p className="f-note" style={{ marginTop: 18 }}>
-          {joinParts(t(`${P}nextTitleSeveral`, { list: matchdays.slice(0, -1).join(", "), last: matchdays[matchdays.length - 1] }), range)}
-        </p>
-      )}
-      <div className="ctl">
-        <span className="ctl-l">{t(`${P}dayLabel`)}</span>
-        <div className="dseg" role="group" aria-label={t("common:dayTabs.label")}>
-          <button type="button" className={day === null ? "on" : undefined} aria-pressed={day === null} onClick={() => onDay(null)}>
-            <b>{t("common:dayTabs.all")}</b>
-            <span>{upcoming ? matchCount(total) : "…"}</span>
-          </button>
-          {days.map((key, i) => {
-            const label = dayLabel(key, i);
-            const off = upcoming !== null && !perDay.has(key);
-            return (
-              <button
-                key={key}
-                type="button"
-                className={day === key ? "on" : off ? "off" : undefined}
-                aria-pressed={day === key}
-                aria-disabled={off}
-                title={off ? t("common:dayTabs.noMatches") : matchCount(perDay.get(key) ?? 0)}
-                onClick={() => !off && onDay(key)}
-              >
-                <b>{label.name}</b>
-                <span>{label.date}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      {/* Barra común: jornada, día y fuerza (con cuántos picks hay de cada una). */}
+      <FilterBar>
+        {nav}
+        <DayFilter
+          days={days}
+          value={day}
+          onChange={onDay}
+          counts={upcoming ? Object.fromEntries(perDay) : null}
+          countLabel={matchCount}
+          allTitle={upcoming ? matchCount(total) : undefined}
+        />
+        {ready && (
+          <FilterGroup label={t(`${P}strengthLabel`)}>
+            <StrengthSeg counts={counts} value={strength} onChange={onStrength} />
+          </FilterGroup>
+        )}
+      </FilterBar>
+      {/* Fila de la lista: qué jornadas entran, cuántos partidos y picks por jugar, y el enlace a Aciertos. */}
+      <ListRow end={link}>
+        {several && (
+          <span>{joinParts(t(`${P}nextTitleSeveral`, { list: matchdays.slice(0, -1).join(", "), last: matchdays[matchdays.length - 1] }), range)}</span>
+        )}
+        {ready && (
+          <span>
+            <Trans
+              i18nKey={`${P}listNext`}
+              values={{ matches: matchCount(visible.length), picks: t(`${P}pickCount`, { count: shownPicks }) }}
+              components={{ bold: <b /> }}
+            />
+          </span>
+        )}
+        {ready && strength !== null && hidden > 0 && <span>{t(`${P}hiddenNext.${strengthKey(strength)}`, { count: hidden })}</span>}
+      </ListRow>
 
       {error ? (
         <ErrorView message={t("common:error.api", { error })} />
@@ -492,16 +514,6 @@ function NextMatchday({
         <EmptyView message={t(`${P}noPendingMatches`)} />
       ) : (
         <>
-          <div className="ctl">
-            <span className="ctl-l">{t(`${P}strengthLabel`)}</span>
-            {/* Sin frase de resumen: los botones ya llevan cuántos picks hay de cada fuerza. */}
-            <StrengthSeg counts={counts} value={strength} onChange={onStrength} />
-          </div>
-          {strength !== null && hidden > 0 && (
-            <p className="f-note" style={{ marginTop: 10 }}>
-              {t(`${P}hiddenNext.${strengthKey(strength)}`, { count: hidden })}
-            </p>
-          )}
           {ofDay.length === 0 ? (
             <p className="pm-empty">{t(`${P}noMatchesDay`)}</p>
           ) : (
@@ -547,15 +559,15 @@ function NextMatchday({
   );
 }
 
-/** La jornada elegida en la barra fija: lo acertado (con la fuerza elegida),
- * flechas y el botón que abre todas las jornadas jugadas con su acierto. */
+/** La jornada elegida, al principio de la barra: flechas y el botón que abre
+ * todas las jornadas jugadas con su acierto (lo acertado de la elegida va en
+ * la fila de la lista). */
 function JornadaNav({
   results,
   matchdays,
   matchday,
   season,
   next,
-  strength,
   onMatchday,
 }: {
   /** Los picks jugados de la temporada (null mientras se comprueban). */
@@ -565,7 +577,6 @@ function JornadaNav({
   season: string;
   /** La próxima jornada (por jugar), la última de la lista; null si no la hay en esta temporada. */
   next: { matchday: number; start: string; end: string } | null;
-  strength: Strength | null;
   onMatchday: (matchday: number) => void;
 }) {
   const { t } = useTranslation();
@@ -594,8 +605,6 @@ function JornadaNav({
       .sort();
     return ds.length ? formatDateRange(ds[0], ds[ds.length - 1]) : "";
   };
-  const keep = (r: PickResult) => strength === null || r.pick.strength === strength;
-  const head = summarizePicks(ofMatchday(matchday).flatMap((r) => r.picks.filter(keep)));
   const go = (m: number | undefined) => {
     if (m === undefined) return;
     onMatchday(m);
@@ -603,14 +612,11 @@ function JornadaNav({
   };
   return (
     <div ref={menuRef} style={{ position: "relative", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 14px" }}>
-      <span className="num" style={{ fontSize: 14, fontWeight: 600, color: "var(--muted)" }}>
-        {isNext(matchday) ? t(`${P}jornada.pending`) : t(`${P}hitsOfPct`, { hits: head.hits, total: head.total, pct: pct(head.rate) })}
-      </span>
       <div role="group" aria-label={t("matches:browser.matchday")} style={{ display: "inline-flex", alignItems: "stretch", border: "1px solid var(--line)", borderRadius: 4 }}>
         <button className={index > 0 ? "stp" : "stp dis"} type="button" aria-label={t("matches:browser.previous")} disabled={index <= 0} onClick={() => go(matchdays[index - 1])}>
           <Arrow back />
         </button>
-        <button className="jbtn" type="button" style={{ minWidth: 250 }} aria-haspopup="true" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
+        <button className="jbtn" type="button" style={{ minWidth: 210 }} aria-haspopup="true" aria-expanded={menu} onClick={() => setMenu((v) => !v)}>
           <span className="cond num" style={{ fontSize: 26, lineHeight: 1 }}>
             {t("common:matchday", { n: matchday })}
           </span>
@@ -674,12 +680,18 @@ function JornadaNav({
 /** Una jornada jugada: la fuerza, lo acertado y sus partidos con los picks y
  * si se cumplieron. */
 function MatchdayResults({
+  nav,
+  link,
   results,
   duels,
   matchday,
   strength,
   onStrength,
 }: {
+  /** La jornada, al principio de la barra. */
+  nav: ReactNode;
+  /** El enlace a Aciertos, a la derecha de la fila de la lista. */
+  link: ReactNode;
   results: MatchPicksResult[];
   /** El duelo de córners guardado de cada partido (null mientras carga). */
   duels: Map<number, DuelForecast> | null;
@@ -705,15 +717,16 @@ function MatchdayResults({
 
   return (
     <>
-      <div className="ctl" style={{ marginTop: 26 }}>
-        <span className="ctl-l">{t(`${P}strengthLabel`)}</span>
-        <StrengthSeg counts={strengthCounts(all.flatMap((r) => r.picks.map((p) => p.pick)))} value={strength} onChange={onStrength} />
-      </div>
-      {strength !== null && hidden > 0 && (
-        <p className="f-note" style={{ marginTop: 10 }}>
-          {t(`${P}hiddenMatchday.${strengthKey(strength)}`, { count: hidden })}
-        </p>
-      )}
+      <FilterBar>
+        {nav}
+        <FilterGroup label={t(`${P}strengthLabel`)}>
+          <StrengthSeg counts={strengthCounts(all.flatMap((r) => r.picks.map((p) => p.pick)))} value={strength} onChange={onStrength} />
+        </FilterGroup>
+      </FilterBar>
+      {/* Fila de la lista: el aviso de la fuerza y el enlace a Aciertos (lo acertado va en el resumen de debajo). */}
+      <ListRow end={link}>
+        {strength !== null && hidden > 0 && <span>{t(`${P}hiddenMatchday.${strengthKey(strength)}`, { count: hidden })}</span>}
+      </ListRow>
       <MatchdaySummary matchday={matchday} duels={duels} picks={rows.flatMap((r) => r.picks)} rows={rows} />
       <div className="pm-grid">
         {all
