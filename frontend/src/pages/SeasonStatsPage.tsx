@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { getLeagues, getLeagueSeasonStats, getLeagueSeasons } from "../api/client";
 import type { FormResult, SplitStats, TeamSeasonStats } from "../api/types";
 import { LeagueSwitch } from "../components/LeagueSwitch";
+import { FilterBar, FilterGroup, ListRow } from "../components/s4f/Filters";
 import { PageHero } from "../components/PageHero";
 import { Crest } from "../components/s4f/Crest";
 import { ErrorView, LoadingView } from "../components/StatusView";
@@ -303,22 +304,20 @@ export function SeasonStatsPage() {
         onChange={(code) => code && setLeagueCode(code)}
         aside={
           seasons && seasons.length > 0 ? (
-            <label style={{ display: "inline-flex", alignItems: "center", gap: 10, fontSize: 14, fontWeight: 600 }}>
-              {t("matches:browser.season")}
-              <select className="fld" style={{ minHeight: 40 }} value={effectiveSeason ?? ""} onChange={(e) => setSeason(e.target.value)}>
-                {seasons.map((s, i) => (
-                  <option key={s} value={s}>
-                    {i === 0 ? t("standings:seasonCurrent", { season: formatSeason(s) }) : formatSeason(s)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <select className="fld" aria-label={t("matches:browser.season")} value={effectiveSeason ?? ""} onChange={(e) => setSeason(e.target.value)}>
+              {seasons.map((s) => (
+                <option key={s} value={s}>
+                  {formatSeason(s)}
+                </option>
+              ))}
+            </select>
           ) : undefined
         }
       />
 
       <div aria-hidden="true" style={{ height: 20 }} />
-      <div className="vbar">
+      {/* Barra común: las columnas de la tabla, los partidos que cuentan y el mínimo de jugados. */}
+      <FilterBar>
         <div className="vtabs" role="tablist" aria-label={t("standings:viewsLabel")}>
           {VIEWS.map((v) => (
             <button key={v.key} className={view === v.key ? "vtab on" : "vtab"} type="button" role="tab" aria-selected={view === v.key} onClick={() => setView(v.key)}>
@@ -326,32 +325,69 @@ export function SeasonStatsPage() {
             </button>
           ))}
         </div>
-        <div className="dseg" role="group" aria-label={t("standings:splitLabel")}>
-          {SPLITS.map((key) => (
-            <button key={key} className={split === key ? "on" : undefined} type="button" aria-pressed={split === key} onClick={() => setSplit(key)}>
-              {t(`standings:split.${key}`)}
+        <FilterGroup label={t("standings:splitLabel")}>
+          <div className="dseg" role="group" aria-label={t("standings:splitLabel")}>
+            {SPLITS.map((key) => (
+              <button key={key} className={split === key ? "on" : undefined} type="button" aria-pressed={split === key} onClick={() => setSplit(key)}>
+                {t(`standings:split.${key}`)}
+              </button>
+            ))}
+          </div>
+        </FilterGroup>
+        <FilterGroup label={t("standings:minMatches")}>
+          <div className="dseg" role="group" aria-label={t("standings:minMatchesLabel")}>
+            {MIN_MATCHES_OPTIONS.map((n) => (
+              <button key={n} className={minMatches === n ? "on" : undefined} type="button" aria-pressed={minMatches === n} onClick={() => setMinMatches(n)}>
+                {n === 0 ? t("standings:minMatchesAll") : n}
+              </button>
+            ))}
+          </div>
+        </FilterGroup>
+      </FilterBar>
+      {/* Fila de la lista: cuántos y el orden (se cambia en las cabeceras), las leyendas y, a la derecha, el mapa de
+          calor y la racha. */}
+      <ListRow
+        end={
+          <span className="lrow-acts">
+            <button className={heatmap ? "tg on" : "tg"} type="button" aria-pressed={heatmap} onClick={() => setHeatmap(!heatmap)}>
+              <i aria-hidden="true" />
+              {t("standings:heatmap")}
             </button>
-          ))}
-        </div>
-      </div>
-      <div className="ctl ctl-row">
-        <span className="ctl-l">{t("standings:minMatches")}</span>
-        <div className="dseg" role="group" aria-label={t("standings:minMatchesLabel")}>
-          {MIN_MATCHES_OPTIONS.map((n) => (
-            <button key={n} className={minMatches === n ? "on" : undefined} type="button" aria-pressed={minMatches === n} onClick={() => setMinMatches(n)}>
-              {n === 0 ? t("standings:minMatchesAll") : n}
+            <button className={showForm ? "tg on" : "tg"} type="button" aria-pressed={showForm} onClick={() => setShowForm(!showForm)}>
+              <i aria-hidden="true" />
+              {t("standings:form.column")}
             </button>
-          ))}
-        </div>
-        <button className={heatmap ? "tg on" : "tg"} type="button" aria-pressed={heatmap} onClick={() => setHeatmap(!heatmap)}>
-          <i aria-hidden="true" />
-          {t("standings:heatmap")}
-        </button>
-        <button className={showForm ? "tg on" : "tg"} type="button" aria-pressed={showForm} onClick={() => setShowForm(!showForm)}>
-          <i aria-hidden="true" />
-          {t("standings:form.column")}
-        </button>
-      </div>
+          </span>
+        }
+      >
+        {!loading && !error && sorted && sortColumn && (
+          <>
+            <span>
+              <b className="num">{sorted.length}</b> {t("standings:countSorted", { count: sorted.length })} <b>{lowerFirst(t(sortColumn.title))}</b> (
+              {t(sort.dir === "desc" ? "standings:sortDesc" : "standings:sortAsc")})
+            </span>
+            {heatmap && (
+              <span className="hl">
+                {t("standings:heatLess")}{" "}
+                <span aria-hidden="true">
+                  {[0, 0.25, 0.5, 0.75, 1].map((x) => (
+                    <i key={x} style={{ background: heatBg(HEAT_MIN + x * HEAT_SPAN) }} />
+                  ))}
+                </span>{" "}
+                {t("standings:heatMore")}
+              </span>
+            )}
+            <span className="hl">
+              {(["W", "D", "L"] as const).map((r) => (
+                <i key={r} className={`rq ${r}`} style={{ animation: "none" }}>
+                  {t(`standings:form.${FORM_KEYS[r]}.letter`)}
+                </i>
+              ))}{" "}
+              {t("standings:formLegend")}
+            </span>
+          </>
+        )}
+      </ListRow>
 
       {noCornersYet && (
         <p className="f-note" style={{ marginTop: 18, maxWidth: 900 }}>
@@ -364,34 +400,6 @@ export function SeasonStatsPage() {
 
       {!loading && !error && sorted && sortColumn && (
         <>
-          <div className="ct-line">
-            <span>
-              <b className="num">{sorted.length}</b> {t("standings:countSorted", { count: sorted.length })} <b>{lowerFirst(t(sortColumn.title))}</b>{" "}
-              <span className="f-note">({t(sort.dir === "desc" ? "standings:sortDesc" : "standings:sortAsc")})</span>
-            </span>
-            <span style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", gap: "6px 18px" }}>
-              {heatmap && (
-                <span className="hl">
-                  {t("standings:heatLess")}{" "}
-                  <span aria-hidden="true">
-                    {[0, 0.25, 0.5, 0.75, 1].map((x) => (
-                      <i key={x} style={{ background: heatBg(HEAT_MIN + x * HEAT_SPAN) }} />
-                    ))}
-                  </span>{" "}
-                  {t("standings:heatMore")}
-                </span>
-              )}
-              <span className="hl">
-                {(["W", "D", "L"] as const).map((r) => (
-                  <i key={r} className={`rq ${r}`} style={{ animation: "none" }}>
-                    {t(`standings:form.${FORM_KEYS[r]}.letter`)}
-                  </i>
-                ))}{" "}
-                {t("standings:formLegend")}
-              </span>
-            </span>
-          </div>
-
           <div className={wide ? "ct wide" : "ct"} role="table" aria-label={t("standings:tableLabel", { league: leagueName(leagueCode), season: seasonLabel })}>
             {shownGroups.length > 1 && (
               <div className="ct-g" style={grid} aria-hidden="true">

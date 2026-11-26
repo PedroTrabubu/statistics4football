@@ -151,7 +151,6 @@
   "hidden_many": "Ocultos {{count}} equipos con menos de {{n}} partidos.",
   "hidden_other": "Ocultos {{count}} equipos con menos de {{n}} partidos.",
   "leadShort": "La tabla de la liga y las estadísticas de cada equipo.",
-  "seasonCurrent": "{{season}} (actual)",
   "splitLabel": "Partidos",
   "minMatchesLabel": "Mínimo de partidos",
   "countSorted_one": "equipo · ordenado por",

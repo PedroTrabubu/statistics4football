@@ -150,7 +150,6 @@
   "hidden_one": "{{count}} team with fewer than {{n}} matches hidden.",
   "hidden_other": "{{count}} teams with fewer than {{n}} matches hidden.",
   "leadShort": "The league table and every team’s statistics.",
-  "seasonCurrent": "{{season}} (current)",
   "splitLabel": "Matches",
   "minMatchesLabel": "Minimum matches",
   "countSorted_one": "team · sorted by",

@@ -151,7 +151,6 @@
   "hidden_many": "{{count}} équipes masquées (moins de {{n}} matchs).",
   "hidden_other": "{{count}} équipes masquées (moins de {{n}} matchs).",
   "leadShort": "Le classement de la ligue et les statistiques de chaque équipe.",
-  "seasonCurrent": "{{season}} (en cours)",
   "splitLabel": "Matchs",
   "minMatchesLabel": "Minimum de matchs",
   "countSorted_one": "équipe · triée par",
