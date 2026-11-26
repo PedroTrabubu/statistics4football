@@ -6,8 +6,7 @@
   "filters": {
     "season": "Temporada",
     "allSeasons": "Todas las temporadas",
-    "league": "Liga",
-    "current": "{{season}} (en curso)"
+    "league": "Liga"
   },
   "sectionsLabel": "Secciones de Aciertos",
   "sections": {
@@ -194,7 +193,9 @@
       "miss": "No se cumplió",
       "tie": "Empate, no cuenta",
       "none": "Sin dato"
-    }
+    },
+    "modelIn": "Modelo:",
+    "scopeIn": "Temporadas:"
   },
   "pick": {
     "draw": "Empate",
@@ -228,11 +229,6 @@
     },
     "pts": "{{value}} pts",
     "ptsUnit": "pts",
-    "seasonAll": "Todas",
-    "seasonSub": {
-      "current": "en curso",
-      "all": "temporadas"
-    },
     "card": {
       "edge": "Ventaja",
       "matches": "<bold>{{n}}</bold> partidos",

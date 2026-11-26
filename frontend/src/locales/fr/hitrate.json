@@ -6,8 +6,7 @@
   "filters": {
     "season": "Saison",
     "allSeasons": "Toutes les saisons",
-    "league": "Championnat",
-    "current": "{{season}} (en cours)"
+    "league": "Championnat"
   },
   "sectionsLabel": "Sections du taux de réussite",
   "sections": {
@@ -194,7 +193,9 @@
       "miss": "Non réalisé",
       "tie": "Égalité, ne compte pas",
       "none": "Sans donnée"
-    }
+    },
+    "modelIn": "Modèle :",
+    "scopeIn": "Saisons :"
   },
   "pick": {
     "draw": "Match nul",
@@ -228,11 +229,6 @@
     },
     "pts": "{{value}} pts",
     "ptsUnit": "pts",
-    "seasonAll": "Toutes",
-    "seasonSub": {
-      "current": "en cours",
-      "all": "saisons"
-    },
     "card": {
       "edge": "Avantage",
       "matches": "<bold>{{n}}</bold> matchs",

@@ -6,8 +6,7 @@
   "filters": {
     "season": "Season",
     "allSeasons": "All seasons",
-    "league": "League",
-    "current": "{{season}} (current)"
+    "league": "League"
   },
   "sectionsLabel": "Hit rate sections",
   "sections": {
@@ -194,7 +193,9 @@
       "miss": "Did not come true",
       "tie": "Tie, does not count",
       "none": "No data"
-    }
+    },
+    "modelIn": "Model:",
+    "scopeIn": "Seasons:"
   },
   "pick": {
     "draw": "Draw",
@@ -228,11 +229,6 @@
     },
     "pts": "{{value}} pts",
     "ptsUnit": "pts",
-    "seasonAll": "All",
-    "seasonSub": {
-      "current": "current",
-      "all": "seasons"
-    },
     "card": {
       "edge": "Edge",
       "matches": "<bold>{{n}}</bold> matches",

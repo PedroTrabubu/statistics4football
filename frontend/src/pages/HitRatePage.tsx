@@ -14,6 +14,7 @@ import type {
   MatchPickSummary,
 } from "../api/types";
 import { LeagueSwitch } from "../components/LeagueSwitch";
+import { FilterBar, ListRow, TextOptions } from "../components/s4f/Filters";
 import { MarginChart } from "../components/highProbability/MarginChart";
 import { PageHero } from "../components/PageHero";
 import { MatchPickSeasons, PredictabilityPlot } from "../components/picks/PicksSeason";
@@ -271,6 +272,17 @@ export function HitRatePage() {
         noteOf={(code) =>
           code === CHAMPIONS_LEAGUE_CODE ? { suffix: t("hitrate:uncalibrated"), title: t("hitrate:uncalibratedNote") } : undefined
         }
+        aside={
+          data ? (
+            <select className="fld" aria-label={t("hitrate:filters.season")} value={season} onChange={(e) => setSeason(e.target.value)}>
+              {[ALL_PARAM, ...[...seasons].reverse()].map((s) => (
+                <option key={s} value={s}>
+                  {s === ALL_PARAM ? t("hitrate:filters.allSeasons") : formatSeason(s)}
+                </option>
+              ))}
+            </select>
+          ) : undefined
+        }
       />
 
       {index.loading ? (
@@ -282,27 +294,8 @@ export function HitRatePage() {
       ) : (
         <>
           <div aria-hidden="true" style={{ height: 20 }} />
-          <div className="ac-fb">
-            <div>
-              <span className="ctl-l">{t("hitrate:filters.season")}</span>
-              <div className="dseg" role="group" aria-label={t("hitrate:filters.season")}>
-                {[ALL_PARAM, ...[...seasons].reverse()].map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    className={season === s ? "on" : undefined}
-                    aria-pressed={season === s}
-                    title={s === current ? t("hitrate:filters.current", { season: formatSeason(s) }) : undefined}
-                    onClick={() => setSeason(s)}
-                  >
-                    <b>{s === ALL_PARAM ? t("hitrate:page.seasonAll") : formatSeason(s)}</b>
-                    <span>
-                      {s === ALL_PARAM ? t("hitrate:page.seasonSub.all") : s === current ? t("hitrate:page.seasonSub.current") : ""}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
+          {/* Barra común: el índice de las secciones (la temporada va en la cabecera). */}
+          <FilterBar>
             <nav className="ac-sn" aria-label={t("hitrate:sectionsLabel")}>
               {nav.map((x, i) => (
                 <a key={x.id} href={`#${x.id}`} title={x.title}>
@@ -311,7 +304,7 @@ export function HitRatePage() {
                 </a>
               ))}
             </nav>
-          </div>
+          </FilterBar>
 
           {slice.loading ? (
             <LoadingView label={t("hitrate:loading")} />
@@ -738,35 +731,27 @@ function TeamTable({
   return (
     <>
       <h3 className="cond ac-h3">{t("hitrate:teams.title")}</h3>
-      <div className="ac-ctl">
-        <span className="ctl-l">{t("hitrate:teams.model")}</span>
-        <div className="dseg" role="group" aria-label={t("hitrate:teams.model")}>
-          {MODELS.map((m) => (
-            <button
-              key={m}
-              type="button"
-              className={model === m ? "on" : undefined}
-              aria-pressed={model === m}
-              title={t(`hitrate:models.${m}.title`)}
-              onClick={() => setModel(m)}
-            >
-              {t(`hitrate:where.model.${m}`)}
-            </button>
-          ))}
-        </div>
+      <ListRow>
+        <TextOptions
+          label={t("hitrate:teams.modelIn")}
+          ariaLabel={t("hitrate:teams.model")}
+          options={MODELS.map((m) => ({ value: m, label: t(`hitrate:where.model.${m}`), title: t(`hitrate:models.${m}.title`) }))}
+          value={model}
+          onChange={setModel}
+        />
         {season === ALL_PARAM && current && (
-          <div className="dseg" role="group" aria-label={t("hitrate:filters.season")}>
-            {(["current", "all"] as const).map((s) => (
-              <button key={s} type="button" className={scope === s ? "on" : undefined} aria-pressed={scope === s} onClick={() => setScope(s)}>
-                {t(`hitrate:teams.scope.${s}`, { season: formatSeason(current) })}
-              </button>
-            ))}
-          </div>
+          <TextOptions
+            label={t("hitrate:teams.scopeIn")}
+            ariaLabel={t("hitrate:filters.season")}
+            options={(["current", "all"] as const).map((s) => ({ value: s, label: t(`hitrate:teams.scope.${s}`, { season: formatSeason(current) }) }))}
+            value={scope}
+            onChange={setScope}
+          />
         )}
-      </div>
-      <p className="ac-note">
-        {modelTitle}. {t("hitrate:teams.note", { n: min })}
-      </p>
+        <span>
+          {modelTitle}. {t("hitrate:teams.note", { n: min })}
+        </span>
+      </ListRow>
 
       {slice.loading ? (
         <p className="ac-note">{t("hitrate:loading")}</p>
