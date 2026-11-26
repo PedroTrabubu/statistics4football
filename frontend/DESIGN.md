@@ -145,6 +145,10 @@ El % va fuera, a la derecha; el escudo fuera, junto al nombre.
 ### Cabecera de página (`PageHero`, una sola para toda la web)
 - **Una fila**, sin líneas: título 44 px estrecha a la izquierda (lo elegido si la página elige algo: «Ambos marcan:
   Sí») · cifras clave solo si dicen algo que no está debajo (`aside`) · a la derecha, **liga y temporada**.
+- **Picks, Alta y Rachas, sin cifras en la cabecera**: solo el título. Su cifra (una) va en el enlace a Aciertos, a la
+  derecha de la barra de la jornada (`components/HitRateLink.tsx`): «Acierto 26/27: 78 % →», el mismo dato que se ve al
+  llegar (sale del mismo fichero de Aciertos, de la liga y la temporada que se ven); en Rachas, «Siguieron: 71 % →», del
+  estudio. Sin dato, «Ver aciertos →». Mi seguimiento sí conserva sus cifras.
 - Sin antetítulo ni frase de «para qué sirve»: el lateral ya dice dónde se está. Lo que explique el método va al
   Glosario o a «Cómo se calcula» (`children`, debajo de la fila, mientras no se revise cada página).
 - **Selector de liga** (`LeagueSwitch`, se pinta en el hueco de la cabecera): logos de las ligas atenuados (50 %),
@@ -262,11 +266,10 @@ usan frases cortas propias de cada estadística (`lib/marketPhrases.ts`): «Marc
 «Hubo más de 9,5 córners en 10 de sus 12 partidos.», «Sacó más de 4,5 córners», «Su rival marcó…», «Los dos vieron…».
 Córners: Local y Visitante lado a lado.
 
-**Picks probables** (`/football/probable-picks`): título «Picks probables» (el del menú) y tres cifras de la temporada
-elegida (picks que se cumplieron con su córner, los de fuerza alta y el pick del partido); temporada junto a las
+**Picks probables** (`/football/probable-picks`): título «Picks probables» (el del menú), sin cifras; temporada junto a las
 ligas, siempre a la vista. **Sin pestañas: se recorren las jornadas como en Partidos.** Barra fija con «‹ Jornada 14 ·
 27–30 nov ›» (a la izquierda, «Por jugar» o «42 de 60 (70 %)») y la rejilla de la temporada (raya = picks cumplidos,
-punto verde = próxima jornada); a la derecha, «Ver aciertos →» discreto. De partida, la **próxima jornada** (sus picks
+punto verde = próxima jornada); a la derecha, «Acierto 26/27: 78 % →» discreto (de la temporada elegida). De partida, la **próxima jornada** (sus picks
 por jugar, sin titular ni frase de resumen: los botones de Día y Fuerza ya llevan los números); hacia atrás, las jugadas
 con sus picks comprobados. En una temporada anterior, la última jugada. El resumen y la tabla por equipo están en
 Aciertos (05 Picks y 01 Equipos). Día y Fuerza con botones; tarjetas por partido en 2
@@ -276,8 +279,7 @@ bajo «Ya jugados», con su resultado y sus picks comprobados. El recuadro del �
 fina encima. Las (i) de las tarjetas usan la ficha `.pop` (cabecera con título y valor, apartados con cifras):
 `PopCard` en `components/s4f/InfoCard.tsx`.
 
-**Alta probabilidad** (`/football/high-probability`): cabecera de una fila con tres cifras del histórico (acierto
-con su córner y «El mercado esperaba x %», margen sobre el mercado, acertadas / falladas; sin más subtítulos). Sin
+**Alta probabilidad** (`/football/high-probability`): cabecera solo con el título (el acierto va en el enlace a Aciertos). Sin
 segundo titular. **Sin pestañas: se recorren las jornadas como en Partidos**, con el selector común
 (`components/s4f/MatchdayNav.tsx`): «Por jugar ‹ Próxima jornada ›» o «5 de 7 (71 %) ‹ Jornada 13 · 26/27 ›»; la
 rejilla, agrupada por temporada, con la raya de acertadas y el punto verde de la próxima. De partida, la próxima: Día
@@ -285,12 +287,11 @@ con botones y tarjetas en 3 columnas (córner de la probabilidad del modelo, bar
 medidor de muestra); sin selecciones, una frase corta y «Ver cómo les fue a las anteriores» (lleva a la última jugada).
 Una jugada: sus selecciones con ✓/✗. Con **«Todas»**, un bloque por liga (logo y nombre, `components/s4f/LeagueHead`,
 el mismo de Partidos) con su propia barra, porque cada liga va por su jornada; sin selecciones, «Sin selecciones por
-ahora.». «Ver aciertos →» a la derecha de la barra (con «Todas», una vez al pie). El resumen y la tabla por equipo
+ahora.». «Acierto 26/27: x % →» a la derecha de la barra (con «Todas», una vez al pie). El resumen y la tabla por equipo
 están en Aciertos (06 Alta prob. y 01 Equipos). **Pie**: «Cómo elige las selecciones» plegado y «Aún sin validar: …».
 
-**Rachas** (`/football/streaks`): cabecera de una fila con dos cifras: rachas poco probables por azar (con sus
-cuadritos) y cuántas siguieron al partido siguiente (córner y «Lo habitual en la liga», del estudio, que se calcula
-por trozos en segundo plano al abrir la página). Próxima jornada sin segundo titular (solo un aviso si hubo que bajar
+**Rachas** (`/football/streaks`): cabecera solo con el título; cuántas siguieron al partido siguiente va en el
+enlace a Aciertos («Siguieron: 71 % →», del estudio, que se calcula por trozos en segundo plano al abrir la página). Próxima jornada sin segundo titular (solo un aviso si hubo que bajar
 el mínimo de partidos): Día con botones; Mercado como texto con su número y raya bajo el elegido (sin píldoras);
 buscador, Contexto y Orden con botones; tabla con liga, frase (lo normal en la liga y desde cuándo; la rareza va
 solo en su columna), cuadritos de los seguidos, barra de rareza logarítmica, próximo partido y fecha. **Pie**:
@@ -298,7 +299,7 @@ solo en su columna), cuadritos de los seguidos, barra de rareza logarítmica, pr
 (la próxima, con las fechas de los próximos 7 días, y hacia atrás las jugadas de esta temporada con rachas, que salen
 del estudio cuando acaba de calcularse): una jugada enseña su buscador, «Siguieron x de y», «Desplegar todos» y las
 rachas de cada partido plegadas por partido (el primero abierto). «¿Se prolongan las rachas?» y su tabla por equipo
-están en Aciertos (07 Rachas), con «Ver aciertos →» discreto a la derecha de la barra. El estudio (`lib/streakStudy.ts`) y sus vistas
+están en Aciertos (07 Rachas), a donde lleva ese enlace. El estudio (`lib/streakStudy.ts`) y sus vistas
 (`components/streaks/StreakStudy.tsx`) los comparten las dos páginas. Sin la etiqueta «Calculado con datos anteriores».
 
 **Mi seguimiento** (`/football/my-bets`, antes «Mis apuestas»): tablero Apuestas. Cabecera común con tres cifras

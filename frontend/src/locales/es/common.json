@@ -107,5 +107,6 @@
     "up": "Ascenso",
     "po": "Promoción de ascenso"
   },
-  "seeHitRate": "Ver aciertos →"
+  "seeHitRate": "Ver aciertos →",
+  "hitRateOf": "Acierto {{season}}: {{pct}} →"
 }

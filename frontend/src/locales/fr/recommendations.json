@@ -43,11 +43,6 @@
     "empty": "Pas encore de sélections réglées sur des matchs déjà joués pour ce filtre.",
     "modelShort": "Modèle",
     "marketShort": "Marché",
-    "tile": {
-      "hitRate": "Réussite",
-      "margin": "Marge sur le marché",
-      "wonLost": "Gagnées / perdues"
-    },
     "note": {
       "highProbability": "Sélections de 25/26 et 26/27, faites avant chaque match avec un modèle qui n'avait pas vu ces saisons. <bold>Ce qui compte, c'est l'avantage sur le marché</bold>, pas la réussite : choisir toujours ce que le marché voit comme le plus probable réussit aussi souvent, et perd de l'argent. Elles y sont toutes, ratées comprises."
     },
@@ -72,9 +67,6 @@
   },
   "leadShort": "Au plus une par match : celle que le modèle voit plus probable que le marché.",
   "kicker": "{{league}} · {{period}}",
-  "hero": {
-    "marketSub": "Le marché attendait {{pct}}"
-  },
   "next": {
     "legend": "Trait : ce qu’attendait le marché. Barre : la probabilité du modèle.",
     "aria": "{{home}} contre {{away}}. Voir la fiche"

@@ -5,7 +5,6 @@ import { getLeagues } from "../api/client";
 import { HitRateLink } from "../components/HitRateLink";
 import { LeagueSwitch } from "../components/LeagueSwitch";
 import { PageHero } from "../components/PageHero";
-import { Corner } from "../components/s4f/Corner";
 import { Crest } from "../components/s4f/Crest";
 import { MatchdayNav, type MatchdayItem } from "../components/s4f/MatchdayNav";
 import { ErrorView, LoadingView } from "../components/StatusView";
@@ -36,7 +35,6 @@ import {
   type StreakContext,
   type StreakRow,
   type StreakSort,
-  type StudyCell,
   type StudyEvent,
 } from "../lib/streaks";
 import { type LeagueStreaks, loadLeague, pct, type StudyState, useStudy } from "../lib/streakStudy";
@@ -180,7 +178,8 @@ export function StreaksPage() {
 
   // El estudio de «¿Se prolongan?» (por trozos, en segundo plano): la cabecera y tres pestañas.
   const study = useStudy(data ?? [], data !== null);
-  const headline = useMemo(() => selectStreaks(upcomingPool), [upcomingPool]);
+  // Cuántas siguieron (del estudio): la cifra del enlace a Aciertos.
+  const followed = study.result?.rows.find((r) => r.category === ALL_CATEGORIES)?.league ?? null;
 
   // Las jornadas del selector: las jugadas de esta temporada con rachas (del
   // estudio, cuando acaba) y, al final, la próxima.
@@ -242,11 +241,7 @@ export function StreaksPage() {
 
   return (
     <div>
-      <PageHero
-        title={t("nav:streaks")}
-        bare
-        aside={data ? <HeroFigures rows={headline.rows} total={study.result?.rows.find((r) => r.category === ALL_CATEGORIES)?.league ?? null} /> : undefined}
-      />
+      <PageHero title={t("nav:streaks")} bare />
 
       <LeagueSwitch leagues={leagues} value={leagueCode} onChange={changeLeague} allowAll />
 
@@ -259,7 +254,11 @@ export function StreaksPage() {
           menuHead={data?.[0]?.seasons[0] ? t("streaks:played.menuHead", { season: formatSeason(data[0].seasons[0]) }) : undefined}
           legend={{ done: t("streaks:played.legendDone"), next: t("streaks:tabs.next.label") }}
         />
-        <HitRateLink section="streaks" league={leagueCode} />
+        <HitRateLink
+          section="streaks"
+          league={leagueCode}
+          label={followed ? t("streaks:followedLink", { pct: withPercent(String(Math.round(followed.rate * 100))) }) : null}
+        />
       </div>
 
       {tab === "played" &&
@@ -430,41 +429,6 @@ export function StreaksPage() {
             )}
           </div>
         </>
-      )}
-    </div>
-  );
-}
-
-/** Cifras de la cabecera: rachas poco probables por azar en los próximos días
- * (con sus cuadritos) y cuántas siguieron, del estudio. */
-function HeroFigures({ rows, total }: { rows: StreakRow[]; total: StudyCell | null }) {
-  const { t } = useTranslation();
-  return (
-    <div className="hn-f">
-      <div className="hn-i" title={t("streaks:hero.countTitle", { min: MIN_LENGTH })}>
-        <span className="hn-v">
-          <b className="cond num">{rows.length}</b>
-          <span className="hn-sq" aria-hidden="true">
-            {Array.from({ length: MIN_LENGTH }, (_, i) => (
-              <i key={i} style={{ animationDelay: `${(0.2 + i * 0.06).toFixed(2)}s` }} />
-            ))}
-            <small>{t("streaks:hero.squares", { min: MIN_LENGTH })}</small>
-          </span>
-          <span className="hn-l">{t("streaks:hero.count")}</span>
-        </span>
-      </div>
-      {total && (
-        <div className="hn-i">
-          <Corner pct={total.rate * 100} size={34} />
-          <span className="hn-v">
-            <b className="cond num">
-              {Math.round(total.rate * 100)}
-              <small>{withPercent("")}</small>
-            </b>
-            <span className="hn-l">{t("streaks:hero.cont")}</span>
-            <span className="hn-s">{t("streaks:hero.contSub", { pct: pct(total.expected) })}</span>
-          </span>
-        </div>
       )}
     </div>
   );

@@ -700,15 +700,6 @@
     "leadShort": "Jusqu’à 6 sélections par match : ce que chaque équipe répète le plus, face à son adversaire.",
     "kicker": "{{league}} · Saison {{season}}",
     "kickerAll": "{{league}} · Toutes les saisons",
-    "hero": {
-      "hitLabel": "Validées",
-      "hitSub": "{{hits}} sur {{total}} sélections · championnat {{league}}",
-      "highLabel": "Sélections de force élevée",
-      "highSub": "{{edge}} pts au-dessus du championnat",
-      "highTitle": "Force élevée : {{hits}} sur {{total}} ({{pct}}) · championnat {{league}} · {{edge}} pts",
-      "matchPickLabel": "Sélection du match",
-      "matchPickSub": "{{hits}} sur {{total}} · championnat {{league}}"
-    },
     "dayLabel": "Jour",
     "nextTitle": "Journée {{n}}",
     "nextTitleSeveral": "Journées {{list}} et {{last}}",

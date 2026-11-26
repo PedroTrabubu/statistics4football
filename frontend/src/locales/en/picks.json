@@ -662,15 +662,6 @@
     "leadShort": "Up to 6 picks per match: what each team repeats most, against its opponent.",
     "kicker": "{{league}} · Season {{season}}",
     "kickerAll": "{{league}} · All seasons",
-    "hero": {
-      "hitLabel": "Came true",
-      "hitSub": "{{hits}} of {{total}} picks · league {{league}}",
-      "highLabel": "High-strength picks",
-      "highSub": "{{edge}} pts above the league",
-      "highTitle": "High strength: {{hits}} of {{total}} ({{pct}}) · league {{league}} · {{edge}} pts",
-      "matchPickLabel": "Pick of the match",
-      "matchPickSub": "{{hits}} of {{total}} · league {{league}}"
-    },
     "dayLabel": "Day",
     "nextTitle": "Matchday {{n}}",
     "nextTitleSeveral": "Matchdays {{list}} and {{last}}",

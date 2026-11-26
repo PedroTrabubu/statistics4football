@@ -329,11 +329,5 @@
     "emptyPlayed": "Ninguna racha de «{{query}}» en los partidos jugados de esta temporada.",
     "emptyTeams": "Ningún equipo encaja con «{{query}}»."
   },
-  "hero": {
-    "count": "Rachas poco probables por azar",
-    "squares": "{{min}} o más seguidos",
-    "countTitle": "Cada racha: {{min}} partidos seguidos o más cumpliendo lo mismo.",
-    "cont": "Siguieron al partido siguiente",
-    "contSub": "Lo habitual en la liga: {{pct}}"
-  }
+  "followedLink": "Siguieron: {{pct}} →"
 }

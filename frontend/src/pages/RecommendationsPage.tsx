@@ -6,7 +6,6 @@ import type {
   League,
   Recommendation,
   RecommendationHistoryItem,
-  RecommendationHistorySummary,
 } from "../api/types";
 import { HitRateLink } from "../components/HitRateLink";
 import { LeagueSwitch } from "../components/LeagueSwitch";
@@ -19,7 +18,6 @@ import { EmptyView, ErrorView, LoadingView } from "../components/StatusView";
 import {
   formatCardTime,
   formatDateRange,
-  formatLocaleNumber,
   formatMatchDate,
   formatMatchday,
   formatPercent,
@@ -33,7 +31,7 @@ import { leagueName, onlyValidated, orderLeagues, useSelectedLeagueCode } from "
 import { matchPath } from "../lib/routes";
 import { sampleLabel, sampleTier } from "../lib/sampleLevel";
 import { dayKey, dayLabel, upcomingDays } from "../lib/streaks";
-import { marginOf, pts } from "../lib/highProbability";
+import { pts } from "../lib/highProbability";
 import { useApi } from "../lib/useApi";
 import "../styles/s4f-alta.css";
 
@@ -44,9 +42,6 @@ const R = "recommendations:";
 
 /** Nivel del medidor de muestra (como la fuerza de los picks): pequeña, moderada o amplia. */
 const SAMPLE_METER = { low: "baja", moderate: "media", wide: "alta" } as const;
-
-/** Un porcentaje que la API ya da redondeado (0-100): "74,8 %". */
-const apiPct = (value: number | null) => (value !== null ? withPercent(formatLocaleNumber(value)) : "—");
 
 /** Temporada de un partido ("25/26"): la que empieza en julio. */
 function seasonOf(iso: string): string {
@@ -71,18 +66,11 @@ export function RecommendationsPage() {
   const [selectedCode, setLeagueCode] = useSelectedLeagueCode();
   const { data: allLeagues } = useApi(() => getLeagues(), []);
   const { leagues, code: leagueCode, pending } = onlyValidated(allLeagues, selectedCode, "high_probability");
-  const leagueId = leagues?.find((l) => l.code === leagueCode)?.id;
-  const { data: heroData } = useApi(() => getRecommendationHistory({ league_id: leagueId, limit: 1 }), [leagueId]);
-  const summary = heroData?.summary;
   const shown = leagues ? (leagueCode === null ? orderLeagues(leagues) : leagues.filter((l) => l.code === leagueCode)) : null;
 
   return (
     <div>
-      <PageHero
-        title={t("nav:highProbability")}
-        bare
-        aside={summary && summary.total > 0 && summary.hit_rate !== null ? <HeroFigures summary={summary} /> : undefined}
-      />
+      <PageHero title={t("nav:highProbability")} bare />
 
       <LeagueSwitch leagues={leagues} value={leagueCode} onChange={setLeagueCode} allowAll />
 
@@ -110,45 +98,6 @@ export function RecommendationsPage() {
         )}
         {pending && <p className="f-note">{pending}</p>}
         {leagueCode === null && <HitRateLink section="highProbability" league={null} />}
-      </div>
-    </div>
-  );
-}
-
-/** Cifras de la cabecera: acierto (con su córner) frente a lo que esperaba el
- * mercado, el margen y las acertadas / falladas (el intervalo, en Resumen). */
-function HeroFigures({ summary }: { summary: RecommendationHistorySummary }) {
-  const { t } = useTranslation();
-  const margin = marginOf(summary);
-  const hit = summary.hit_rate ?? 0;
-  return (
-    <div className="hn-f">
-      <div className="hn-i">
-        <Corner pct={hit} size={34} />
-        <span className="hn-v">
-          <b className="cond num">
-            {Math.round(hit)}
-            <small>{withPercent("")}</small>
-          </b>
-          <span className="hn-l">{t(`${R}history.tile.hitRate`)}</span>
-          <span className="hn-s">{t(`${R}hero.marketSub`, { pct: apiPct(summary.market_expected_hit_rate) })}</span>
-        </span>
-      </div>
-      {margin !== null && (
-        <div className="hn-i">
-          <span className="hn-v">
-            <b className="cond num">{pts(margin)}</b>
-            <span className="hn-l">{t(`${R}history.tile.margin`)}</span>
-          </span>
-        </div>
-      )}
-      <div className="hn-i">
-        <span className="hn-v">
-          <b className="cond num">
-            {summary.won} / {summary.lost}
-          </b>
-          <span className="hn-l">{t(`${R}history.tile.wonLost`)}</span>
-        </span>
       </div>
     </div>
   );

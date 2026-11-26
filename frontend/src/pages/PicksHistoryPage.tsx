@@ -8,10 +8,9 @@ import {
   getLeagueSeasons,
   getLeagueUpcoming,
   getLeagues,
-  getMatchPickSummary,
   getMatches,
 } from "../api/client";
-import type { Match, MatchdayInfo, MatchPickSummary, MatchResult } from "../api/types";
+import type { Match, MatchdayInfo, MatchResult } from "../api/types";
 import { HitRateLink } from "../components/HitRateLink";
 import { LeagueSwitch } from "../components/LeagueSwitch";
 import { PageHero } from "../components/PageHero";
@@ -21,13 +20,12 @@ import { EmptyView, ErrorView, LoadingView } from "../components/StatusView";
 import type { DuelForecast } from "../lib/cornerDuel";
 import { formatDateRange, formatSeason, joinParts, parseApiDate, withPercent } from "../lib/format";
 import { defaultLeagueCode, leagueParam, parseLeagueParam, useSelectedLeagueCode } from "../lib/leagues";
-import { matchPickTotals, useMatchPicks } from "../lib/matchPick";
+import { useMatchPicks } from "../lib/matchPick";
 import { nextPendingMatchday } from "../lib/matchdays";
 import {
   agreesWithDuel,
   strengthKey,
   strengthLabel,
-  summarizeByStrength,
   summarizePicks,
   upcomingPicks,
   type MatchPicksResult,
@@ -137,8 +135,6 @@ export function PicksHistoryPage() {
   const current = data.data && league && data.data.key === `${league.id}|${season}` ? data.data : null;
   const check = usePlayedPicks(current);
 
-  // Acierto del pick del partido por temporada: la cabecera.
-  const matchPickSummary = useApi<MatchPickSummary | null>(() => (league ? getMatchPickSummary(league.id) : Promise.resolve(null)), [league?.id]);
 
   // Proxima jornada: la que Partidos abre por defecto, con sus partidos pendientes.
   const { data: nextInfo, loading: nextLoading } = useApi(() => (league ? getLeagueMatchdays(league.id) : Promise.resolve(null)), [league?.id]);
@@ -235,15 +231,7 @@ export function PicksHistoryPage() {
 
   return (
     <div>
-      <PageHero
-        title={t("nav:probablePicks")}
-        bare
-        aside={
-          check.results && season ? (
-            <HeroFigures results={check.results} matchPick={matchPickSummary.data} season={season} />
-          ) : undefined
-        }
-      />
+      <PageHero title={t("nav:probablePicks")} bare />
 
       <LeagueSwitch
         leagues={leagues}
@@ -283,7 +271,7 @@ export function PicksHistoryPage() {
             onMatchday={(m) => setParam({ [QUERY.matchday]: m === nextMatchday && withNext ? null : String(m) })}
           />
         )}
-        <HitRateLink section="probablePicks" league={leagueCode} />
+        <HitRateLink section="probablePicks" league={leagueCode} season={season} />
       </div>
 
       {deciding && <LoadingView label={t(`${P}searchingNext`)} />}
@@ -338,68 +326,6 @@ export function PicksHistoryPage() {
       <p className="f-note" style={{ marginTop: 48, maxWidth: 900 }}>
         {t("picks:probable.disclaimer")}
       </p>
-    </div>
-  );
-}
-
-/** Cifras de la cabecera: cómo van los picks de la temporada (todos y los de
- * fuerza alta) y el pick del partido. */
-function HeroFigures({ results, matchPick, season }: { results: MatchPicksResult[]; matchPick: MatchPickSummary | null; season: string }) {
-  const { t } = useTranslation();
-  const by = summarizeByStrength(results);
-  const unit = withPercent("");
-  const mp = matchPick?.calibrated ? matchPickTotals(matchPick.seasons.filter((s) => s.season === season)) : null;
-  const total = by.total;
-  const high = by.alta;
-  const highEdge = edgeOf(high);
-  return (
-    <div className="hn-f">
-      {total.rate !== null && (
-        <div className="hn-i">
-          <Corner pct={total.rate * 100} size={34} />
-          <span className="hn-v">
-            <b className="cond num">
-              {Math.round(total.rate * 100)}
-              <small>{unit}</small>
-            </b>
-            <span className="hn-l">{t(`${P}hero.hitLabel`)}</span>
-            <span className="hn-s">{t(`${P}hero.hitSub`, { hits: total.hits, total: total.total, league: pct(total.expected) })}</span>
-          </span>
-        </div>
-      )}
-      {high.rate !== null && (
-        <div
-          className="hn-i"
-          title={t(`${P}hero.highTitle`, {
-            hits: high.hits,
-            total: high.total,
-            pct: pct(high.rate),
-            league: pct(high.expected),
-            edge: highEdge === null ? "—" : signed(highEdge),
-          })}
-        >
-          <span className="hn-v">
-            <b className="cond num">
-              {Math.round(high.rate * 100)}
-              <small>{unit}</small>
-            </b>
-            <span className="hn-l">{t(`${P}hero.highLabel`)}</span>
-            {highEdge !== null && <span className="hn-s">{t(`${P}hero.highSub`, { edge: signed(highEdge) })}</span>}
-          </span>
-        </div>
-      )}
-      {mp && mp.rate !== null && (
-        <div className="hn-i">
-          <span className="hn-v">
-            <b className="cond num">
-              {Math.round(mp.rate * 100)}
-              <small>{unit}</small>
-            </b>
-            <span className="hn-l">{t(`${P}hero.matchPickLabel`)}</span>
-            <span className="hn-s">{t(`${P}hero.matchPickSub`, { hits: mp.hits, total: mp.total, league: pct(mp.expected) })}</span>
-          </span>
-        </div>
-      )}
     </div>
   );
 }

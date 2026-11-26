@@ -700,15 +700,6 @@
     "leadShort": "Hasta 6 picks por partido: lo que más repite cada equipo, frente a su rival.",
     "kicker": "{{league}} · Temporada {{season}}",
     "kickerAll": "{{league}} · Todas las temporadas",
-    "hero": {
-      "hitLabel": "Se cumplieron",
-      "hitSub": "{{hits}} de {{total}} picks · liga {{league}}",
-      "highLabel": "Picks de fuerza alta",
-      "highSub": "{{edge}} pts sobre la liga",
-      "highTitle": "Fuerza alta: {{hits}} de {{total}} ({{pct}}) · liga {{league}} · {{edge}} pts",
-      "matchPickLabel": "Pick del partido",
-      "matchPickSub": "{{hits}} de {{total}} · liga {{league}}"
-    },
     "dayLabel": "Día",
     "nextTitle": "Jornada {{n}}",
     "nextTitleSeveral": "Jornadas {{list}} y {{last}}",

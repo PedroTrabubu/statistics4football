@@ -107,5 +107,6 @@
     "up": "Promotion",
     "po": "Promotion play-off"
   },
-  "seeHitRate": "See hit rate →"
+  "seeHitRate": "See hit rate →",
+  "hitRateOf": "Hit rate {{season}}: {{pct}} →"
 }

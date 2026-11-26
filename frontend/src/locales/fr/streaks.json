@@ -329,11 +329,5 @@
     "emptyPlayed": "Aucune série pour « {{query}} » dans les matchs joués cette saison.",
     "emptyTeams": "Aucune équipe ne correspond à « {{query}} »."
   },
-  "hero": {
-    "count": "Séries peu probables par hasard",
-    "squares": "{{min}} ou plus d’affilée",
-    "countTitle": "Chaque série : {{min}} matchs d’affilée ou plus avec la même chose.",
-    "cont": "Ont continué au match suivant",
-    "contSub": "Habituel dans le championnat : {{pct}}"
-  }
+  "followedLink": "Ont continué : {{pct}} →"
 }

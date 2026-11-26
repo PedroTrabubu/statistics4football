@@ -42,11 +42,6 @@
     "empty": "No settled selections yet on matches already played for this filter.",
     "modelShort": "Model",
     "marketShort": "Market",
-    "tile": {
-      "hitRate": "Hit rate",
-      "margin": "Margin over market",
-      "wonLost": "Won / lost"
-    },
     "note": {
       "highProbability": "Selections from 25/26 and 26/27, made before each match with a model that had not seen those seasons. <bold>What matters is the edge over the market</bold>, not the hit rate: always picking what the market sees as most likely is also right a lot, and loses money. They are all here, misses included."
     },
@@ -71,9 +66,6 @@
   },
   "leadShort": "At most one per match: the one the model sees as more likely than the market does.",
   "kicker": "{{league}} · {{period}}",
-  "hero": {
-    "marketSub": "The market expected {{pct}}"
-  },
   "next": {
     "legend": "Tick: what the market expected. Bar: the model’s probability.",
     "aria": "{{home}} v {{away}}. See the match page"

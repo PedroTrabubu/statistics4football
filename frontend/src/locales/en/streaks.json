@@ -322,11 +322,5 @@
     "emptyPlayed": "No streaks for “{{query}}” in the matches played this season.",
     "emptyTeams": "No team matches “{{query}}”."
   },
-  "hero": {
-    "count": "Streaks unlikely by chance",
-    "squares": "{{min}} or more in a row",
-    "countTitle": "Each streak: {{min}} or more matches in a row doing the same thing.",
-    "cont": "Carried on into the next match",
-    "contSub": "League’s usual rate: {{pct}}"
-  }
+  "followedLink": "Carried on: {{pct}} →"
 }

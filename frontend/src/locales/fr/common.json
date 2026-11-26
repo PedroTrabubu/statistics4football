@@ -107,5 +107,6 @@
     "up": "Montée",
     "po": "Barrages d’accession"
   },
-  "seeHitRate": "Voir le taux de réussite →"
+  "seeHitRate": "Voir le taux de réussite →",
+  "hitRateOf": "Réussite {{season}} : {{pct}} →"
 }

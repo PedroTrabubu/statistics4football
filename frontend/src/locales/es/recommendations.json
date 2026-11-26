@@ -43,11 +43,6 @@
     "empty": "Todavía no hay selecciones resueltas sobre partidos ya jugados para este filtro.",
     "modelShort": "Modelo",
     "marketShort": "Mercado",
-    "tile": {
-      "hitRate": "Acierto",
-      "margin": "Margen sobre mercado",
-      "wonLost": "Acertadas / falladas"
-    },
     "note": {
       "highProbability": "Selecciones de 25/26 y 26/27, hechas antes de cada partido con un modelo que no había visto esas temporadas. <bold>Lo que cuenta es el margen sobre el mercado</bold>, no el acierto: elegir siempre lo que el mercado da como más probable también acierta mucho, y pierde dinero. Están todas, también las falladas."
     },
@@ -72,9 +67,6 @@
   },
   "leadShort": "Como mucho una por partido: la que el modelo ve más probable que el mercado.",
   "kicker": "{{league}} · {{period}}",
-  "hero": {
-    "marketSub": "El mercado esperaba {{pct}}"
-  },
   "next": {
     "legend": "Raya: lo que esperaba el mercado. Barra: la probabilidad del modelo.",
     "aria": "{{home}} contra {{away}}. Ver la ficha"
