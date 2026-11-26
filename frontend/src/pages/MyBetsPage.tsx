@@ -1,6 +1,7 @@
 import { useMemo, useState, type ChangeEvent, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { PageHero } from "../components/PageHero";
+import { FilterBar, FilterGroup } from "../components/s4f/Filters";
 import { currentLocale, t } from "../i18n";
 import { formatFixed } from "../lib/format";
 import { MonthChart, ProfitEvolution } from "../components/mybets/BetsCharts";
@@ -385,22 +386,34 @@ export function MyBetsPage() {
   }, [heroBets]);
   const spotLabel = (d: string, key: string) => t("mybets:winloss.item", { dimension: dimensionLabel(d), group: groupLabel(key) });
 
+  // Los filtros de la barra común: hasta 5 opciones en botones; con más, desplegable (DESIGN.md, «Barra de filtros»).
   const filterRow = (
-    <div className="fb-r">
-      <span className="ctl-l">{t("mybets:filter.year")}</span>
-      <div className="dseg" role="group" aria-label={t("mybets:filter.year")}>
-        {allYears.map((y) => (
-          <button key={y} type="button" className={year === y ? "on" : undefined} aria-pressed={year === y} onClick={() => selectYear(y)}>
-            {t("mybets:filter.yearOption", { year: y })}
-          </button>
-        ))}
-        <button type="button" className={year === null ? "on" : undefined} aria-pressed={year === null} onClick={() => selectYear(null)}>
-          {t("mybets:filter.allYears")}
-        </button>
-      </div>
+    <>
+      <FilterGroup label={t("mybets:filter.year")}>
+        {allYears.length + 1 <= 5 ? (
+          <div className="dseg" role="group" aria-label={t("mybets:filter.year")}>
+            {allYears.map((y) => (
+              <button key={y} type="button" className={year === y ? "on" : undefined} aria-pressed={year === y} onClick={() => selectYear(y)}>
+                {t("mybets:filter.yearOption", { year: y })}
+              </button>
+            ))}
+            <button type="button" className={year === null ? "on" : undefined} aria-pressed={year === null} onClick={() => selectYear(null)}>
+              {t("mybets:filter.allYears")}
+            </button>
+          </div>
+        ) : (
+          <select className="fld" aria-label={t("mybets:filter.year")} value={year ?? ""} onChange={(e) => selectYear(e.target.value || null)}>
+            {allYears.map((y) => (
+              <option key={y} value={y}>
+                {t("mybets:filter.yearOption", { year: y })}
+              </option>
+            ))}
+            <option value="">{t("mybets:filter.allYears")}</option>
+          </select>
+        )}
+      </FilterGroup>
       {books.length > 1 && (
-        <>
-          <span className="ctl-l">{t("mybets:filter.book")}</span>
+        <FilterGroup label={t("mybets:filter.book")}>
           <div className="dseg" role="group" aria-label={t("mybets:filter.book")}>
             <button type="button" className={!book ? "on" : undefined} aria-pressed={!book} onClick={() => setBook("")}>
               {t("mybets:filter.allBooks")}
@@ -411,25 +424,37 @@ export function MyBetsPage() {
               </button>
             ))}
           </div>
-        </>
+        </FilterGroup>
       )}
-      <span className="ctl-l">{t("mybets:filter.sport")}</span>
-      <div className="dseg" role="group" aria-label={t("mybets:filter.sport")}>
-        <button type="button" className={!sport ? "on" : undefined} aria-pressed={!sport} onClick={() => setSport("")}>
-          {t("mybets:filter.allSports")}
-        </button>
-        {sports.map((s) => (
-          <button key={s} type="button" className={sport === s ? "on" : undefined} aria-pressed={sport === s} onClick={() => setSport(s)}>
-            {groupLabel(s)}
-          </button>
-        ))}
-      </div>
+      <FilterGroup label={t("mybets:filter.sport")}>
+        {sports.length + 1 <= 5 ? (
+          <div className="dseg" role="group" aria-label={t("mybets:filter.sport")}>
+            <button type="button" className={!sport ? "on" : undefined} aria-pressed={!sport} onClick={() => setSport("")}>
+              {t("mybets:filter.allSports")}
+            </button>
+            {sports.map((s) => (
+              <button key={s} type="button" className={sport === s ? "on" : undefined} aria-pressed={sport === s} onClick={() => setSport(s)}>
+                {groupLabel(s)}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <select className="fld" aria-label={t("mybets:filter.sport")} value={sport} onChange={(e) => setSport(e.target.value)}>
+            <option value="">{t("mybets:filter.allSports")}</option>
+            {sports.map((s) => (
+              <option key={s} value={s}>
+                {groupLabel(s)}
+              </option>
+            ))}
+          </select>
+        )}
+      </FilterGroup>
       {month && (
         <button className="mchip" type="button" aria-label={t("mybets:filter.clearMonth")} onClick={() => setMonth(null)}>
           {t("mybets:filter.month", { month: monthLabel(month) })} <span aria-hidden="true">✕</span>
         </button>
       )}
-    </div>
+    </>
   );
 
   return (
@@ -613,7 +638,7 @@ export function MyBetsPage() {
           )}
           {settled.length === 0 ? (
             <>
-              <div className="fb">{filterRow}</div>
+              <FilterBar>{filterRow}</FilterBar>
               <p className="pm-empty" style={{ marginTop: 18 }}>
                 {t("mybets:filter.noSettled")}
               </p>
@@ -1028,17 +1053,32 @@ function Analysis({
 
   return (
     <>
-      <div className="fb">
+      {/* Barra común: año, casa, deporte y el mes elegido; las 11 secciones no caben al lado: «Ir a», a la derecha. */}
+      <FilterBar>
         {filters}
-        <nav className="sn" aria-label={t("mybets:sections.label")}>
-          {sections.map(([id, label], i) => (
-            <a key={id} href={`#${id}`}>
-              <i>{String(i + 1).padStart(2, "0")}</i>
-              {label}
-            </a>
-          ))}
-        </nav>
-      </div>
+        <span className="fbx-end">
+          <FilterGroup label={t("mybets:sections.goTo")}>
+            <select
+              className="fld"
+              aria-label={t("mybets:sections.label")}
+              value=""
+              onChange={(e) => {
+                const id = e.target.value;
+                if (!id) return;
+                document.getElementById(id)?.scrollIntoView({ block: "start" });
+                window.history.replaceState(null, "", `#${id}`);
+              }}
+            >
+              <option value="">{t("mybets:sections.choose")}</option>
+              {sections.map(([id, label], i) => (
+                <option key={id} value={id}>
+                  {`${String(i + 1).padStart(2, "0")} ${label}`}
+                </option>
+              ))}
+            </select>
+          </FilterGroup>
+        </span>
+      </FilterBar>
 
       <div className="hd">
         <Headline s={s} period={period} />

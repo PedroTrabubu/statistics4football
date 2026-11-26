@@ -192,7 +192,9 @@
     "teamsShort": "Equipos",
     "bets": "Apuestas importadas",
     "betsShort": "Apuestas",
-    "more": "Más detalle"
+    "more": "Más detalle",
+    "goTo": "Ir a",
+    "choose": "Elige una sección"
   },
   "fewBets_one": "Solo hay {{count}} apuesta resuelta: con tan pocas, los porcentajes cambian mucho con cada apuesta. Tómalos como orientativos.",
   "fewBets_many": "Solo hay {{count}} apuestas resueltas: con tan pocas, los porcentajes cambian mucho con cada apuesta. Tómalos como orientativos.",

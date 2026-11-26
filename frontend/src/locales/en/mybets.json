@@ -174,7 +174,9 @@
     "teamsShort": "Teams",
     "bets": "Imported bets",
     "betsShort": "Bets",
-    "more": "More detail"
+    "more": "More detail",
+    "goTo": "Go to",
+    "choose": "Choose a section"
   },
   "fewBets_one": "There's only {{count}} settled bet: with so few, the percentages change a lot with each bet. Treat them as a rough guide.",
   "fewBets_other": "There are only {{count}} settled bets: with so few, the percentages change a lot with each bet. Treat them as a rough guide.",

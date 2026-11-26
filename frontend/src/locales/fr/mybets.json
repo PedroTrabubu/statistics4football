@@ -192,7 +192,9 @@
     "teamsShort": "Équipes",
     "bets": "Paris importés",
     "betsShort": "Paris",
-    "more": "Plus de détails"
+    "more": "Plus de détails",
+    "goTo": "Aller à",
+    "choose": "Choisir une section"
   },
   "fewBets_one": "Il n'y a que {{count}} pari réglé : avec si peu, les pourcentages varient beaucoup à chaque pari. Prenez-les comme une simple indication.",
   "fewBets_many": "Il n'y a que {{count}} paris réglés : avec si peu, les pourcentages varient beaucoup à chaque pari. Prenez-les comme une simple indication.",

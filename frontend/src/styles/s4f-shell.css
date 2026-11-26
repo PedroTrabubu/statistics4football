@@ -172,3 +172,6 @@
 .s4f.s4f .lrow .tg > i{width:14px;height:14px}
 .s4f.s4f .lrow .tg.on > i::after{left:3.5px;top:0;width:4px;height:8px}
 .s4f.s4f .lrow .hl{font-size:12.5px}
+/* Mi seguimiento en la barra común: «Ir a» a la derecha y el mes elegido, con borde en vez de bloque negro. */
+.s4f .fbx-end{margin-left:auto}
+.s4f.s4f .fbx .mchip{min-height:28px;padding:0 8px;background:none;border:1px solid var(--line);color:var(--ink);font-size:12.5px;font-weight:600}
