@@ -3,6 +3,7 @@
   "no": "No",
   "listAnd": " y ",
   "range": "{{from}} a {{to}}",
+  "yesterday": "Ayer",
   "today": "Hoy",
   "tomorrow": "Mañana",
   "matchday": "Jornada {{n}}",

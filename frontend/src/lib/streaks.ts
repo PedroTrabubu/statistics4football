@@ -307,7 +307,7 @@ export function upcomingDays(now = new Date()): string[] {
   });
 }
 
-/** Rotulo de la pestaña `index` de upcomingDays: "Hoy", "Mañana" y luego el
+/** Rotulo de la pestaña `index` de upcomingDays (0 = hoy, -1 = ayer): "Ayer", "Hoy", "Mañana" y luego el
  * dia de la semana ("Sáb"), con la fecha ("24 oct"). */
 export function dayLabel(key: string, index: number): { name: string; date: string } {
   const [y, m, d] = key.split("-").map(Number);
@@ -316,13 +316,21 @@ export function dayLabel(key: string, index: number): { name: string; date: stri
   const weekday = date.toLocaleDateString(locale, { weekday: "short" }).replace(".", "");
   return {
     name:
-      index === 0
-        ? t("common:today")
-        : index === 1
-          ? t("common:tomorrow")
-          : weekday.charAt(0).toLocaleUpperCase(locale) + weekday.slice(1),
+      index === -1
+        ? t("common:yesterday")
+        : index === 0
+          ? t("common:today")
+          : index === 1
+            ? t("common:tomorrow")
+            : weekday.charAt(0).toLocaleUpperCase(locale) + weekday.slice(1),
     date: date.toLocaleDateString(locale, { day: "numeric", month: "short" }),
   };
+}
+
+/** El número del día y el mes abreviado ("1", "dic") de una clave "2026-12-01". */
+export function dayParts(key: string): { day: number; month: string } {
+  const [y, m, d] = key.split("-").map(Number);
+  return { day: d, month: new Date(y, m - 1, d).toLocaleDateString(currentLocale(), { month: "short" }).replace(".", "") };
 }
 
 /** Frecuencia de cada tipo en la liga, por campo (con cache). */

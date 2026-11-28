@@ -144,6 +144,23 @@
 .s4f.s4f .fbx .dseg button .num{font-size:11.5px;font-weight:600;color:var(--muted);opacity:1}
 .s4f.s4f .fbx .dseg button.on .num{color:inherit;opacity:.7}
 .s4f.s4f .fbx select.fld{min-height:32px;padding:0 8px;font-size:13px}
+/* Día (Filters DayFilter): tira de pestañas como la fila de ligas, sin cajas ni nombre delante. Cada día en negrita
+   con su número en gris; el elegido con la raya de la liga; días sin nada en gris claro; «Todos»/«Jornada» aparte
+   tras un filete. Si no cabe, se desliza de lado y difumina el borde por donde hay más. */
+.s4f .dtab{display:flex;align-items:stretch;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.s4f .dtab::-webkit-scrollbar{display:none}
+.s4f .dtab-b{flex:none;height:32px;padding:0 8px;background:none;border:0;border-bottom:2px solid transparent;color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;line-height:30px;white-space:nowrap;cursor:pointer}
+.s4f .dtab-d{margin-left:5px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.s4f .dtab-d small{font-size:inherit}
+.s4f .dtab-b:hover{border-bottom-color:var(--line)}
+.s4f .dtab-b.on{border-bottom-color:var(--ink)}
+.s4f .dtab-b.on .dtab-d{color:var(--ink)}
+.s4f .dtab-b.off{color:var(--muted);opacity:.45;cursor:default}
+.s4f .dtab-b.off:hover{border-bottom-color:transparent}
+.s4f .dtab-sep{flex:none;align-self:center;width:1px;height:16px;margin:0 6px;background:var(--line)}
+.s4f .dtab[data-fr]{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent)}
+.s4f .dtab[data-fl]{-webkit-mask-image:linear-gradient(to right,transparent,#000 32px);mask-image:linear-gradient(to right,transparent,#000 32px)}
+.s4f .dtab[data-fl][data-fr]{-webkit-mask-image:linear-gradient(to right,transparent,#000 32px,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,transparent,#000 32px,#000 calc(100% - 32px),transparent)}
 /* El buscador cuenta con 170 px al repartir la fila (si no, salta a otra línea) y crece hasta 240 a la derecha. */
 .s4f.s4f .fbx .srch{flex:1 1 170px;min-width:0;max-width:240px;min-height:32px;margin-left:auto;font-size:13px}
 .s4f.s4f .fbx .jbtn{min-height:32px}
@@ -246,6 +263,14 @@
 .s4f.s4f .fbx .stp{flex:none;min-height:44px;min-width:40px}
 .s4f.s4f .fbx .pt-step{flex:none}
 .s4f .fbx-end{flex:1 1 100%;margin-left:0}
+/* Día a todo lo ancho, en dos líneas (nombre en versalitas, número grande) y con botones de 48 px para el dedo. */
+.s4f.s4f .fbx .dtab{flex:1 1 100%}
+.s4f .dtab-b{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:auto;min-height:48px;min-width:48px;padding:0 9px;line-height:1.05}
+.s4f .dtab-n{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.s4f .dtab-d{margin:0;font-size:17px;font-weight:700;color:var(--ink)}
+.s4f .dtab-d small{font-size:11px;font-weight:600;color:var(--muted)}
+.s4f .dtab-b.on .dtab-n{color:var(--ink)}
+.s4f .dtab-all{font-size:13px}
 .s4f .lrow{gap:6px 14px}
 /* Barra plegada (FilterBar con dos filtros o más): una línea con lo elegido y «Filtros», que abre los filtros
    debajo. La jornada, las pestañas y el buscador siguen a la vista. */

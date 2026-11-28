@@ -4,6 +4,7 @@ import {
   ALL_CATEGORIES,
   activeStreaks,
   dayLabel,
+  dayParts,
   matchesChip,
   selectStreaks,
   studyEvents,
@@ -171,5 +172,10 @@ describe("pestañas de días", () => {
     expect(dayLabel(days[0], 0)).toEqual({ name: "Hoy", date: "22 oct" });
     expect(dayLabel(days[1], 1).name).toBe("Mañana");
     expect(dayLabel(days[2], 2)).toEqual({ name: "Sáb", date: "24 oct" });
+  });
+
+  it("ayer (índice -1) y el número y el mes de cada día", () => {
+    expect(dayLabel("2026-10-21", -1)).toEqual({ name: "Ayer", date: "21 oct" });
+    expect(dayParts("2026-12-01")).toEqual({ day: 1, month: "dic" });
   });
 });

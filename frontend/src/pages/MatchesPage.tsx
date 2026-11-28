@@ -75,14 +75,19 @@ export function MatchesPage() {
     <LeagueSwitch leagues={leagues} value={leagueCode} onChange={changeLeague} allowAll aside={aside} />
   );
 
-  // Día: «Todos» (por jornada) o uno de los próximos días (?day=2026-11-22).
-  // Sin ?day=, hoy si hay partidos (de las ligas que se ven); si no, todos.
-  // «Todos» elegido a mano va en la URL (?day=all).
-  const days = useMemo(() => upcomingDays(), []);
+  // Día: «Jornada» (todos, por jornada), ayer o uno de los próximos días (?day=2026-11-22).
+  // Sin ?day=, hoy si hay partidos (de las ligas que se ven); si no, la jornada.
+  // «Jornada» elegida a mano va en la URL (?day=all).
+  const upcoming = useMemo(() => upcomingDays(), []);
+  // Ayer delante de hoy, para ver sus resultados.
+  const days = useMemo(() => {
+    const [y, m, d] = upcoming[0].split("-").map(Number);
+    return [dayKey(new Date(y, m - 1, d - 1)), ...upcoming];
+  }, [upcoming]);
   const dayParam = searchParams.get(QUERY.day);
   const shown = useMemo(() => (leagues ? (league ? [league] : leagueCode === null ? orderLeagues(leagues) : []) : null), [leagues, league, leagueCode]);
   const week = useWeek(shown, days);
-  const today = days[0];
+  const today = upcoming[0];
   const todayHasMatches = !week.loading && (week.data ?? []).some((m) => dayOf(m) === today);
   const day = dayParam === ALL_PARAM ? null : dayParam && days.includes(dayParam) ? dayParam : todayHasMatches ? today : null;
   // Mientras no se sabe si hoy hay partidos, ni los de hoy ni la jornada.
@@ -115,7 +120,7 @@ export function MatchesPage() {
   );
 }
 
-/** Los partidos de hoy y los días siguientes de cada liga, jugados o no (una petición por liga). */
+/** Los partidos de ayer, hoy y los días siguientes de cada liga, jugados o no (una petición por liga). */
 function useWeek(leagues: League[] | null, days: string[]): WeekState {
   const ids = leagues?.map((l) => l.id).join(",") ?? "";
   const week = useApi(() => {
@@ -130,7 +135,7 @@ function useWeek(leagues: League[] | null, days: string[]): WeekState {
 
 const dayOf = (m: Match) => dayKey(parseApiDate(m.date));
 
-/** Día: «Todos» (cada liga por jornada) y los próximos días con cuántos partidos tiene cada uno. */
+/** Día: «Jornada» (cada liga por jornada), ayer y los próximos días con cuántos partidos tiene cada uno. */
 function DayBar({
   days,
   week,
@@ -153,7 +158,9 @@ function DayBar({
       onChange={onChange}
       counts={week.data ? perDay : null}
       countLabel={(n) => t("matches:groups.count", { count: n })}
+      allLabel={t("matches:day.allLabel")}
       allTitle={t("matches:day.allSub")}
+      past={1}
     />
   );
 }

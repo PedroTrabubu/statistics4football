@@ -1,6 +1,6 @@
-import { Children, Fragment, cloneElement, isValidElement, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Children, Fragment, cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { dayLabel } from "../../lib/streaks";
+import { dayLabel, dayParts } from "../../lib/streaks";
 
 /** Barra de filtros común (frontend/DESIGN.md «Barra de filtros»): una fila,
  * fija bajo la barra de arriba, con controles de 32 px y cada filtro con su
@@ -99,9 +99,11 @@ export function FilterGroup({ label, children }: { label: string; children: Reac
   );
 }
 
-/** Día en una línea: «Todos» y los próximos días (Hoy, Mañana, Sáb…). La
- * fecha y cuántos hay, al pasar el ratón; un día sin nada, en gris y sin
- * pulsar. `value` null = todos; `counts` null mientras carga. */
+/** Día: una tira de pestañas como la fila de ligas (DESIGN.md «Día»). «Todos» (o «Jornada» en Partidos) aparte,
+ * tras un filete, y cada día con su nombre y su número («Hoy 28», «Mar 1 dic»); el elegido con la raya de la liga.
+ * La fecha y cuántos hay, al pasar el ratón; un día sin nada, en gris y sin pulsar. Sin nombre delante (con la fecha
+ * se entiende) y fuera del pliegue de la barra en móvil: ahí va en dos líneas y se desliza, con el elegido en el
+ * centro. `value` null = todos; `counts` null mientras carga. */
 export function DayFilter({
   days,
   value,
@@ -109,6 +111,8 @@ export function DayFilter({
   counts,
   countLabel,
   allTitle,
+  allLabel,
+  past = 0,
   isOff,
 }: {
   days: string[];
@@ -120,37 +124,73 @@ export function DayFilter({
   countLabel: (n: number) => string;
   /** Título de «Todos» (cuántos hay en total). */
   allTitle?: string;
+  /** El nombre de «Todos» si es otra cosa («Jornada» en Partidos). */
+  allLabel?: string;
+  /** Cuántos de `days` son anteriores a hoy («Ayer» en Partidos). */
+  past?: number;
   /** Qué días van en gris; de partida, los que no tienen nada. */
   isOff?: (day: string) => boolean;
 }) {
   const { t } = useTranslation();
+  const strip = useRef<HTMLDivElement>(null);
+
+  // Si no cabe, el elegido se centra (como la liga en su fila) y el borde se difumina por donde hay más días.
+  useEffect(() => {
+    const g = strip.current;
+    if (!g) return;
+    const on = g.querySelector<HTMLElement>(".dtab-b.on");
+    if (on && g.scrollWidth > g.clientWidth) {
+      g.scrollLeft += on.getBoundingClientRect().left - g.getBoundingClientRect().left - (g.clientWidth - on.offsetWidth) / 2;
+    }
+    markEdges(g);
+  }, [value, days, counts]);
+  useEffect(() => {
+    const g = strip.current;
+    if (!g) return;
+    const update = () => markEdges(g);
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
   return (
-    <FilterGroup label={t("common:dayTabs.label")}>
-      <div className="dseg" role="group" aria-label={t("common:dayTabs.label")}>
-        <button type="button" className={value === null ? "on" : undefined} aria-pressed={value === null} title={allTitle} onClick={() => onChange(null)}>
-          {t("common:dayTabs.all")}
-        </button>
-        {days.map((key, i) => {
-          const label = dayLabel(key, i);
-          const n = counts?.[key] ?? 0;
-          const off = isOff ? isOff(key) : counts !== null && n === 0;
-          return (
-            <button
-              key={key}
-              type="button"
-              className={value === key ? "on" : off ? "off" : undefined}
-              aria-pressed={value === key}
-              aria-disabled={off}
-              title={`${label.date} · ${off ? t("common:dayTabs.noMatches") : countLabel(n)}`}
-              onClick={() => !off && onChange(key)}
-            >
-              {label.name}
-            </button>
-          );
-        })}
-      </div>
-    </FilterGroup>
+    <div ref={strip} className="dtab" role="group" aria-label={t("common:dayTabs.label")} onScroll={(e) => markEdges(e.currentTarget)}>
+      <button type="button" className={`dtab-b dtab-all${value === null ? " on" : ""}`} aria-pressed={value === null} title={allTitle} onClick={() => onChange(null)}>
+        {allLabel ?? t("common:dayTabs.all")}
+      </button>
+      <span className="dtab-sep" aria-hidden="true" />
+      {days.map((key, i) => {
+        const label = dayLabel(key, i - past);
+        const { day, month } = dayParts(key);
+        // El mes solo donde cambia («Mar 1 dic»).
+        const newMonth = i > 0 && key.slice(0, 7) !== days[i - 1].slice(0, 7);
+        const n = counts?.[key] ?? 0;
+        const off = isOff ? isOff(key) : counts !== null && n === 0;
+        return (
+          <button
+            key={key}
+            type="button"
+            className={`dtab-b${value === key ? " on" : off ? " off" : ""}`}
+            aria-pressed={value === key}
+            aria-disabled={off}
+            title={`${label.date} · ${off ? t("common:dayTabs.noMatches") : countLabel(n)}`}
+            onClick={() => !off && onChange(key)}
+          >
+            <span className="dtab-n">{label.name}</span>
+            <span className="dtab-d">
+              {day}
+              {newMonth && <small> {month}</small>}
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
+}
+
+/** Marca por qué lado de la tira quedan días sin ver (el CSS difumina ese borde). */
+function markEdges(g: HTMLElement) {
+  g.toggleAttribute("data-fl", g.scrollLeft > 1);
+  g.toggleAttribute("data-fr", g.scrollLeft + g.clientWidth < g.scrollWidth - 1);
 }
 
 /** La fila de la lista (nivel 3, debajo de la barra): texto pequeño en gris,

@@ -549,6 +549,7 @@
     "count_other": "{{count}} matches"
   },
   "day": {
+    "allLabel": "Matchday",
     "allSub": "by matchday"
   }
 }

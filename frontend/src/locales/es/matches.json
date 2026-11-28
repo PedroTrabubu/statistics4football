@@ -576,6 +576,7 @@
     "count_other": "{{count}} partidos"
   },
   "day": {
+    "allLabel": "Jornada",
     "allSub": "por jornada"
   }
 }
