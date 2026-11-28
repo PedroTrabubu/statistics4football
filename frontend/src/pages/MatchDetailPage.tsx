@@ -480,21 +480,26 @@ export function MatchDetailPage() {
             </a>
           ))}
         </span>
-        <button
-          className="snav-close"
-          type="button"
-          onClick={() => setOpen(anyOpen ? [KEEP_OPEN] : sections.map((s) => s.id))}
-        >
-          {anyOpen ? t("matches:detail.collapseAll") : t("matches:detail.expandAll")}
-        </button>
       </nav>
 
       {groups.map((g) => {
         const list = sections.filter((s) => s.group === g.key);
         if (list.length === 0) return null;
+        // Desplegar/plegar todas va en el título del primer grupo, encima de las secciones (no en el menú fijo).
+        const first = groups.find((x) => sections.some((s) => s.group === x.key)) === g;
         return (
           <Fragment key={g.key}>
-            <p className="fold-group">{g.label}</p>
+            <p className="fold-group">
+              {g.label}
+              {first && (
+                <button className="tlink fold-all" type="button" aria-expanded={anyOpen} onClick={() => setOpen(anyOpen ? [KEEP_OPEN] : sections.map((s) => s.id))}>
+                  {anyOpen ? t("matches:detail.collapseAll") : t("matches:detail.expandAll")}
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d={anyOpen ? "m6 15 6-6 6 6" : "m6 9 6 6 6-6"} />
+                  </svg>
+                </button>
+              )}
+            </p>
             {list.map((s) => (
               <Fragment key={s.id}>
                 <span className="anc" id={s.id} aria-hidden="true" />
