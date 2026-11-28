@@ -49,15 +49,16 @@
 .s4f.s4f .pt-team .pt-c3{flex:1 1 100%}
 .s4f.s4f .pt-team .pt-c4{position:absolute;top:18px;right:0}
 /* Cada partido en dos líneas: el cuadrito, la fecha, la cifra y Sí/No arriba; los equipos con el marcador debajo,
-   para que quepan los nombres. */
-.s4f.s4f .pt-col :is(.mrow,.mrow-c){grid-template-columns:12px minmax(0,1fr) 44px minmax(0,1fr) auto auto;row-gap:2px;padding:6px 8px}
+   para que quepan los nombres. La cifra y el Sí/No van en las columnas de los equipos, a la derecha: con columnas
+   propias, la de tarjetas de Árbitros (con sus cuadritos) estrechaba los nombres y los cortaba («Barcel…»). */
+.s4f.s4f .pt-col :is(.mrow,.mrow-c){grid-template-columns:12px minmax(0,1fr) 44px minmax(0,1fr);row-gap:2px;padding:6px 8px}
 .s4f.s4f .pt-col :is(.mrow,.mrow-c) > .sq{grid-row:1;grid-column:1}
 .s4f.s4f .pt-col :is(.mrow,.mrow-c) > .pt-date{grid-row:1;grid-column:2 / span 3}
 .s4f.s4f .pt-col :is(.mrow,.mrow-c) > .pt-mh{grid-row:2;grid-column:1 / span 2}
 .s4f.s4f .pt-col :is(.mrow,.mrow-c) > .pt-score{grid-row:2;grid-column:3;justify-self:center}
-.s4f.s4f .pt-col :is(.mrow,.mrow-c) > .pt-ma{grid-row:2;grid-column:4 / -1}
-.s4f.s4f .pt-col :is(.mrow,.mrow-c) > .cc{grid-row:1;grid-column:5}
-.s4f.s4f .pt-col :is(.mrow,.mrow-c) > .yn{grid-row:1;grid-column:6}
+.s4f.s4f .pt-col :is(.mrow,.mrow-c) > .pt-ma{grid-row:2;grid-column:4}
+.s4f.s4f .pt-col :is(.mrow,.mrow-c) > .cc{grid-row:1;grid-column:3 / -1;justify-self:end;margin-right:30px}
+.s4f.s4f .pt-col :is(.mrow,.mrow-c) > .yn{grid-row:1;grid-column:4;justify-self:end}
 }
 @media (max-width:599px){
 /* Picks: la fuerza, debajo del texto del pick (a la derecha le quitaba 100 px y partía la frase en dos líneas). */
