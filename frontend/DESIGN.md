@@ -202,8 +202,9 @@ no cabe (dos equipos en una línea, columnas estrechas), el **corto** de siempre
 el corto, con `components/s4f/TeamLabel`.
 
 ### Móvil (≤ 599 px) y tablet (≤ 899 px)
-- Móvil y tablet: barra limpia, el logo a la izquierda y la hamburguesa a la derecha; el menú, a pantalla completa,
-  con el idioma (ES · EN · FR) y el tema (Sistema · Claro · Oscuro) a la vista al pie. En escritorio siguen arriba.
+- Móvil y tablet: barra limpia, el logo a la izquierda y la hamburguesa a la derecha; el menú, a pantalla completa.
+  El idioma y el tema, sin protagonismo: los mismos botones pequeños de la barra de escritorio, en gris, a la derecha
+  de Glosario al pie del menú (su menú se abre hacia arriba). En escritorio siguen arriba.
 - **Ningún scroll lateral a ningún ancho** (comprobado de 360 a 1280 px en todas las páginas): lo que depende del
   sitio va por el ancho de su caja, no de la pantalla (también vale para un portátil con el menú abierto): las
   tablas de Clasificación, Aciertos y Mi seguimiento se deslizan dentro de su caja; las tarjetas de Alta y de
