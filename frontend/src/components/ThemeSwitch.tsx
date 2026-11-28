@@ -10,35 +10,12 @@ const OPTIONS: { value: ThemePreference; Icon: typeof IconSun }[] = [
 ];
 
 /** Selector de tema de la barra superior: un botón con el icono de la opción
- * elegida que abre un menú (Sistema / Claro / Oscuro). `inline`: las tres a la
- * vista (en el menú del móvil y la tablet). */
-export function ThemeSwitch({ inline = false }: { inline?: boolean }) {
+ * elegida que abre un menú (Sistema / Claro / Oscuro). */
+export function ThemeSwitch() {
   const { t } = useTranslation();
   const { preference, setPreference } = useTheme();
   const current = OPTIONS.find((option) => option.value === preference) ?? OPTIONS[0];
   const label = t("common:theme.button", { theme: t(`common:theme.option.${current.value}`) });
-
-  if (inline) {
-    return (
-      <div className="sh-pref">
-        <span className="sh-pref-l">{t("common:theme.label")}</span>
-        <div className="dseg" role="group" aria-label={t("common:theme.menu")}>
-          {OPTIONS.map(({ value, Icon }) => (
-            <button
-              key={value}
-              type="button"
-              className={value === current.value ? "on" : undefined}
-              aria-pressed={value === current.value}
-              onClick={() => setPreference(value)}
-            >
-              <Icon width={16} height={16} aria-hidden="true" />
-              {t(`common:theme.option.${value}`)}
-            </button>
-          ))}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <HeaderMenu

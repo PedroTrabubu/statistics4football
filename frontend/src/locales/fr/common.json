@@ -22,13 +22,11 @@
       "system": "Système",
       "light": "Clair",
       "dark": "Sombre"
-    },
-    "label": "Thème"
+    }
   },
   "language": {
     "button": "Langue : {{language}}",
-    "menu": "Langue du site",
-    "label": "Langue"
+    "menu": "Langue du site"
   },
   "sample": {
     "low": "Échantillon réduit",

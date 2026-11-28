@@ -9,34 +9,10 @@ const NAMES: Record<Language, string> = { es: "Español", en: "English", fr: "Fr
 
 /** Selector de idioma de la barra superior (ES / EN / FR): botón cuadrado con
  * globo y el código, que abre el menú de idiomas. Cambia el idioma sin
- * recargar y lo guarda en este navegador. `inline`: los tres a la vista, con
- * su nombre (en el menú del móvil y la tablet). */
-export function LanguageSwitch({ inline = false }: { inline?: boolean }) {
+ * recargar y lo guarda en este navegador. */
+export function LanguageSwitch() {
   const { t } = useTranslation();
   const language = currentLanguage();
-
-  if (inline) {
-    return (
-      <div className="sh-pref">
-        <span className="sh-pref-l">{t("common:language.label")}</span>
-        <div className="dseg" role="group" aria-label={t("common:language.menu")}>
-          {LANGUAGES.map((value) => (
-            <button
-              key={value}
-              type="button"
-              lang={value}
-              className={value === language ? "on" : undefined}
-              aria-pressed={value === language}
-              aria-label={NAMES[value]}
-              onClick={() => void chooseLanguage(value)}
-            >
-              {value.toUpperCase()}
-            </button>
-          ))}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <HeaderMenu

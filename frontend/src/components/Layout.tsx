@@ -257,6 +257,11 @@ export function Layout() {
               <IconBook width={16} height={16} aria-hidden="true" />
               <span className="sh-tx">{t("nav:glossary")}</span>
             </NavLink>
+            {/* Idioma y tema: en móvil y tablet aquí, pequeños, a la derecha de Glosario (en escritorio, arriba). */}
+            <div className="s4f-switches sh-foot-sw">
+              <LanguageSwitch />
+              <ThemeSwitch />
+            </div>
             <button
               type="button"
               className="sh-tg"
@@ -267,11 +272,6 @@ export function Layout() {
             >
               {collapsed ? <IconChevronsRight aria-hidden="true" /> : <IconChevronsLeft aria-hidden="true" />}
             </button>
-          </div>
-          {/* Solo en el menú del móvil y la tablet (en escritorio están en la barra de arriba). */}
-          <div className="sh-prefs">
-            <LanguageSwitch inline />
-            <ThemeSwitch inline />
           </div>
         </aside>
         <button
