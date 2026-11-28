@@ -162,9 +162,13 @@ Hechas: Rachas y Picks probables; el resto, pendiente de pasar a estas piezas.
 - **Barra = lo que cambia los datos**, en **una fila**, fija bajo la barra de arriba, a 20 px del título: controles de
   **32 px** (44 en móvil), línea gris debajo. Orden fijo: la jornada (‹ › con su menú) · los filtros · al final a la
   derecha el **buscador corto** (crece hasta 240 px; reparte con 170 para no saltar de línea).
-- Cada filtro con su **nombre en versalitas** (DÍA, FUERZA, MERCADO, LÍNEA, PARTIDOS). Botones de una sola línea; el
-  número, pequeño y gris tras el texto («Alta 22»). **Día**: Todos · Hoy · Mañana · Sáb…, la fecha y cuántos hay al pasar
-  el ratón, sin nada en gris. **Hasta 5 opciones cortas, botones; con más o si no caben, desplegable** con su número
+- Cada filtro con su **nombre en versalitas** (FUERZA, MERCADO, LÍNEA, PARTIDOS). Botones de una sola línea; el
+  número, pequeño y gris tras el texto («Alta 22»). **Día** (2026-11-28, mirando FotMob, Sofascore, BBC, ESPN, BeSoccer y
+  OneFootball): **tira de pestañas como la fila de ligas**, sin cajas ni nombre delante (con la fecha se entiende):
+  «Todos» (o «Jornada» en Partidos) aparte tras un filete · «**Hoy** 28 · **Mañana** 29 · **Lun** 30 · **Mar** 1 dic…»
+  (día en negrita, número en gris, el mes solo donde cambia); el elegido con la raya de 2 px de la liga; sin nada, gris
+  claro y sin pulsar; cuántos hay, al pasar el ratón. Si no cabe, se desliza con el elegido centrado y el borde
+  difuminado por donde hay más. **Hasta 5 opciones cortas, botones; con más o si no caben, desplegable** con su número
   («Todas (58)»).
 - **Fila de la lista = cómo se ven**, justo debajo y sin fijar: texto de 12,5 px en gris, **sin cajas**. Cuántos hay y
   el **orden con sus opciones a la vista** («58 rachas · ordenadas por **más raras** · más largas»; el elegido en tinta y
@@ -214,8 +218,9 @@ el corto, con `components/s4f/TeamLabel`.
   ligas en una sola línea que se desliza (la elegida, a la vista) con la temporada al final de esa línea.
 - Barra de filtros sin fijar y **plegada** si tiene dos filtros o más: una línea con lo elegido («OPCIÓN Sí ·
   PARTIDOS Temporada») y el botón «Filtros», que abre cada filtro en su fila (etiqueta alineada, controles de
-  44 px). La jornada, las pestañas y el buscador siguen a la vista. Día, las pestañas y los índices de sección se
-  deslizan de lado.
+  44 px). La jornada, el día, las pestañas y el buscador siguen a la vista (el día no cuenta para plegar). El día va a
+  todo lo ancho en **dos líneas** (HOY en versalitas / 28 grande, botones de 48 px). Día, las pestañas y los índices de
+  sección se deslizan de lado.
 - Fila de la lista **plegada**: a la vista, cuántos y el orden; la leyenda, la vista, las acciones y el enlace a
   Aciertos, dentro de «Más ▾» (si son dos cosas o más). Nada se quita: solo se pliega.
 - Nada ensancha la página: las tablas anchas (Clasificación, Aciertos, Mi seguimiento) se deslizan dentro de su caja
@@ -250,8 +255,8 @@ Colores de zona (excepción al verde/rojo): Champions `--ucl`, Europa League `--
 
 ### Secciones plegables (Ficha)
 Fila de 62 px: número (12 px gris) · título estrecho 26 px · su dato en una línea · chevron. Abierta: **sin fondo**,
-línea fina de tinta debajo. Barra 01–09 fija arriba, siempre visible, con un único «Desplegar todas / Plegar todas»;
-el enlace activo/hover se subraya. Al saltar a una sección, el título queda bajo la barra fija (margen de scroll).
+línea fina de tinta debajo. Barra 01–09 fija arriba, siempre visible, solo con los enlaces; «Desplegar todas / Plegar
+todas» va a la derecha del título del primer grupo (fuera de la barra fija); el enlace activo/hover se subraya. Al saltar a una sección, el título queda bajo la barra fija (margen de scroll).
 
 ### Animaciones (recuperar)
 Barra que crece (`scaleX` 0→1, .6 s), córner que crece, conteo del %, cuadritos que aparecen (`pop` .35 s).
@@ -275,8 +280,8 @@ enlace a Aciertos con esa liga y temporada; sale de `/hit-rate/slice`, `result_1
 Se abre en **«Todas»** (sin ?league=; no cambia la liga elegida en el resto de la web): DÍA arriba (sin fijar), la
 leyenda una vez, un bloque por liga con su logo, nombre, temporada y su barra fija de la jornada (lo jugado a la
 derecha de la barra, sin el acierto) y el pie del modelo una vez al final. DÍA (de partida, **hoy** si hay partidos de
-las ligas que se ven; si no, «Todos»; «Todos» elegido a mano va en la URL, ?day=all): «Todos» (por jornada) y hoy y los
-6 días siguientes con cuántos partidos tienen; un día enseña sus partidos de cada liga, jugados o no. La jornada de
+las ligas que se ven; si no, «Jornada»; elegida a mano va en la URL, ?day=all): «Jornada» (por jornada), **ayer** (sus
+resultados), hoy y los 6 días siguientes con cuántos partidos tienen; un día enseña sus partidos de cada liga, jugados o no. La jornada de
 partida es la próxima con partidos pendientes. En cada lista, primero **«Por jugar»** y debajo **«Ya jugados»** (los
 rótulos solo si hay de los dos). Puesto de cada equipo = clasificación antes de la jornada (no en Champions).
 
