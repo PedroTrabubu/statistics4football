@@ -156,7 +156,17 @@ export function Layout() {
     <div className={rootClass}>
       {/* index.html lleva el título de la web; React 19 sube este a <head>. */}
       <title>Stats4Football</title>
+      {/* En móvil y tablet: el logo a la izquierda y la hamburguesa a la derecha; el idioma y el tema van dentro del
+          menú (s4f-shell.css). */}
       <header className="sh-top">
+        <NavLink to={ROUTES.matches} className="s4f-brand" aria-label={t("nav:home")}>
+          <AppMark />
+          <span className="cond">Stats4Football</span>
+        </NavLink>
+        <div className="s4f-switches">
+          <LanguageSwitch />
+          <ThemeSwitch />
+        </div>
         <button
           type="button"
           className="ghost sh-burger"
@@ -167,14 +177,6 @@ export function Layout() {
         >
           {drawer ? <IconClose aria-hidden="true" /> : <IconMenu aria-hidden="true" />}
         </button>
-        <NavLink to={ROUTES.matches} className="s4f-brand" aria-label={t("nav:home")}>
-          <AppMark />
-          <span className="cond">Stats4Football</span>
-        </NavLink>
-        <div className="s4f-switches">
-          <LanguageSwitch />
-          <ThemeSwitch />
-        </div>
       </header>
 
       <div className="sh">
@@ -265,6 +267,11 @@ export function Layout() {
             >
               {collapsed ? <IconChevronsRight aria-hidden="true" /> : <IconChevronsLeft aria-hidden="true" />}
             </button>
+          </div>
+          {/* Solo en el menú del móvil y la tablet (en escritorio están en la barra de arriba). */}
+          <div className="sh-prefs">
+            <LanguageSwitch inline />
+            <ThemeSwitch inline />
           </div>
         </aside>
         <button
