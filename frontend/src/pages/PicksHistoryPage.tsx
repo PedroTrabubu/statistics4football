@@ -10,7 +10,7 @@ import {
   getLeagues,
   getMatches,
 } from "../api/client";
-import type { Match, MatchdayInfo, MatchResult } from "../api/types";
+import type { Match, MatchdayInfo, MatchPicksResponse, MatchResult } from "../api/types";
 import { HitRateLink } from "../components/HitRateLink";
 import { LeagueSwitch } from "../components/LeagueSwitch";
 import { DayFilter, FilterBar, FilterGroup, ListRow } from "../components/s4f/Filters";
@@ -182,6 +182,9 @@ export function PicksHistoryPage() {
     return [...byId.values()];
   }, [jornadaList, weekList]);
   const upcoming = useMemo(() => (nextList && nextHistory ? upcomingPicks(nextList, nextHistory) : null), [nextList, nextHistory]);
+  // El pick del partido de toda la jornada (por jugar y ya jugados) en una sola petición, en cuanto se saben sus
+  // partidos: sin esperar al historial ni a calcular las tarjetas.
+  const nextMatchPicks = useMatchPicks(nextList);
   // Los partidos de esa jornada que ya se han jugado, con sus picks comprobados:
   // van debajo de los pendientes (salen de la temporada cargada si es la de la jornada).
   const playedNext = useMemo(
@@ -291,6 +294,7 @@ export function PicksHistoryPage() {
           info={nextInfo?.matchdays.find((m) => m.matchday === nextMatchday) ?? null}
           upcoming={upcoming}
           played={playedNext}
+          matchPickData={nextMatchPicks}
           duels={nextDuels}
           error={nextMatches.error ?? nextHistoryApi.error}
           history={nextHistory}
@@ -403,6 +407,7 @@ function NextMatchday({
   info,
   upcoming,
   played,
+  matchPickData,
   duels,
   error,
   history,
@@ -419,6 +424,8 @@ function NextMatchday({
   matchday: number;
   info: MatchdayInfo | null;
   upcoming: { match: Match; picks: ProbablePick[]; duelPicks: ProbablePick[] }[] | null;
+  /** El pick del partido de la jornada, jugados incluidos (`undefined` mientras llega). */
+  matchPickData: MatchPicksResponse | null | undefined;
   /** Los de la jornada ya jugados, con sus picks comprobados (null si no están cargados). */
   played: MatchPicksResult[] | null;
   /** El duelo de córners guardado de cada partido (null mientras carga). */
@@ -444,7 +451,6 @@ function NextMatchday({
   const picks = ofDay.flatMap((u) => u.picks);
   const counts = strengthCounts(picks);
   const visible = ofDay.filter((u) => strength === null || u.picks.some((p) => p.strength === strength));
-  const pickOfMatch = useMatchPicks(upcoming?.map((u) => u.match) ?? null);
   const hidden = ofDay.length - visible.length;
   // Los ya jugados, debajo: del día elegido y, con un filtro de fuerza, solo con esos picks (como en Jornadas jugadas).
   const keep = (r: PickResult) => strength === null || r.pick.strength === strength;
@@ -457,7 +463,6 @@ function NextMatchday({
       duelPicks: r.duelPicks.filter((d) => keep(d) && agreesWithDuel(d.pick, duels?.get(r.match.id))),
     }))
     .filter((r) => strength === null || r.picks.length > 0);
-  const pickOfPlayed = useMatchPicks(played?.map((r) => r.match) ?? null);
   const total = (upcoming?.length ?? 0) + (played?.length ?? 0);
 
   // Con los partidos de los proximos dias puede entrar la jornada siguiente.
@@ -527,7 +532,7 @@ function NextMatchday({
                   duelPicks={duelPicks.map((pick) => ({ pick }))}
                   history={history}
                   strength={strength}
-                  matchPicks={pickOfMatch}
+                  matchPicks={matchPickData}
                 />
               ))}
             </div>
@@ -549,7 +554,7 @@ function NextMatchday({
                 duel={duels?.get(match.id) ?? null}
                 duelPicks={duelPicks}
                 strength={strength}
-                matchPicks={pickOfPlayed}
+                matchPicks={matchPickData}
               />
             ))}
           </div>

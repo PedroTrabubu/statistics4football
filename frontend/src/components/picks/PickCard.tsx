@@ -58,7 +58,7 @@ export function PickCard({
   duelPicks: allDuelPicks,
   history = null,
   strength = null,
-  matchPicks = null,
+  matchPicks,
 }: {
   match: Match;
   /** Todos los picks del partido (la predecibilidad se calcula con todos). */
@@ -68,8 +68,8 @@ export function PickCard({
   /** Partidos de la liga: solo para la predecibilidad de un partido por jugar. */
   history?: MatchResult[] | null;
   strength?: Strength | null;
-  /** Picks del partido de la lista (una sola petición para todas las tarjetas). */
-  matchPicks?: MatchPicksResponse | null;
+  /** Picks del partido de la lista (una sola petición para todas las tarjetas); `undefined` mientras llega. */
+  matchPicks: MatchPicksResponse | null | undefined;
 }) {
   const { t } = useTranslation();
   const played = match.status === "historical";
@@ -141,7 +141,11 @@ export function PickCard({
           </span>
         )}
       </div>
-      {matchPicks && <MatchPickBlock match={match} entry={matchPicks.matches[String(match.id)]} kinds={matchPicks.kinds} />}
+      {matchPicks === undefined ? (
+        <MatchPickWait />
+      ) : (
+        matchPicks && <MatchPickBlock match={match} entry={matchPicks.matches[String(match.id)]} kinds={matchPicks.kinds} />
+      )}
       {shown.length === 0 ? (
         <p className="pm-empty">{t(`${P}noPicks`)}</p>
       ) : (
@@ -248,6 +252,21 @@ function PredictabilityMeta({ match, picks, history }: { match: Match; picks: Pr
 
 /** El pick del partido: su córner con la probabilidad del modelo, el texto con
  * el escudo de su equipo y, en la (i), cómo acertó antes ese tipo de pick. */
+/** El hueco del pick del partido mientras llega: su nombre y una línea gris, para que no parezca que no hay y la
+ * tarjeta no salte al llegar. */
+function MatchPickWait() {
+  const { t } = useTranslation();
+  return (
+    <div className="pm-mp pm-mp-wait" aria-busy="true">
+      <span className="pm-mp-ph" aria-hidden="true" />
+      <span style={{ minWidth: 0 }}>
+        <span className="pm-mp-k">{t("picks:matchPick.title")}</span>
+        <span className="pm-mp-sk" aria-hidden="true" />
+      </span>
+    </div>
+  );
+}
+
 function MatchPickBlock({
   match,
   entry,

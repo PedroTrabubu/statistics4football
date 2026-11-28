@@ -149,3 +149,7 @@
 .s4f .pm-none{padding:10px 4px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
 /* Pick sin dato del partido: un guion en lugar de la marca. */
 .s4f .pr-mk .f-note{line-height:1}
+/* El hueco del pick del partido mientras llega (MatchPickWait): el córner y la línea del texto en gris, del mismo
+   alto que el pick, para que la tarjeta no salte al llegar. */
+.s4f .pm-mp-ph{display:block;width:40px;height:40px;border-radius:2px;background:var(--rule)}
+.s4f .pm-mp-sk{display:block;width:70%;height:15px;margin-top:6px;border-radius:2px;background:var(--rule)}

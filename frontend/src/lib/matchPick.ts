@@ -84,11 +84,12 @@ export function kindSentence(key: string, kind: MatchPickKind | undefined): stri
   });
 }
 
-/** Los picks del partido de una lista de partidos, en una sola peticion. */
-export function useMatchPicks(matches: Match[] | null): MatchPicksResponse | null {
+/** Los picks del partido de una lista de partidos, en una sola peticion. `undefined` mientras se piden (la tarjeta
+ * guarda su hueco); `null` si no hay o falla. */
+export function useMatchPicks(matches: Match[] | null): MatchPicksResponse | null | undefined {
   const ids = (matches ?? []).map((m) => m.id);
-  const { data } = useApi(() => (ids.length ? getMatchPicks(ids) : Promise.resolve(null)), [ids.join(",")]);
-  return data;
+  const { data, loading } = useApi(() => (ids.length ? getMatchPicks(ids) : Promise.resolve(null)), [ids.join(",")]);
+  return matches === null || loading ? undefined : data;
 }
 
 /** Una temporada (o varias juntas) del pick del partido con las cifras del
