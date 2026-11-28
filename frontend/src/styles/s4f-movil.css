@@ -1,6 +1,7 @@
-/* Móvil y tablet estrecha (frontend/DESIGN.md §10): ajustes de cada página por debajo de 600 px. Se carga tras la
-   base y el armazón, pero las hojas de cada página llegan después: por eso todo va con .s4f.s4f (más peso). La barra
-   común y el menú están en s4f-shell.css. */
+/* Móvil y pantallas estrechas (frontend/DESIGN.md, «Móvil»): ajustes de cada página por debajo de 600 px y, al
+   final, los que dependen del ancho de su caja (tablet, portátil con el menú abierto). Se carga tras la base y el
+   armazón, pero las hojas de cada página llegan después: por eso todo va con .s4f.s4f (más peso). La barra común y
+   el menú están en s4f-shell.css. */
 @media (max-width:599px){
 /* El índice de secciones en la barra (Aciertos, Glosario): una línea que se desliza, sin ensanchar la página. */
 .s4f.s4f .fbx :is(.ac-sn,.gl-sn){flex:1 1 100%;min-width:0;max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -14,32 +15,17 @@
 .s4f.s4f .gl-t{grid-template-columns:minmax(0,1fr);gap:6px;padding:14px 0}
 .s4f.s4f .gl-t dt{font-size:22px}
 
-/* Clasificación: la tabla se desliza de lado dentro de su caja, con el puesto y el equipo fijos a la izquierda. */
-.s4f.s4f .ct{--ct-pos:34px;--ct-tm:132px;--ct-tm-wide:132px;overflow-x:auto;scrollbar-width:thin}
-.s4f.s4f :is(.ct-h,.ct-r) > .cc:nth-child(-n+2),.s4f.s4f .ct-g > .cc:first-child{position:sticky;z-index:1;background:var(--bg)}
-.s4f.s4f :is(.ct-h,.ct-r) > .cc:nth-child(1),.s4f.s4f .ct-g > .cc:first-child{left:0}
-.s4f.s4f :is(.ct-h,.ct-r) > .cc:nth-child(2){left:34px;box-shadow:6px 0 6px -6px rgba(0,0,0,.25)}
-
-/* Rachas: cada racha como una ficha (la frase arriba; debajo, los seguidos y la rareza; y el próximo partido con su
-   fecha). Sin la fila de cabeceras: el orden se elige en la fila de la lista. */
-.s4f.s4f .sk-h{display:none}
-.s4f.s4f .sk-r{grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:"lg tx tx" ". sq rr" ". nm nm" ". dt dt";gap:8px 12px;padding:14px 0}
-.s4f.s4f .sk-r > :nth-child(1){grid-area:lg;align-self:start}
-.s4f.s4f .sk-r > :nth-child(2){grid-area:tx}
-.s4f.s4f .sk-r > :nth-child(3){grid-area:sq}
-.s4f.s4f .sk-r > :nth-child(4){grid-area:rr;justify-self:end}
-.s4f.s4f .sk-r > :nth-child(5){grid-area:nm;min-width:0}
-.s4f.s4f .sk-r > :nth-child(6){grid-area:dt;justify-self:start;text-align:left}
+/* Clasificación: el puesto y el equipo, más estrechos (la tabla se desliza: al final, a cualquier ancho). */
+.s4f.s4f .ct{--ct-pos:34px;--ct-tm:132px;--ct-tm-wide:132px}
+/* Picks: la escala de predecibilidad se encoge para que quepa la (i) a 360 px. */
+.s4f.s4f .pm-pd{min-width:0}
+.s4f.s4f .pm-pd .pd-scale{flex:1 1 60px;width:auto;max-width:120px}
 }
 @media (max-width:599px){
-/* Aciertos: las tarjetas de los modelos, una debajo de otra; las tablas (ligas × modelos, equipos y la de cada
-   modelo) se deslizan de lado dentro de su caja, con la primera columna fija. */
-.s4f.s4f .ac-cards{grid-template-columns:minmax(0,1fr);gap:26px}
-.s4f.s4f :is(.ac-mx,.ac-tt),.s4f.s4f :has(> .ac-hr){overflow-x:auto;scrollbar-width:thin}
+/* Aciertos: las tablas, con columnas más estrechas y fijas (se deslizan: al final, a cualquier ancho). */
 .s4f.s4f .ac-mr{grid-template-columns:118px repeat(6,minmax(86px,1fr));min-width:max-content}
 .s4f.s4f .ac-tr{grid-template-columns:150px 92px 70px 220px;gap:6px 14px;min-width:max-content}
 .s4f.s4f .ac-hr{grid-template-columns:130px 100px 200px 64px 200px;gap:6px 14px;min-width:max-content}
-.s4f.s4f :is(.ac-mr,.ac-tr,.ac-hr) > :first-child{position:sticky;left:0;z-index:1;background:var(--bg)}
 /* Las cuatro cifras de cada modelo (Predicciones, Acertadas…), de dos en dos: en cuatro, «Predicciones» y «3589»
    no cabían y ensanchaban la página. */
 .s4f.s4f .tl{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -62,8 +48,6 @@
 .s4f.s4f .pt-team .pt-c2{flex:1 1 0}
 .s4f.s4f .pt-team .pt-c3{flex:1 1 100%}
 .s4f.s4f .pt-team .pt-c4{position:absolute;top:18px;right:0}
-/* Sin la cabecera de columnas (se apilaba en tres líneas): el orden (% · nombre) sigue en la fila de la lista. */
-.s4f.s4f .pt-cols{display:none}
 /* Cada partido en dos líneas: el cuadrito, la fecha, la cifra y Sí/No arriba; los equipos con el marcador debajo,
    para que quepan los nombres. */
 .s4f.s4f .pt-col :is(.mrow,.mrow-c){grid-template-columns:12px minmax(0,1fr) 44px minmax(0,1fr) auto auto;row-gap:2px;padding:6px 8px}
@@ -108,4 +92,42 @@
 .s4f.s4f .m3 > div{padding:12px 0}
 .s4f.s4f .m3 > div + div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}
 .s4f.s4f .tcs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Porcentajes y Árbitros: la cabecera de columnas solo cuando la fila de cada equipo cabe en una línea (104 + 260 +
+   340 + 20 px y sus huecos); si no, se partía en dos o tres líneas. El orden (% · nombre) sigue en la fila de la
+   lista. Por el ancho de la lista, no de la pantalla: también vale para un portátil con el menú abierto. */
+.s4f.s4f .pt-list{container-type:inline-size}
+@container (max-width:807px){.s4f.s4f .pt-cols{display:none}}
+
+/* --- A cualquier ancho: nada ensancha la página (tablet y portátil con el menú abierto incluidos). --- */
+/* Clasificación: la tabla se desliza de lado dentro de su caja, con el puesto y el equipo fijos a la izquierda. */
+.s4f.s4f .ct{overflow-x:auto;scrollbar-width:thin}
+.s4f.s4f :is(.ct-h,.ct-r) > .cc:nth-child(-n+2),.s4f.s4f .ct-g > .cc:first-child{position:sticky;z-index:1;background:var(--bg)}
+.s4f.s4f :is(.ct-h,.ct-r) > .cc:nth-child(1),.s4f.s4f .ct-g > .cc:first-child{left:0}
+.s4f.s4f :is(.ct-h,.ct-r) > .cc:nth-child(2){left:var(--ct-pos,48px);box-shadow:6px 0 6px -6px rgba(0,0,0,.25)}
+/* Aciertos: las tablas (ligas × modelos, equipos y la de cada modelo) se deslizan dentro de su caja con la primera
+   columna fija; cada fila, como mínimo la suma de sus columnas, para que todas midan lo mismo y casen. */
+.s4f.s4f :is(.ac-mx,.ac-tt),.s4f.s4f :has(> .ac-hr){overflow-x:auto;scrollbar-width:thin}
+@media (min-width:600px){.s4f.s4f .ac-tr{min-width:828px}.s4f.s4f .ac-hr{min-width:900px}}
+.s4f.s4f :is(.ac-mr,.ac-tr,.ac-hr) > :first-child{position:sticky;left:0;z-index:1;background:var(--bg)}
+/* Tarjetas de los modelos (Aciertos) y de Alta probabilidad: tantas columnas como quepan, de 260 px como mínimo. */
+.s4f.s4f :is(.ac-cards,.hpg){grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+/* Rachas: en una lista de menos de 960 px (la fila de escritorio deja a la frase ~250 px), cada racha como una ficha (la frase arriba; debajo, los seguidos y la
+   rareza; y el próximo partido con su fecha). Sin la fila de cabeceras: el orden se elige en la fila de la lista. */
+.s4f.s4f .sk[role="table"]{container-type:inline-size}
+@container (max-width:959px){
+.s4f.s4f .sk-h{display:none}
+.s4f.s4f .sk-r{grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:"lg tx tx" ". sq rr" ". nm nm" ". dt dt";gap:8px 12px;padding:14px 0}
+.s4f.s4f .sk-r > :nth-child(1){grid-area:lg;align-self:start}
+.s4f.s4f .sk-r > :nth-child(2){grid-area:tx}
+.s4f.s4f .sk-r > :nth-child(3){grid-area:sq}
+.s4f.s4f .sk-r > :nth-child(4){grid-area:rr;justify-self:end}
+.s4f.s4f .sk-r > :nth-child(5){grid-area:nm;min-width:0}
+.s4f.s4f .sk-r > :nth-child(6){grid-area:dt;justify-self:start;text-align:left}
+}
+/* Alta: en una tarjeta estrecha (menos de 420 px), los equipos con su nombre corto (no cabían y se cortaban). */
+.s4f.s4f .hpc{container-type:inline-size}
+@container (max-width:419px){
+.s4f.s4f .hpc-t .tn-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.s4f.s4f .hpc-t .tn-s{display:inline}
 }

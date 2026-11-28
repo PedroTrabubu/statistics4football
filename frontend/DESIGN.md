@@ -201,8 +201,15 @@ no cabe (dos equipos en una línea, columnas estrechas), el **corto** de siempre
 `api/client` cambia cada respuesta al llegar; escudos, buscador y peticiones vuelven al de la API (`apiTeamName`);
 el corto, con `components/s4f/TeamLabel`.
 
-### Móvil (≤ 599 px)
-- Menú a pantalla completa (≤ 899 px). Cabecera recogida: título a 28 px (baja de línea si no cabe) y debajo las
+### Móvil (≤ 599 px) y tablet (≤ 899 px)
+- Móvil y tablet: barra limpia, el logo a la izquierda y la hamburguesa a la derecha; el menú, a pantalla completa,
+  con el idioma (ES · EN · FR) y el tema (Sistema · Claro · Oscuro) a la vista al pie. En escritorio siguen arriba.
+- **Ningún scroll lateral a ningún ancho** (comprobado de 360 a 1280 px en todas las páginas): lo que depende del
+  sitio va por el ancho de su caja, no de la pantalla (también vale para un portátil con el menú abierto): las
+  tablas de Clasificación, Aciertos y Mi seguimiento se deslizan dentro de su caja; las tarjetas de Alta y de
+  Aciertos, tantas columnas como quepan (260 px mínimo); Rachas en fichas por debajo de 960 px de lista; la
+  cabecera de columnas de Porcentajes solo si la fila cabe en una línea; nombre corto en tarjetas estrechas.
+- Móvil: cabecera recogida: título a 28 px (baja de línea si no cabe) y debajo las
   ligas en una sola línea que se desliza (la elegida, a la vista) con la temporada al final de esa línea.
 - Barra de filtros sin fijar y **plegada** si tiene dos filtros o más: una línea con lo elegido («OPCIÓN Sí ·
   PARTIDOS Temporada») y el botón «Filtros», que abre cada filtro en su fila (etiqueta alineada, controles de
