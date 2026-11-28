@@ -12,6 +12,11 @@ activas:
 Una pasada actualiza todo: toca si ha pasado algún punto de control desde la
 última. Así varios partidos a la misma hora comparten pasada.
 
+Sin conexión (dos pasos o más sin poder conectar: sin internet o el DNS
+caído), se reintenta cada 15 min hasta que salga bien, sin esperar al
+siguiente punto de control; antes de cada intento, una comprobación rápida de
+la conexión evita la pasada entera mientras siga sin internet.
+
 Pinnacle: app/ingestion/pinnacle_schedule.py.
 """
 
@@ -19,6 +24,8 @@ from __future__ import annotations
 
 import logging
 import os
+import re
+import socket
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -26,7 +33,7 @@ from pathlib import Path
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.db.models import IngestionRun, League, Match, TeamMatchStats
+from app.db.models import IngestionRun, IngestionStatus, League, Match, TeamMatchStats
 from app.ingestion.pinnacle import LEAGUE_IDS
 from app.ingestion.pinnacle_capture import OddsSource, capture_league
 from app.ingestion.pinnacle_queries import last_captures, upcoming_starts
@@ -95,6 +102,83 @@ def match_times(db: Session, leagues: list[str], now: datetime) -> list[MatchTim
 def last_update(db: Session) -> datetime | None:
     row = db.query(func.max(IngestionRun.started_at)).filter(IngestionRun.source == UPDATE_SOURCE).one()
     return row[0]
+
+
+def last_update_run(db: Session) -> IngestionRun | None:
+    """La última actualización (o comprobación de conexión) apuntada."""
+    return (
+        db.query(IngestionRun)
+        .filter(IngestionRun.source == UPDATE_SOURCE)
+        .order_by(IngestionRun.started_at.desc(), IngestionRun.id.desc())
+        .first()
+    )
+
+
+def update_wanted(last: IngestionRun | None, checkpoints: list[datetime], now: datetime, force: bool = False) -> bool:
+    """¿Toca actualizar? Si la última se quedó sin conexión, cuando toque reintentar (cada 15 min); si no, cuando
+    haya pasado un punto de control."""
+    if force:
+        return True
+    retry_at = offline_retry_at(last)
+    if retry_at is not None:
+        return retry_at <= now
+    return update_due(last.started_at if last else None, checkpoints, now)
+
+
+# --- Sin conexión ----------------------------------------------------------------
+
+OFFLINE_NOTE = "sin conexión"
+OFFLINE_CHECK_NOTE = f"{OFFLINE_NOTE}: no se pudo conectar, sin pasada"
+OFFLINE_RETRY = timedelta(minutes=15)
+CHECK_HOSTS = ("api.football-data.org", "www.football-data.co.uk", "site.api.espn.com")
+_CONNECTION_ERROR = re.compile(
+    r"getaddrinfo|ConnectError|ConnectionError|ConnectTimeout|WinError 10060|Name or service not known"
+    r"|Temporary failure in name resolution|Failed to establish a new connection",
+    re.IGNORECASE,
+)
+
+
+def is_connection_error(warning: str) -> bool:
+    """¿El aviso de un paso es por no poder conectar (sin internet, DNS caído) y no por la fuente (un 403, datos
+    que no se entienden, la BD bloqueada)?"""
+    return bool(_CONNECTION_ERROR.search(warning))
+
+
+def offline_run(warnings: list[str]) -> bool:
+    """La pasada se quedó sin conexión: dos pasos o más sin poder conectar (uno solo puede ser esa web caída)."""
+    return sum(is_connection_error(w) for w in warnings) >= 2
+
+
+def offline_retry_at(run: IngestionRun | None) -> datetime | None:
+    """Si la última actualización se quedó sin conexión, cuándo reintentarla: 15 min después de que terminara."""
+    if run is None or run.finished_at is None or not (run.notes or "").startswith(OFFLINE_NOTE):
+        return None
+    return run.finished_at + OFFLINE_RETRY
+
+
+def online(hosts: tuple[str, ...] = CHECK_HOSTS, timeout: float = 5.0) -> bool:
+    """¿Hay conexión? Basta con poder conectar con una de las fuentes (resuelve el nombre y abre el 443)."""
+    for host in hosts:
+        try:
+            with socket.create_connection((host, 443), timeout=timeout):
+                return True
+        except OSError:
+            continue
+    return False
+
+
+def note_offline(db: Session, last: IngestionRun | None, now: datetime) -> None:
+    """Apunta que sigue sin conexión (sin hacer la pasada): el próximo intento, 15 min después. Si lo último ya era
+    eso, alarga esa fila en vez de añadir una cada 15 min."""
+    if last is not None and last.notes == OFFLINE_CHECK_NOTE:
+        last.finished_at = now
+    else:
+        db.add(
+            IngestionRun(
+                source=UPDATE_SOURCE, status=IngestionStatus.FAILED, started_at=now, finished_at=now, notes=OFFLINE_CHECK_NOTE
+            )
+        )
+    db.commit()
 
 
 # --- Pinnacle ----------------------------------------------------------------

@@ -35,16 +35,21 @@ from app.db.models import IngestionRun, IngestionStatus, League, Match, MatchSta
 from app.db.session import SessionLocal  # noqa: E402
 from app.ingestion.pinnacle import PinnacleClient  # noqa: E402
 from app.ingestion.scheduler import (  # noqa: E402
+    OFFLINE_NOTE,
     UPDATE_SOURCE,
     SingleInstance,
-    last_update,
+    last_update_run,
     match_times,
     next_update_at,
+    note_offline,
+    offline_retry_at,
+    offline_run,
+    online,
     pinnacle_leagues,
     pinnacle_next_at,
     run_pinnacle,
     update_checkpoints,
-    update_due,
+    update_wanted,
     utcnow,
 )
 from app.ingestion.update import run_update  # noqa: E402
@@ -77,13 +82,24 @@ def do_update(db, settings) -> None:
     db.add(run)
     db.commit()
     logger.info("Actualización: empieza")
-    failures = run_update(db, settings, log=lambda line: logger.info("  %s", line))
+    warnings: list[str] = []
+
+    def log(line: str) -> None:
+        logger.info("  %s", line)
+        if line.startswith("AVISO "):
+            warnings.append(line)
+
+    failures = run_update(db, settings, log=log)
     run = db.get(IngestionRun, run.id)
     run.status = IngestionStatus.FAILED if failures else IngestionStatus.SUCCESS
     run.notes = f"pasos con aviso: {', '.join(failures)}" if failures else "todo bien"
+    # Sin conexión (sin internet, DNS caído): se reintenta cada 15 min (app/ingestion/scheduler.py).
+    offline = offline_run(warnings)
+    if offline:
+        run.notes = f"{OFFLINE_NOTE}; {run.notes}"
     run.finished_at = utcnow()
     db.commit()
-    logger.info("Actualización: termina (%s)", run.notes)
+    logger.info("Actualización: termina (%s)%s", run.notes, "; se reintenta en 15 min" if offline else "")
 
 
 def tick(client: PinnacleClient | None, settings, force_update: bool = False):
@@ -96,14 +112,23 @@ def tick(client: PinnacleClient | None, settings, force_update: bool = False):
             run_pinnacle(db, client, pinnacle_leagues(leagues))
         now = utcnow()
         checkpoints = update_checkpoints(match_times(db, leagues, now))
-        if force_update or update_due(last_update(db), checkpoints, now):
-            try:
-                do_update(db, settings)
-            except Exception:  # noqa: BLE001  (el programador no se para)
-                db.rollback()
-                logger.exception("Actualización: error inesperado")
+        last = last_update_run(db)
+        if update_wanted(last, checkpoints, now, force=force_update):
+            if not force_update and not online():
+                # Sin internet: ni se intenta la pasada (tardaría y fallaría); se mira otra vez en 15 min.
+                note_offline(db, last, now)
+                logger.info("Actualización: sin conexión; se reintenta en 15 min")
+            else:
+                try:
+                    do_update(db, settings)
+                except Exception:  # noqa: BLE001  (el programador no se para)
+                    db.rollback()
+                    logger.exception("Actualización: error inesperado")
         now = utcnow()
-        wakes = [next_update_at(update_checkpoints(match_times(db, leagues, now)), now)]
+        wakes = [
+            next_update_at(update_checkpoints(match_times(db, leagues, now)), now),
+            offline_retry_at(last_update_run(db)),
+        ]
         if client is not None:
             wakes.append(pinnacle_next_at(db, pinnacle_leagues(leagues), now))
         wakes = [w for w in wakes if w is not None]
@@ -152,6 +177,9 @@ def status() -> None:
         else:
             print("Todavía no ha habido ninguna actualización programada")
         nxt = next_update_at(update_checkpoints(match_times(db, settings.leagues, now)), now)
+        retry = offline_retry_at(last)
+        if retry:
+            print(f"Sin conexión en la última: se reintenta a las {retry:%Y-%m-%d %H:%M} UTC (cada 15 min)")
         print(f"Próxima actualización: {nxt:%Y-%m-%d %H:%M} UTC" if nxt else "Próxima actualización: sin partidos cerca")
         pending = (
             db.query(Match, League.code)
