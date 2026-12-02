@@ -1,4 +1,5 @@
 import { type ReactNode, useId, useRef, useState } from "react";
+import { useKeepInView } from "../lib/useKeepInView";
 
 /** Una "i" con una nota emergente, con el aspecto de la de la fuerza de los
  * picks. Con raton se abre al pasar por encima; en tactil y con teclado, al
@@ -15,6 +16,8 @@ export function InfoTip({
 }) {
   const [open, setOpen] = useState(false);
   const hovering = useRef(false);
+  const note = useRef<HTMLSpanElement>(null);
+  useKeepInView(note, open);
   const id = useId();
 
   return (
@@ -44,7 +47,7 @@ export function InfoTip({
         i
       </button>
       {open && (
-        <span className={popoverClassName ? `pick-info-popover ${popoverClassName}` : "pick-info-popover"} id={id} role="tooltip">
+        <span ref={note} className={popoverClassName ? `pick-info-popover ${popoverClassName}` : "pick-info-popover"} id={id} role="tooltip">
           {children}
         </span>
       )}

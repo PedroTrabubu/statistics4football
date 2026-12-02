@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { IconTick } from "./icons";
+import { useKeepInView } from "../lib/useKeepInView";
 
 export interface HeaderMenuOption<T extends string> {
   value: T;
@@ -32,6 +33,8 @@ export function HeaderMenu<T extends string>({
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useKeepInView(menuRef, open);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const menuId = useId();
@@ -100,7 +103,7 @@ export function HeaderMenu<T extends string>({
         {buttonContent}
       </button>
       {open && (
-        <div id={menuId} className="hm-menu" role="menu" aria-label={menuLabel} onKeyDown={onMenuKeyDown}>
+        <div ref={menuRef} id={menuId} className="hm-menu" role="menu" aria-label={menuLabel} onKeyDown={onMenuKeyDown}>
           {options.map((option, i) => {
             const checked = option.value === value;
             return (

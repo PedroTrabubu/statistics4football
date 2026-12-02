@@ -110,6 +110,11 @@ body{margin:0}
 .s4f select.kbtn{padding:0 10px}
 .s4f .kbtn:hover{border-color:var(--ink)}
 .s4f .kmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:20;min-width:250px;padding:6px;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--ink);border-radius:4px;box-shadow:0 16px 32px -16px rgba(0,0,0,.3)}
+/* Ningún desplegable más ancho que la pantalla (menos 8 px por lado); lib/useKeepInView lo mete dentro si se sale por
+   un lado. Comparar partido de la jornada, alineado a la derecha de su botón y de 400 px si caben. */
+.s4f :is(.kmenu,.hm-menu,.tip,.pop,.pick-info-popover){max-width:calc(100vw - 16px)}
+.s4f .kmenu{min-width:min(250px,calc(100vw - 16px))}
+.s4f .kmenu.km-cmp{left:auto;right:0;min-width:min(400px,calc(100vw - 16px))}
 .s4f .kmenu a{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 8px;border-radius:3px;color:var(--ink);font-size:14px;font-weight:600;text-decoration:none}
 .s4f .kmenu a:hover{background:var(--hover)}
 .s4f .kmenu a.on{background:var(--ink);color:var(--bg)}

@@ -1,4 +1,5 @@
 import { type CSSProperties, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+import { useKeepInView } from "../../lib/useKeepInView";
 
 /** Abierto al pasar el ratón o al pulsar; Escape o pulsar fuera lo cierran. */
 function useInfoToggle(): {
@@ -47,6 +48,8 @@ export function InfoCard({
   style?: CSSProperties;
 }) {
   const { root, shown, hover, toggle } = useInfoToggle();
+  const card = useRef<HTMLSpanElement>(null);
+  useKeepInView(card, shown);
   return (
     <span ref={root} className="tipw" onMouseEnter={() => hover(true)} onMouseLeave={() => hover(false)}>
       {lead}
@@ -54,7 +57,7 @@ export function InfoCard({
         i
       </button>
       {shown && (
-        <span className="tip" role="tooltip" style={style}>
+        <span ref={card} className="tip" role="tooltip" style={style}>
           <span className="tip-h">{title}</span>
           {children}
         </span>
@@ -81,6 +84,8 @@ export function PopCard({
   children: ReactNode;
 }) {
   const { root, shown, hover, toggle } = useInfoToggle();
+  const card = useRef<HTMLSpanElement>(null);
+  useKeepInView(card, shown);
   return (
     <span ref={root} className={className ? `tipw ${className}` : "tipw"} onMouseEnter={() => hover(true)} onMouseLeave={() => hover(false)}>
       {lead}
@@ -88,7 +93,7 @@ export function PopCard({
         i
       </button>
       {shown && (
-        <span className="pop" role="tooltip">
+        <span ref={card} className="pop" role="tooltip">
           {children}
         </span>
       )}

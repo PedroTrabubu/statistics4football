@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
+import { useKeepInView } from "../lib/useKeepInView";
 import {
   getLeagueCornerDuels,
   getLeagueMatchdays,
@@ -587,6 +588,8 @@ function JornadaNav({
   const { t } = useTranslation();
   const [menu, setMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const kmenu = useRef<HTMLDivElement>(null);
+  useKeepInView(kmenu, menu);
   useEffect(() => {
     if (!menu) return;
     const onDown = (e: PointerEvent) => {
@@ -639,7 +642,7 @@ function JornadaNav({
         </button>
       </div>
       {menu && (
-        <div className="kmenu" role="dialog" aria-label={t("matches:browser.choose")} style={{ minWidth: 0, right: 0, left: "auto", padding: 14 }}>
+        <div ref={kmenu} className="kmenu" role="dialog" aria-label={t("matches:browser.choose")} style={{ minWidth: 0, right: 0, left: "auto", padding: 14 }}>
           <p style={{ paddingBottom: 10, fontSize: 13, fontWeight: 700, color: "var(--muted)" }}>{t(`${P}jornada.menuHead`, { season: formatSeason(season) })}</p>
           <div className="jgrid" style={{ gridTemplateColumns: "repeat(6, 44px)" }}>
             {matchdays.map((m) => {

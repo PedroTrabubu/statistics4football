@@ -5,6 +5,7 @@ import type { Match } from "../api/types";
 import { formatDateRange, formatKickoff, formatMatchday, joinParts } from "../lib/format";
 import { nextPendingMatchday } from "../lib/matchdays";
 import { useApi } from "../lib/useApi";
+import { useKeepInView } from "../lib/useKeepInView";
 import { Crest } from "./s4f/Crest";
 import { TeamLabel } from "./s4f/TeamLabel";
 
@@ -42,6 +43,8 @@ export function NextMatchdayMenu({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLSpanElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useKeepInView(menuRef, open);
 
   useEffect(() => {
     if (!open) return;
@@ -90,7 +93,7 @@ export function NextMatchdayMenu({
         </svg>
       </button>
       {open && (
-        <div className="kmenu" role="menu" aria-label={t("markets:page.nextCompare.button")} style={{ left: "auto", right: 0, minWidth: 400 }}>
+        <div ref={menuRef} className="kmenu km-cmp" role="menu" aria-label={t("markets:page.nextCompare.button")}>
           {loading && !current && <p className="km-note">{t("markets:page.nextCompare.loading")}</p>}
           {error && <p className="km-note">{t("markets:page.nextCompare.error", { error })}</p>}
           {current && matches.length === 0 && <p className="km-note">{t("markets:page.nextCompare.empty")}</p>}

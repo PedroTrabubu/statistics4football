@@ -1,5 +1,6 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useKeepInView } from "../../lib/useKeepInView";
 
 /** Una jornada del selector: las jugadas (con su acierto) y la próxima. */
 export interface MatchdayItem {
@@ -55,6 +56,8 @@ export function MatchdayNav({
   const { t } = useTranslation();
   const [menu, setMenu] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const kmenu = useRef<HTMLDivElement>(null);
+  useKeepInView(kmenu, menu);
   useEffect(() => {
     if (!menu) return;
     const onDown = (e: PointerEvent) => {
@@ -113,7 +116,7 @@ export function MatchdayNav({
         </button>
       </div>
       {menu && (
-        <div className="kmenu" role="dialog" aria-label={t("matches:browser.choose")} style={{ minWidth: 0, right: 0, left: "auto", padding: 14 }}>
+        <div ref={kmenu} className="kmenu" role="dialog" aria-label={t("matches:browser.choose")} style={{ minWidth: 0, right: 0, left: "auto", padding: 14 }}>
           {menuHead && <p style={{ paddingBottom: 10, fontSize: 13, fontWeight: 700, color: "var(--muted)" }}>{menuHead}</p>}
           {groups.map((g, gi) => (
             <div key={g.name ?? gi} style={{ marginTop: gi > 0 ? 12 : 0 }}>

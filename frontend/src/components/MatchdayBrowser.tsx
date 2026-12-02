@@ -10,6 +10,7 @@ import { nextPendingMatchday } from "../lib/matchdays";
 import { outcomeOf } from "../lib/resultProbabilities";
 import { QUERY, ROUTES, withQuery } from "../lib/routes";
 import { useApi } from "../lib/useApi";
+import { useKeepInView } from "../lib/useKeepInView";
 import { FilterBar, ListRow } from "./s4f/Filters";
 import { MatchCard } from "./s4f/MatchCard";
 import { EmptyView, ErrorView, LoadingView } from "./StatusView";
@@ -165,6 +166,8 @@ export function MatchdayBrowser({
   const [matchday, setMatchday] = useState<number | undefined>(undefined);
   const [menu, setMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const kmenu = useRef<HTMLDivElement>(null);
+  useKeepInView(kmenu, menu);
   const info = calendar.data;
   // La jornada de partida: la próxima con partidos pendientes (la actual si no queda ninguna).
   const home = useMemo(() => (info ? nextPendingMatchday(info) : null), [info]);
@@ -278,7 +281,7 @@ export function MatchdayBrowser({
               </button>
             )}
             {menu && (
-              <div className="kmenu" role="dialog" aria-label={t("matches:browser.choose")} style={{ minWidth: 0, padding: 14 }}>
+              <div ref={kmenu} className="kmenu" role="dialog" aria-label={t("matches:browser.choose")} style={{ minWidth: 0, padding: 14 }}>
                 <p style={{ paddingBottom: 10, fontSize: 13, fontWeight: 700, color: "var(--muted)" }}>
                   {t("matches:browser.menuHead", { season: info.season ? formatSeason(info.season) : "", count: info.matchdays.length })}
                 </p>
