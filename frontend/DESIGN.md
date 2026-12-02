@@ -211,7 +211,7 @@ el corto, con `components/s4f/TeamLabel`.
   de Glosario al pie del menú (su menú se abre hacia arriba). En escritorio siguen arriba.
 - **Ningún scroll lateral a ningún ancho** (comprobado de 360 a 1280 px en todas las páginas): lo que depende del
   sitio va por el ancho de su caja, no de la pantalla (también vale para un portátil con el menú abierto): las
-  tablas de Clasificación, Aciertos y Mi seguimiento se deslizan dentro de su caja; las tarjetas de Alta y de
+  tablas de Clasificación (en tablet), Aciertos y Mi seguimiento se deslizan dentro de su caja; las tarjetas de Alta y de
   Aciertos, tantas columnas como quepan (260 px mínimo); Rachas en fichas por debajo de 960 px de lista; la
   cabecera de columnas de Porcentajes solo si la fila cabe en una línea; nombre corto en tarjetas estrechas.
 - Móvil: cabecera recogida: título a 28 px (baja de línea si no cabe) y debajo las
@@ -223,9 +223,20 @@ el corto, con `components/s4f/TeamLabel`.
   sección se deslizan de lado.
 - Fila de la lista **plegada**: a la vista, cuántos y el orden; la leyenda, la vista, las acciones y el enlace a
   Aciertos, dentro de «Más ▾» (si son dos cosas o más). Nada se quita: solo se pliega.
-- Nada ensancha la página: las tablas anchas (Clasificación, Aciertos, Mi seguimiento) se deslizan dentro de su caja
-  con la primera columna fija; los bloques de varias columnas se apilan; las filas de dos equipos pasan a dos
-  líneas (fecha, cifra y Sí/No arriba; equipos y marcador debajo).
+- Nada ensancha la página: las tablas anchas (Aciertos, Mi seguimiento) se deslizan dentro de su caja con la primera
+  columna fija; los bloques de varias columnas se apilan; las filas de dos equipos pasan a dos líneas (fecha, cifra
+  y Sí/No arriba; equipos y marcador debajo). Comprobado pulsando cada botón que abre algo (desplegables, (i),
+  filas plegables) a 360 y 390 px en todas las páginas.
+- **Desplegables y (i)** (Comparar, jornadas, idioma, tema, fichas): nunca más anchos que la pantalla menos 8 px por
+  lado y, si se salen por un lado, `lib/useKeepInView` los recoloca dentro (cambiando `left`, no con transform: el
+  navegador seguía contando la posición de antes). Las rejillas de jornadas, de 6 en 6.
+- **Clasificación en móvil: tablas cortas** (como FotMob o Sofascore), enteras sin deslizar: una tira de pestañas
+  pequeñas (14 px, como las ligas y los días) y en cada una de 2 a 6 columnas de ancho fijo: Clasificación (PJ G E
+  P DG Pts) · Forma (Pts, Pts/PJ y la racha) · Goles (GF GC GF/PJ GC/PJ) · Más de (+1,5 +2,5 +3,5 Ambos) · Porterías
+  y descanso (P. a 0, No marca, +0,5, Gana) · Córners y tarjetas. Todas las columnas siguen en alguna, ordenables y
+  con el mapa de calor; rótulos cortos donde no caben. En tablet y ordenador, las 3 vistas de siempre.
+- Nombre oculto para el lector de pantalla (`.tn-l` en móvil): dentro del texto (inline-block de 1 px), nunca
+  `position:absolute`: escapaba de las cajas que se deslizan y ensanchaba la página.
 - Ajustes de cada página en `styles/s4f-movil.css`; la barra común y el menú, en `styles/s4f-shell.css`.
 
 ### Hora y marcador
