@@ -2,6 +2,12 @@
   "title": "Clasificación y estadísticas",
   "lead": "La tabla de la liga y las estadísticas de cada equipo (goles, descanso, córners y tarjetas), en total, en casa, fuera o en los últimos 5 partidos. Pulsa una cabecera para ordenar.",
   "viewsLabel": "Columnas de la tabla",
+  "mobileView": {
+    "form": "Forma",
+    "goals": "Goles",
+    "over": "Más de",
+    "cleanSheets": "Porterías y descanso"
+  },
   "view": {
     "standings": "Clasificación",
     "goals": "Goles y descanso",
@@ -119,10 +125,12 @@
     },
     "htOver05": {
       "label": "+0,5 1ª parte",
+      "short": "+0,5",
       "title": "% de partidos con algún gol en la 1ª parte"
     },
     "htWin": {
       "label": "Gana al descanso",
+      "short": "Gana",
       "title": "% de partidos que llega ganando al descanso"
     },
     "cornersFor": {

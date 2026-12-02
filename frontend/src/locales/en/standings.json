@@ -2,6 +2,12 @@
   "title": "Standings and statistics",
   "lead": "The league table and each team's stats (goals, half time, corners and cards), overall, at home, away or over the last 5 matches. Tap a header to sort.",
   "viewsLabel": "Table columns",
+  "mobileView": {
+    "form": "Form",
+    "goals": "Goals",
+    "over": "Over",
+    "cleanSheets": "Clean sheets & HT"
+  },
   "view": {
     "standings": "Standings",
     "goals": "Goals and half-time",
@@ -119,10 +125,12 @@
     },
     "htOver05": {
       "label": "+0.5 1st half",
+      "short": "+0.5",
       "title": "% of matches with a goal in the 1st half"
     },
     "htWin": {
       "label": "Leading at HT",
+      "short": "Leads",
       "title": "% of matches leading at half-time"
     },
     "cornersFor": {

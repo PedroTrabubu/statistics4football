@@ -13,6 +13,7 @@ import { defaultLeagueCode, leagueName, parseLeagueParam, useSelectedLeagueCode 
 import { QUERY } from "../lib/routes";
 import { compareStandings } from "../lib/standings";
 import { useApi } from "../lib/useApi";
+import { MOBILE_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { leagueZones, zoneLabel, zoneOf, type ZoneKey } from "../lib/zones";
 import "../styles/s4f-clas.css";
 import { TeamLabel } from "../components/s4f/TeamLabel";
@@ -142,6 +143,22 @@ const VIEWS: { key: View; label: string; groups: ColumnGroup[]; sort: string }[]
 const VIEW_KEY = "season-stats-view";
 const FORM_KEY = "season-stats-form";
 
+/** En móvil, tablas cortas que caben enteras (DESIGN.md «Clasificación en móvil»): una tira de pestañas y cada una
+ * con 3 a 6 columnas de las de siempre (todas siguen en alguna, ordenables y con el mapa de calor); la racha, en
+ * «Forma». `col`: el ancho de cada columna. */
+type MobileView = "clasificacion" | "forma" | "goles" | "mas" | "porterias" | "corners";
+const MOBILE_VIEWS: { key: MobileView; label: string; cols: string[]; sort: string; col: string; form?: boolean }[] = [
+  { key: "clasificacion", label: "standings:view.standings", cols: ["pj", "g", "e", "p", "dg", "pts"], sort: "pts", col: "28px" },
+  { key: "forma", label: "standings:mobileView.form", cols: ["pts", "ppg"], sort: "pts", col: "40px", form: true },
+  { key: "goles", label: "standings:mobileView.goals", cols: ["gf", "gc", "gfa", "gca"], sort: "gfa", col: "44px" },
+  { key: "mas", label: "standings:mobileView.over", cols: ["o15", "o25", "o35", "btts"], sort: "o25", col: "44px" },
+  { key: "porterias", label: "standings:mobileView.cleanSheets", cols: ["cs", "fts", "ht05", "htw"], sort: "cs", col: "44px" },
+  { key: "corners", label: "standings:view.corners", cols: ["cf", "cc", "yf", "ya"], sort: "cf", col: "44px" },
+];
+const MOBILE_VIEW_KEY = "season-stats-view-mobile";
+/** Columnas con rótulo corto en móvil («Ambos anotan» -> «Ambos»; bajo DESCANSO, «+0,5» y «Gana»). */
+const SHORT_ON_MOBILE = new Set(["btts", "cs", "yf", "ht05", "htw"]);
+
 /** Lo elegido la ultima vez en este navegador (vista, racha). */
 function stored<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {
@@ -195,7 +212,23 @@ export function SeasonStatsPage() {
     setShowFormState(next);
     store(FORM_KEY, next ? "si" : "no");
   }
-  const shown = COLUMNS.filter((c) => viewDef.groups.includes(c.group));
+  // Móvil: sus tablas cortas (con su propia pestaña recordada) y la racha solo en «Forma».
+  const mobile = useMediaQuery(MOBILE_QUERY);
+  const [mobileView, setMobileViewState] = useState<MobileView>(() => stored(MOBILE_VIEW_KEY, MOBILE_VIEWS.map((v) => v.key), "clasificacion"));
+  const mobileDef = MOBILE_VIEWS.find((v) => v.key === mobileView)!;
+  function setMobileView(next: MobileView) {
+    setMobileViewState(next);
+    store(MOBILE_VIEW_KEY, next);
+    setSort({ key: MOBILE_VIEWS.find((v) => v.key === next)!.sort, dir: "desc" });
+  }
+  const shown = mobile
+    ? mobileDef.cols.map((key) => COLUMNS.find((c) => c.key === key)!)
+    : COLUMNS.filter((c) => viewDef.groups.includes(c.group));
+  const formShown = mobile ? Boolean(mobileDef.form) : showForm;
+  const tabs = mobile ? MOBILE_VIEWS : VIEWS;
+  const activeTab: string = mobile ? mobileView : view;
+  const selectTab = (key: string) => (mobile ? setMobileView(key as MobileView) : setView(key as View));
+  const columnLabel = (col: Column) => (mobile && SHORT_ON_MOBILE.has(col.key) ? t(col.label.replace(/\.label$/, ".short")) : t(col.label));
   const shownGroups = columnGroups(shown);
   const [minMatches, setMinMatches] = useState(0);
   const [heatmap, setHeatmap] = useState(true);
@@ -238,7 +271,9 @@ export function SeasonStatsPage() {
   const visible = standings?.filter((team) => splitOf(team, split).matches_played >= minMatches) ?? null;
   const hiddenCount = (standings?.length ?? 0) - (visible?.length ?? 0);
 
-  const sortColumn = COLUMNS.find((c) => c.key === sort.key);
+  // Si lo ordenado no está en la tabla de ahora (al girar el móvil), por su columna principal.
+  const activeSort: { key: string; dir: SortDir } = shown.some((c) => c.key === sort.key) ? sort : { key: mobile ? mobileDef.sort : viewDef.sort, dir: "desc" };
+  const sortColumn = COLUMNS.find((c) => c.key === activeSort.key);
   const sorted =
     visible && sortColumn
       ? [...visible].sort((a, b) => {
@@ -246,7 +281,7 @@ export function SeasonStatsPage() {
           const vb = sortColumn.value(splitOf(b, split));
           // Sin dato siempre al final, sea cual sea la direccion.
           if (va === null || vb === null) return va === vb ? 0 : va === null ? 1 : -1;
-          return sort.dir === "desc" ? vb - va : va - vb;
+          return activeSort.dir === "desc" ? vb - va : va - vb;
         })
       : visible;
 
@@ -286,11 +321,14 @@ export function SeasonStatsPage() {
   // Columnas: #, equipo, las de la vista (las de rótulo largo, más anchas) y la racha.
   // Con muchas columnas (Goles y descanso), los anchos fijos del mockup no caben
   // en la página: columnas flexibles y la cabecera en dos líneas.
-  const wide = shown.length > 9;
+  const wide = !mobile && shown.length > 9;
   const colW = view === "clasificacion" ? "64px" : "84px";
-  const gtc = wide
-    ? `var(--ct-pos, 48px) minmax(var(--ct-tm-wide, 150px), 1.4fr)${" minmax(0, 1fr)".repeat(shown.length)}${showForm ? " 140px" : ""}`
-    : `var(--ct-pos, 48px) minmax(var(--ct-tm, 180px), 1fr)${shown.map((c) => ` ${t(c.label).length > 6 ? "104px" : colW}`).join("")}${showForm ? " 150px" : ""}`;
+  // En móvil, la tabla corta cabe entera: el equipo se queda con lo que dejan sus columnas, de ancho fijo.
+  const gtc = mobile
+    ? `var(--ct-pos, 48px) minmax(0, 1fr)${` ${mobileDef.col}`.repeat(shown.length)}${formShown ? " 88px" : ""}`
+    : wide
+      ? `var(--ct-pos, 48px) minmax(var(--ct-tm-wide, 150px), 1.4fr)${" minmax(0, 1fr)".repeat(shown.length)}${formShown ? " 140px" : ""}`
+      : `var(--ct-pos, 48px) minmax(var(--ct-tm, 180px), 1fr)${shown.map((c) => ` ${t(c.label).length > 6 ? "104px" : colW}`).join("")}${formShown ? " 150px" : ""}`;
   const grid: CSSProperties = { gridTemplateColumns: gtc };
   const groupStart = (i: number) => i > 0 && shown[i - 1].group !== shown[i].group;
   const formTitle = (r: FormResult) => t(`standings:form.${FORM_KEYS[r]}.title`);
@@ -320,8 +358,8 @@ export function SeasonStatsPage() {
       {/* Barra común: las columnas de la tabla, los partidos que cuentan y el mínimo de jugados. */}
       <FilterBar>
         <div className="vtabs" role="tablist" aria-label={t("standings:viewsLabel")}>
-          {VIEWS.map((v) => (
-            <button key={v.key} className={view === v.key ? "vtab on" : "vtab"} type="button" role="tab" aria-selected={view === v.key} onClick={() => setView(v.key)}>
+          {tabs.map((v) => (
+            <button key={v.key} className={activeTab === v.key ? "vtab on" : "vtab"} type="button" role="tab" aria-selected={activeTab === v.key} onClick={() => selectTab(v.key)}>
               {t(v.label)}
             </button>
           ))}
@@ -354,10 +392,13 @@ export function SeasonStatsPage() {
               <i aria-hidden="true" />
               {t("standings:heatmap")}
             </button>
-            <button className={showForm ? "tg on" : "tg"} type="button" aria-pressed={showForm} onClick={() => setShowForm(!showForm)}>
-              <i aria-hidden="true" />
-              {t("standings:form.column")}
-            </button>
+            {/* En móvil la racha tiene su pestaña («Forma»). */}
+            {!mobile && (
+              <button className={showForm ? "tg on" : "tg"} type="button" aria-pressed={showForm} onClick={() => setShowForm(!showForm)}>
+                <i aria-hidden="true" />
+                {t("standings:form.column")}
+              </button>
+            )}
           </span>
         }
       >
@@ -365,7 +406,7 @@ export function SeasonStatsPage() {
           <>
             <span>
               <b className="num">{sorted.length}</b> {t("standings:countSorted", { count: sorted.length })} <b>{lowerFirst(t(sortColumn.title))}</b> (
-              {t(sort.dir === "desc" ? "standings:sortDesc" : "standings:sortAsc")})
+              {t(activeSort.dir === "desc" ? "standings:sortDesc" : "standings:sortAsc")})
             </span>
             {heatmap && (
               <span className="hl">
@@ -401,7 +442,7 @@ export function SeasonStatsPage() {
 
       {!loading && !error && sorted && sortColumn && (
         <>
-          <div className={wide ? "ct wide" : "ct"} role="table" aria-label={t("standings:tableLabel", { league: leagueName(leagueCode), season: seasonLabel })}>
+          <div className={wide ? "ct wide" : mobile ? "ct ct-m" : "ct"} role="table" aria-label={t("standings:tableLabel", { league: leagueName(leagueCode), season: seasonLabel })}>
             {shownGroups.length > 1 && (
               <div className="ct-g" style={grid} aria-hidden="true">
                 <span className="cc" style={{ gridColumn: "span 2" }} />
@@ -410,7 +451,7 @@ export function SeasonStatsPage() {
                     {t(GROUP_LABEL[group])}
                   </span>
                 ))}
-                {showForm && <span className="cc gs" />}
+                {formShown && <span className="cc gs" />}
               </div>
             )}
             <div className="ct-h" style={grid} role="row">
@@ -421,24 +462,24 @@ export function SeasonStatsPage() {
                 {t("standings:team")}
               </span>
               {shown.map((col, i) => {
-                const active = sort.key === col.key;
+                const active = activeSort.key === col.key;
                 return (
                   <span
                     key={col.key}
                     className={`cc${active ? " on" : ""}${groupStart(i) ? " gs" : ""}`}
                     role="columnheader"
-                    aria-sort={active ? (sort.dir === "desc" ? "descending" : "ascending") : "none"}
+                    aria-sort={active ? (activeSort.dir === "desc" ? "descending" : "ascending") : "none"}
                   >
                     <button type="button" title={t(col.title)} onClick={() => toggleSort(col.key)}>
-                      {t(col.label)}
+                      {columnLabel(col)}
                       <span className="ct-ar" aria-hidden="true">
-                        {active ? (sort.dir === "desc" ? "▼" : "▲") : ""}
+                        {active ? (activeSort.dir === "desc" ? "▼" : "▲") : ""}
                       </span>
                     </button>
                   </span>
                 );
               })}
-              {showForm && (
+              {formShown && (
                 <span className="cc ct-fm" role="columnheader" title={t("standings:form.columnTitle")}>
                   {t("standings:form.column")}
                 </span>
@@ -461,14 +502,14 @@ export function SeasonStatsPage() {
                   {shown.map((col, i) => (
                     <span
                       key={col.key}
-                      className={`cc${sort.key === col.key ? " on" : ""}${col.pts ? " pts" : ""}${col.lowSampleAware && low ? " low" : ""}${groupStart(i) ? " gs" : ""}`}
+                      className={`cc${activeSort.key === col.key ? " on" : ""}${col.pts ? " pts" : ""}${col.lowSampleAware && low ? " low" : ""}${groupStart(i) ? " gs" : ""}`}
                       role="cell"
                       style={heatStyle(col, s)}
                     >
                       {col.render(s)}
                     </span>
                   ))}
-                  {showForm && (
+                  {formShown && (
                     <span className="cc ct-fm" role="cell" aria-label={t("standings:form.label", { results: team.form.map(formTitle).join(", ") })}>
                       {team.form.length === 0 ? (
                         <span className="f-note">—</span>

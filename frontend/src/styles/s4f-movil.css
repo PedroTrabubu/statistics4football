@@ -110,6 +110,27 @@
 /* La rejilla de jornadas de Partidos, de 6 en 6 como en Picks, Alta y Rachas (de 8 en 8 no cabía en el menú). */
 .s4f.s4f .kmenu .jgrid{grid-template-columns:repeat(6,44px)}
 }
+@media (max-width:599px){
+/* Clasificación: las pestañas, pequeñas como las ligas y los días (no de 23 px en letra estrecha), y se deslizan. */
+.s4f.s4f .fbx .vtabs{gap:0 18px}
+.s4f.s4f .fbx .vtab{min-height:40px;font-size:14px;font-stretch:100%;font-weight:700}
+.s4f.s4f .fbx .vtab.on::after{bottom:0;height:2px}
+/* Su tabla corta (SeasonStatsPage, MOBILE_VIEWS), entera sin deslizar: columnas estrechas de ancho fijo, rótulos en
+   dos líneas si hace falta, el escudo de 20 px y el nombre corto con «…» si aun así no cabe; la racha en cuadritos
+   de 14 px. */
+.s4f.s4f .ct-m .ct-h .cc{padding:0 2px;font-size:10.5px;line-height:1.1;white-space:normal}
+.s4f.s4f .ct-m .ct-h button{gap:1px;text-align:right}
+.s4f.s4f .ct-m .ct-ar{width:auto}
+.s4f.s4f .ct-m .ct-r .cc{min-height:42px;padding:0 2px;font-size:13px}
+.s4f.s4f .ct-m :is(.ct-h,.ct-r) .cc.ct-tm{padding-left:6px}
+.s4f.s4f .ct-m .ct-r .cc.ct-tm{gap:8px;font-size:14px}
+.s4f.s4f .ct-m .ct-tm > img{width:20px;height:20px}
+.s4f.s4f .ct-m .ct-tm > span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.s4f.s4f .ct-m .ct-g .cc{padding:0 3px 6px}
+.s4f.s4f .ct-m :is(.ct-h,.ct-r) > .cc:nth-child(2){box-shadow:none}
+.s4f.s4f .ct-m :is(.ct-h,.ct-r) .cc.ct-fm{gap:2px;padding-left:8px}
+.s4f.s4f .ct-m .rq{width:14px;height:14px;font-size:9px}
+}
 /* Porcentajes y Árbitros: la cabecera de columnas solo cuando la fila de cada equipo cabe en una línea (104 + 260 +
    340 + 20 px y sus huecos); si no, se partía en dos o tres líneas. El orden (% · nombre) sigue en la fila de la
    lista. Por el ancho de la lista, no de la pantalla: también vale para un portátil con el menú abierto. */

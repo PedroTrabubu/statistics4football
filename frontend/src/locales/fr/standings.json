@@ -2,6 +2,12 @@
   "title": "Classement et statistiques",
   "lead": "Le classement du championnat et les statistiques de chaque équipe (buts, mi-temps, corners et cartons), au total, à domicile, à l'extérieur ou sur les 5 derniers matchs. Touchez un en-tête pour trier.",
   "viewsLabel": "Colonnes du tableau",
+  "mobileView": {
+    "form": "Forme",
+    "goals": "Buts",
+    "over": "Plus de",
+    "cleanSheets": "Cages et mi-temps"
+  },
   "view": {
     "standings": "Classement",
     "goals": "Buts et mi-temps",
@@ -119,10 +125,12 @@
     },
     "htOver05": {
       "label": "+0,5 1re pér.",
+      "short": "+0,5",
       "title": "% de matchs avec au moins un but en 1re période"
     },
     "htWin": {
       "label": "Mène à la pause",
+      "short": "Mène",
       "title": "% de matchs où l'équipe mène à la mi-temps"
     },
     "cornersFor": {
