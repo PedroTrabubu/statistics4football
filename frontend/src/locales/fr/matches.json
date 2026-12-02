@@ -313,7 +313,8 @@
       "for": "Pour",
       "against": "Contre",
       "cards": "Cartons",
-      "redCards": "Rouges"
+      "redCards": "Rouges",
+      "penalties": "Penaltys"
     },
     "summary": {
       "season_one": "<bold>{{count}}</bold> match précédent de {{name}} sur la saison {{season}}.",
@@ -344,9 +345,10 @@
       "pointsEach": "Points de cartons de chaque équipe",
       "cardsMatch": "Cartons du match",
       "cardsEach": "Cartons de chaque équipe",
-      "redsMatch": "Cartons rouges du match"
+      "redsMatch": "Cartons rouges du match",
+      "penaltiesMatch": "Penaltys du match"
     },
-    "footnote": "Uniquement les matchs antérieurs à celui-ci. Les équipes : saison {{season}}. Points de cartons : jaune = 10, rouge = 25 (approximatif : la source ne distingue pas un rouge direct d'un second jaune). « Chaque équipe » = les deux équipes dépassent la ligne. Série = matchs consécutifs, en partant du plus récent, où la ligne a été dépassée.",
+    "footnote": "Uniquement les matchs antérieurs à celui-ci. Les équipes : saison {{season}}. Points de cartons : jaune = 10, rouge = 25 (approximatif : la source ne distingue pas un rouge direct d'un second jaune). « Chaque équipe » = les deux équipes dépassent la ligne. Penaltys : tous ceux sifflés, marqués ou non, sans tirs au but (ESPN). Série = matchs consécutifs, en partant du plus récent, où la ligne a été dépassée.",
     "factsTitle": "Avec ces équipes",
     "factsNone": "Cet arbitre n'a pas encore assez de matchs avec ces équipes pour dégager des tendances.",
     "factsNoneVenue": "Cet arbitre n'a pas encore assez de matchs avec ces équipes, dans le même stade qu'aujourd'hui, pour dégager des tendances.",
@@ -375,9 +377,10 @@
     "profileRowTitle": "{{team}} : {{value}} · arbitre : {{referee}}",
     "profileLegend": "Sur les barres des équipes, le trait marque la moyenne de l’arbitre : à droite, l’équipe la dépasse.",
     "expulsions": "Matchs avec expulsion",
-    "expulsionsN_one": "{{hits}} sur {{count}} match",
-    "expulsionsN_many": "{{hits}} sur {{count}} matchs",
-    "expulsionsN_other": "{{hits}} sur {{count}} matchs",
+    "penaltyMatches": "Matchs avec penalty",
+    "rateN_one": "{{hits}} sur {{count}} match",
+    "rateN_many": "{{hits}} sur {{count}} matchs",
+    "rateN_other": "{{hits}} sur {{count}} matchs",
     "leagueTick": "Trait : moyenne de la ligue, {{value}}",
     "smallSampleShort": "Petit échantillon : à titre indicatif",
     "linesTitle": "Lignes · % de matchs au-dessus",

@@ -3,7 +3,17 @@ import { Trans, useTranslation } from "react-i18next";
 import { getMatchRefereeStats } from "../api/client";
 import type { Match, MatchResult, RefereeScope } from "../api/types";
 import { formatFixed, formatLine, formatSeason, withPercent } from "../lib/format";
-import { average, bookingPoints, cards, hitRate, matchRedCards, streak, viewFrom, type TeamMatchView } from "../lib/markets";
+import {
+  average,
+  bookingPoints,
+  cards,
+  hitRate,
+  matchPenalties,
+  matchRedCards,
+  streak,
+  viewFrom,
+  type TeamMatchView,
+} from "../lib/markets";
 import { refereeFacts, refereeFactText, type RefereeFact } from "../lib/patterns";
 import { useApi } from "../lib/useApi";
 import { Corner } from "./s4f/Corner";
@@ -32,6 +42,8 @@ const sum = (a: Pick, b: Pick): Pick => (v) => {
 };
 const pointsTotal = sum(pointsFor, pointsAgainst);
 const cardsTotal = sum(cardsFor, cardsAgainst);
+const penaltiesFor: Pick = (v) => v.statsFor?.penalties ?? null;
+const penaltiesAgainst: Pick = (v) => v.statsAgainst?.penalties ?? null;
 
 const over = (value: Pick, line: number): Hit => (v) => {
   const x = value(v);
@@ -78,16 +90,31 @@ const SECTIONS: LineSection[] = [
     key: "redsMatch",
     lines: [0.5, 1.5].map((line) => ({ line, hit: over(matchRedCards, line) })),
   },
+  {
+    key: "penaltiesMatch",
+    lines: [0.5, 1.5].map((line) => ({ line, hit: over(matchPenalties, line) })),
+  },
 ];
 
-/** Perfil: cada media del árbitro con la de los dos equipos (y su a favor / en contra). */
-const PROFILE: { key: "bookingPoints" | "cards" | "redCards"; total: Pick; parts: [Pick, Pick] | null }[] = [
+/** Una media del perfil: la del árbitro con la de los dos equipos (y su a
+ * favor / en contra). `digits`: decimales (los penaltis, raros, con dos). */
+interface Profile {
+  key: "bookingPoints" | "cards" | "redCards" | "penalties";
+  total: Pick;
+  parts: [Pick, Pick] | null;
+  digits?: number;
+}
+
+/** Las de tarjetas; los penaltis van aparte, junto a su % de partidos. */
+const PROFILE: Profile[] = [
   { key: "bookingPoints", total: pointsTotal, parts: [pointsFor, pointsAgainst] },
   { key: "cards", total: cardsTotal, parts: [cardsFor, cardsAgainst] },
   { key: "redCards", total: matchRedCards, parts: null },
 ];
+const PENALTIES_PROFILE: Profile = { key: "penalties", total: matchPenalties, parts: [penaltiesFor, penaltiesAgainst], digits: 2 };
 
 const anyRed = over(matchRedCards, 0.5);
+const anyPenalty = over(matchPenalties, 0.5);
 
 /** Tono del mapa de calor (los del córner): de menos del 20 % a 85 % o más. */
 const SCALE = [20, 40, 55, 70, 85];
@@ -245,7 +272,9 @@ export function RefereePanel({ match, history }: { match: Match; history?: Match
         {PROFILE.map((p) => (
           <ProfileTile key={p.key} profile={p} columns={columns} league={match.league_code} />
         ))}
-        <ExpulsionsTile views={columns[0].views} history={history ?? null} />
+        <RateTile label={t("matches:referee.expulsions")} hit={anyRed} views={columns[0].views} history={history ?? null} />
+        <ProfileTile profile={PENALTIES_PROFILE} columns={columns} league={match.league_code} />
+        <RateTile label={t("matches:referee.penaltyMatches")} hit={anyPenalty} views={columns[0].views} history={history ?? null} />
       </div>
       <p className="rf-leg">
         <i />
@@ -289,12 +318,13 @@ export function RefereePanel({ match, history }: { match: Match; history?: Match
 
 /** Una media del árbitro, en grande, y debajo la de cada equipo con su barra;
  * la raya de cada barra es la media del árbitro. */
-function ProfileTile({ profile, columns, league }: { profile: (typeof PROFILE)[number]; columns: Column[]; league: string }) {
+function ProfileTile({ profile, columns, league }: { profile: Profile; columns: Column[]; league: string }) {
   const { t } = useTranslation();
   const teams = columns.slice(1);
   const values = columns.map((c) => average(c.views, profile.total));
   const max = Math.max(...values.map((v) => v ?? 0)) * 1.15 || 1;
-  const fixed = (v: number | null) => (v === null ? "—" : formatFixed(v, 1));
+  const digits = profile.digits ?? 1;
+  const fixed = (v: number | null) => (v === null ? "—" : formatFixed(v, digits));
   const width = (v: number | null) => (v === null ? 0 : (100 * v) / max);
   return (
     <div className="rf-t">
@@ -309,7 +339,7 @@ function ProfileTile({ profile, columns, league }: { profile: (typeof PROFILE)[n
           ? profile.parts
               .map((part, k) => {
                 const x = average(c.views, part);
-                return x === null ? "" : `${t(`matches:referee.average.${k ? "against" : "for"}`).toLowerCase()} ${formatFixed(x, 1)}`;
+                return x === null ? "" : `${t(`matches:referee.average.${k ? "against" : "for"}`).toLowerCase()} ${formatFixed(x, digits)}`;
               })
               .filter(Boolean)
               .join(" · ")
@@ -333,22 +363,22 @@ function ProfileTile({ profile, columns, league }: { profile: (typeof PROFILE)[n
   );
 }
 
-/** Expulsiones con este árbitro, junto a lo habitual en la liga (`history`).
- * Suceso raro: se da siempre con su muestra. */
-function ExpulsionsTile({ views, history }: { views: TeamMatchView[]; history: MatchResult[] | null }) {
+/** % de partidos del árbitro con un suceso raro (expulsión, penalti), junto
+ * a lo habitual en la liga (`history`). Se da siempre con su muestra. */
+function RateTile({ label, hit, views, history }: { label: string; hit: Hit; views: TeamMatchView[]; history: MatchResult[] | null }) {
   const { t } = useTranslation();
   const leagueViews = (history ?? []).map((m) => viewFrom(m, "home")).filter((v): v is TeamMatchView => v !== null);
-  const reds = hitRate(views, { hit: anyRed });
-  const leagueReds = hitRate(leagueViews, { hit: anyRed });
-  if (reds.pct === null) return null;
-  const pct = Math.round(reds.pct * 100);
-  const league = leagueReds.pct === null ? null : Math.round(leagueReds.pct * 100);
+  const rate = hitRate(views, { hit });
+  const leagueRate = hitRate(leagueViews, { hit });
+  if (rate.pct === null) return null;
+  const pct = Math.round(rate.pct * 100);
+  const league = leagueRate.pct === null ? null : Math.round(leagueRate.pct * 100);
   return (
     <div className="rf-t">
-      <span className="f-kick">{t("matches:referee.expulsions")}</span>
+      <span className="f-kick">{label}</span>
       <span className="rf-big">
         <b className="cond num">{withPercent(String(pct))}</b>
-        <span className="f-note">{t("matches:referee.expulsionsN", { hits: reds.hits, count: reds.total })}</span>
+        <span className="f-note">{t("matches:referee.rateN", { hits: rate.hits, count: rate.total })}</span>
       </span>
       <span className="rf-row">
         <span>{t("matches:referee.refereeShort")}</span>
