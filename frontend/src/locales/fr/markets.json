@@ -323,6 +323,14 @@
       "noData": "Aucun match cette saison : {{team}}",
       "pick": "choisissez un match"
     },
+    "nextReferee": {
+      "button": "Arbitres de la journée",
+      "card": "Voir {{referee}}, arbitre de {{home}}–{{away}}",
+      "cardNotDesignated": "{{home}}–{{away}} : arbitre pas encore désigné",
+      "notDesignated": "Non désigné",
+      "notDesignatedTitle": "L’arbitre de ce match n’a pas encore été désigné (annonce en général 2 ou 3 jours avant).",
+      "noData": "Aucun match de {{name}} cette saison : essayez « Toutes les saisons »."
+    },
     "average": "{{value}} {{label}}",
     "home": "Domicile",
     "away": "Extérieur",

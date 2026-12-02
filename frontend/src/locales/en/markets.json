@@ -322,6 +322,14 @@
       "noData": "No matches this season: {{team}}",
       "pick": "pick a match"
     },
+    "nextReferee": {
+      "button": "Matchday referees",
+      "card": "See {{referee}}, referee of {{home}}–{{away}}",
+      "cardNotDesignated": "{{home}}–{{away}}: referee not appointed yet",
+      "notDesignated": "Not appointed",
+      "notDesignatedTitle": "The referee for this match hasn't been appointed yet (usually announced 2 or 3 days before).",
+      "noData": "No matches for {{name}} this season: try ‘All seasons’."
+    },
     "average": "{{value}} {{label}}",
     "home": "Home",
     "away": "Away",

@@ -114,17 +114,28 @@ function MarketView({
   // Filas desplegadas; null = la de inicio (la primera de la lista).
   const [openKeys, setOpenKeys] = useState<string[] | null>(null);
   const listTop = useRef<HTMLDivElement>(null);
-  const compareMatch = (keys: string[]) => {
-    setPicked(keys);
-    if (keys.length === 0) return;
-    setOpenKeys((now) => [...new Set([...(now ?? []), ...keys])]);
-    // Si la comparación queda fuera de la pantalla, se baja hasta ella.
+  /** Si lo elegido queda fuera de la pantalla, se baja hasta la lista. */
+  const scrollToList = () =>
     requestAnimationFrame(() => {
       const top = listTop.current;
       if (!top || top.getBoundingClientRect().top < window.innerHeight * 0.7) return;
       const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       top.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
     });
+  const compareMatch = (keys: string[]) => {
+    setPicked(keys);
+    if (keys.length === 0) return;
+    setOpenKeys((now) => [...new Set([...(now ?? []), ...keys])]);
+    scrollToList();
+  };
+  // Árbitros de la jornada: el árbitro elegido, en el buscador y con su fila
+  // desplegada (como al llegar desde la ficha con ?referee=); null lo quita.
+  const showReferee = (referee: string | null) => {
+    setQuery(referee ?? "");
+    setPicked([]);
+    if (referee === null) return;
+    setOpenKeys((now) => [...new Set([...(now ?? []), referee])]);
+    scrollToList();
   };
 
   const { data: leagues } = useApi(() => getLeagues(), []);
@@ -490,6 +501,21 @@ function MarketView({
                   available={new Set(rows.map((r) => r.group.key))}
                   picked={comparing}
                   onCompare={compareMatch}
+                />
+              )}
+              {mode === "referee" && (
+                <NextMatchdayMenu
+                  mode="referee"
+                  leagueId={leagueId}
+                  leagueCode={leagueCode}
+                  available={new Set(rows.map((r) => r.group.key))}
+                  picked={rows.some((r) => r.group.key === query) ? [query] : []}
+                  onCompare={(keys) => showReferee(keys[0] ?? null)}
+                  rateOf={(referee) => {
+                    const row = rows.find((r) => r.group.key === referee);
+                    const pct = row ? pctOf(row.overall) : null;
+                    return pct === null ? null : withPercent(String(pct));
+                  }}
                 />
               )}
               {mode === "team" && (
