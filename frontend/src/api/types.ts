@@ -67,6 +67,8 @@ export interface TeamMatchStats {
   shots_on_target: number | null;
   /** Understat: solo las cinco grandes ligas. */
   xg?: number | null;
+  /** Penaltis señalados a favor (ESPN; sin tandas). null hasta que se cargan. */
+  penalties?: number | null;
 }
 
 export type RefereeScope = "season" | "all";

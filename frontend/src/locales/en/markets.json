@@ -242,6 +242,20 @@
       "detailInline": "red cards",
       "average": "red cards per match",
       "note": "The source doesn't distinguish a straight red from a second yellow: both count."
+    },
+    "penalties": {
+      "label": "Penalties",
+      "title": "Penalties in the match",
+      "description": "Matches with at least one penalty awarded (to either team), with none, or with two or more.",
+      "option": {
+        "yes": "Any",
+        "no": "None",
+        "twoOrMore": "2 or more"
+      },
+      "detail": "Penalties",
+      "detailInline": "penalties",
+      "average": "penalties per match",
+      "note": "From ESPN. Every penalty awarded counts, scored or not; penalty shootouts don't."
     }
   },
   "page": {
@@ -308,6 +322,14 @@
       "noData": "No matches this season: {{team}}",
       "pick": "pick a match"
     },
+    "nextReferee": {
+      "button": "Matchday referees",
+      "card": "See {{referee}}, referee of {{home}}–{{away}}",
+      "cardNotDesignated": "{{home}}–{{away}}: referee not appointed yet",
+      "notDesignated": "Not appointed",
+      "notDesignatedTitle": "The referee for this match hasn't been appointed yet (usually announced 2 or 3 days before).",
+      "noData": "No matches for {{name}} this season: try ‘All seasons’."
+    },
     "average": "{{value}} {{label}}",
     "home": "Home",
     "away": "Away",
@@ -322,6 +344,7 @@
     "noData": "No data",
     "noMatchesShort": "No matches",
     "noMatchesList": "No matches.",
+    "upcomingTitle": "To be played: referee appointed, no data yet",
     "rateSummary_one": "{{hits}} of {{count}} match",
     "rateSummary_other": "{{hits}} of {{count}} matches",
     "rateSummaryMissing_one": "{{hits}} of {{count}} match ({{missing}} without data)",
@@ -610,6 +633,23 @@
           "hit": "2 red cards or more",
           "miss": "Fewer than 2",
           "what": "There were 2 red cards or more"
+        }
+      },
+      "penaltis": {
+        "si": {
+          "hit": "A penalty",
+          "miss": "No penalty",
+          "what": "There was a penalty"
+        },
+        "no": {
+          "hit": "No penalty",
+          "miss": "A penalty",
+          "what": "There were no penalties"
+        },
+        "dos": {
+          "hit": "2 penalties or more",
+          "miss": "Fewer than 2",
+          "what": "There were 2 penalties or more"
         }
       }
     }

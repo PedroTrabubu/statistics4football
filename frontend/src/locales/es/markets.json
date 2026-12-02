@@ -242,6 +242,20 @@
       "detailInline": "rojas",
       "average": "rojas por partido",
       "note": "La fuente no distingue una roja directa de una segunda amarilla: cuentan las dos."
+    },
+    "penalties": {
+      "label": "Penaltis",
+      "title": "Penaltis en el partido",
+      "description": "Partidos con algún penalti señalado (a cualquiera de los dos equipos), sin ninguno o con dos o más.",
+      "option": {
+        "yes": "Alguno",
+        "no": "Ninguno",
+        "twoOrMore": "2 o más"
+      },
+      "detail": "Penaltis",
+      "detailInline": "penaltis",
+      "average": "penaltis por partido",
+      "note": "De ESPN. Cuentan todos los penaltis señalados, se marquen o no; las tandas de penaltis, no."
     }
   },
   "page": {
@@ -309,6 +323,14 @@
       "noData": "Sin partidos en esta temporada: {{team}}",
       "pick": "elige un partido"
     },
+    "nextReferee": {
+      "button": "Árbitros de la jornada",
+      "card": "Ver a {{referee}}, árbitro del {{home}}–{{away}}",
+      "cardNotDesignated": "{{home}}–{{away}}: árbitro sin designar",
+      "notDesignated": "Sin designar",
+      "notDesignatedTitle": "Aún no se ha designado el árbitro de este partido (suele anunciarse 2 o 3 días antes).",
+      "noData": "Sin partidos de {{name}} en esta temporada: prueba con «Todas las temporadas»."
+    },
     "average": "{{value}} {{label}}",
     "home": "Local",
     "away": "Visitante",
@@ -323,6 +345,7 @@
     "noData": "Sin datos",
     "noMatchesShort": "Sin partidos",
     "noMatchesList": "Sin partidos.",
+    "upcomingTitle": "Por jugar: árbitro ya designado, aún sin datos",
     "rateSummary_one": "{{hits}} de {{count}} partido",
     "rateSummary_many": "{{hits}} de {{count}} partidos",
     "rateSummary_other": "{{hits}} de {{count}} partidos",
@@ -623,6 +646,23 @@
           "hit": "2 rojas o más",
           "miss": "Menos de 2",
           "what": "Hubo 2 expulsiones o más"
+        }
+      },
+      "penaltis": {
+        "si": {
+          "hit": "Algún penalti",
+          "miss": "Ningún penalti",
+          "what": "Hubo algún penalti"
+        },
+        "no": {
+          "hit": "Ningún penalti",
+          "miss": "Algún penalti",
+          "what": "No hubo penaltis"
+        },
+        "dos": {
+          "hit": "2 penaltis o más",
+          "miss": "Menos de 2",
+          "what": "Hubo 2 penaltis o más"
         }
       }
     }

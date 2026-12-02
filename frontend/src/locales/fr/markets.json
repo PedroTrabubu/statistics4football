@@ -242,6 +242,20 @@
       "detailInline": "cartons rouges",
       "average": "cartons rouges par match",
       "note": "La source ne distingue pas un rouge direct d'un second jaune : les deux comptent."
+    },
+    "penalties": {
+      "label": "Penaltys",
+      "title": "Penaltys dans le match",
+      "description": "Matchs avec au moins un penalty sifflé (pour l'une ou l'autre équipe), sans aucun, ou avec deux ou plus.",
+      "option": {
+        "yes": "Au moins un",
+        "no": "Aucun",
+        "twoOrMore": "2 ou plus"
+      },
+      "detail": "Penaltys",
+      "detailInline": "penaltys",
+      "average": "penaltys par match",
+      "note": "Source : ESPN. Tous les penaltys sifflés comptent, marqués ou non ; pas les tirs au but."
     }
   },
   "page": {
@@ -309,6 +323,14 @@
       "noData": "Aucun match cette saison : {{team}}",
       "pick": "choisissez un match"
     },
+    "nextReferee": {
+      "button": "Arbitres de la journée",
+      "card": "Voir {{referee}}, arbitre de {{home}}–{{away}}",
+      "cardNotDesignated": "{{home}}–{{away}} : arbitre pas encore désigné",
+      "notDesignated": "Non désigné",
+      "notDesignatedTitle": "L’arbitre de ce match n’a pas encore été désigné (annonce en général 2 ou 3 jours avant).",
+      "noData": "Aucun match de {{name}} cette saison : essayez « Toutes les saisons »."
+    },
     "average": "{{value}} {{label}}",
     "home": "Domicile",
     "away": "Extérieur",
@@ -323,6 +345,7 @@
     "noData": "Pas de données",
     "noMatchesShort": "Aucun match",
     "noMatchesList": "Aucun match.",
+    "upcomingTitle": "Match à jouer, arbitre déjà désigné, pas encore de données",
     "rateSummary_one": "{{hits}} sur {{count}} match",
     "rateSummary_many": "{{hits}} sur {{count}} matchs",
     "rateSummary_other": "{{hits}} sur {{count}} matchs",
@@ -623,6 +646,23 @@
           "hit": "2 rouges ou plus",
           "miss": "Moins de 2",
           "what": "Il y a eu 2 cartons rouges ou plus"
+        }
+      },
+      "penaltis": {
+        "si": {
+          "hit": "Un penalty",
+          "miss": "Aucun penalty",
+          "what": "Il y a eu un penalty"
+        },
+        "no": {
+          "hit": "Aucun penalty",
+          "miss": "Un penalty",
+          "what": "Il n’y a eu aucun penalty"
+        },
+        "dos": {
+          "hit": "2 penaltys ou plus",
+          "miss": "Moins de 2",
+          "what": "Il y a eu 2 penaltys ou plus"
         }
       }
     }

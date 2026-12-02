@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MatchResult, TeamMatchStats } from "../api/types";
-import { findMarket, groupByReferee, hitRate, matchRedCards } from "./markets";
+import { findMarket, groupByReferee, hitRate, matchPenalties, matchRedCards } from "./markets";
 
 const STATS: TeamMatchStats = { corners: 5, yellow_cards: 2, red_cards: 0, fouls: 10, shots: 10, shots_on_target: 4 };
 
@@ -48,5 +48,33 @@ describe("expulsiones", () => {
 
   it("es un mercado de partido: sale en Árbitros", () => {
     expect(findMarket("expulsiones")!.matchLevel).toBe(true);
+  });
+});
+
+describe("penaltis", () => {
+  const withPenalties = (m: MatchResult, home: number | null, away: number | null): MatchResult => ({
+    ...m,
+    home_stats: m.home_stats && { ...m.home_stats, penalties: home },
+    away_stats: m.away_stats && { ...m.away_stats, penalties: away },
+  });
+  // El tercero, con estadísticas pero aún sin penaltis cargados: no cuenta.
+  const penaltyViews = groupByReferee([
+    withPenalties(match(1, [0, 0]), 1, 0),
+    withPenalties(match(2, [0, 0]), 0, 0),
+    withPenalties(match(3, [0, 0]), null, null),
+    withPenalties(match(4, [0, 0]), 1, 1),
+  ])[0].all;
+
+  it("cuenta los de los dos equipos y un partido sin el dato no es cero", () => {
+    expect(penaltyViews.map(matchPenalties)).toEqual([1, 0, null, 2]);
+    const market = findMarket("penaltis")!;
+    const option = (key: string) => market.options.find((o) => o.key === key)!;
+    expect(hitRate(penaltyViews, option("si"))).toEqual({ hits: 2, total: 3, missing: 1, pct: 2 / 3 });
+    expect(hitRate(penaltyViews, option("no")).hits).toBe(1);
+    expect(hitRate(penaltyViews, option("dos")).hits).toBe(1);
+  });
+
+  it("es un mercado de partido: sale en Árbitros", () => {
+    expect(findMarket("penaltis")!.matchLevel).toBe(true);
   });
 });

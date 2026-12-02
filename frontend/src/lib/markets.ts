@@ -102,6 +102,9 @@ export function bookingPoints(stats: TeamMatchStats | null): number | null {
 /** Rojas del partido, de los dos equipos. */
 export const matchRedCards = (v: TeamMatchView) => add(stat(v.statsFor, "red_cards"), stat(v.statsAgainst, "red_cards"));
 
+/** Penaltis señalados en el partido, a los dos equipos. */
+export const matchPenalties = (v: TeamMatchView) => add(stat(v.statsFor, "penalties"), stat(v.statsAgainst, "penalties"));
+
 const htTotal = (v: TeamMatchView) => add(v.htFor, v.htAgainst);
 const secondHalfFor = (v: TeamMatchView) => (v.htFor === null ? null : v.goalsFor - v.htFor);
 const secondHalfAgainst = (v: TeamMatchView) => (v.htAgainst === null ? null : v.goalsAgainst - v.htAgainst);
@@ -579,6 +582,26 @@ export const MARKETS: MarketDef[] = [
       matchLevel: true,
       detail: singleDetail("redCards", statDetail((s) => stat(s, "red_cards"))),
       average: singleAverage("redCards", matchRedCards),
+    },
+    true,
+  ),
+  single(
+    "penalties",
+    {
+      slug: "penaltis",
+      group: "stats",
+      options: [
+        option("penalties", "si", "yes", (v) => gt(matchPenalties(v), 0.5)),
+        option("penalties", "no", "no", (v) => {
+          const penalties = matchPenalties(v);
+          return penalties === null ? null : penalties === 0;
+        }),
+        option("penalties", "dos", "twoOrMore", (v) => gt(matchPenalties(v), 1.5)),
+      ],
+      defaultOption: "si",
+      matchLevel: true,
+      detail: singleDetail("penalties", statDetail((s) => stat(s, "penalties"))),
+      average: singleAverage("penalties", matchPenalties),
     },
     true,
   ),

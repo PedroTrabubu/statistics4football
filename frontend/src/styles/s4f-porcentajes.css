@@ -92,6 +92,10 @@
 .s4f .kmenu .km-item:disabled{opacity:.45;cursor:default}
 .s4f .km-teams{display:flex;align-items:center;gap:8px;min-width:0}
 .s4f .km-when{flex:none;font-size:12px;font-weight:500;opacity:.75}
+/* Árbitros de la jornada: el árbitro (y su %) encima de la hora. */
+.s4f .km-ref{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none;text-align:right;font-size:13px}
+.s4f .km-ref b{color:inherit}
+.s4f .kmenu .km-item:has(.km-ref){padding-top:5px;padding-bottom:5px}
 .s4f .km-title{padding:6px 8px 8px;font-size:13px;font-weight:700;color:var(--muted)}
 .s4f .km-note{padding:8px;font-size:13px;color:var(--muted)}
 /* Fecha «2 nov 2026» (con año): columna de 88 px en vez de 64 y en una línea. */

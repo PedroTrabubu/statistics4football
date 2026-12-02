@@ -27,6 +27,9 @@ class TeamMatchStats(Base):
     fouls: Mapped[int | None] = mapped_column(Integer, nullable=True)
     yellow_cards: Mapped[int | None] = mapped_column(Integer, nullable=True)
     red_cards: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Penaltis señalados a favor del equipo (sin tandas). No vienen en el CSV:
+    # los pone app/ingestion/espn_penalties.py desde ESPN.
+    penalties: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     elo_pre: Mapped[float | None] = mapped_column(Float, nullable=True)
     elo_post: Mapped[float | None] = mapped_column(Float, nullable=True)

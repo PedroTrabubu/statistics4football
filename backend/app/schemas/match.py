@@ -35,6 +35,8 @@ class TeamMatchStatsOut(BaseModel):
     shots_on_target: int | None
     # Understat: solo las cinco grandes ligas; None en el resto.
     xg: float | None = None
+    # Penaltis señalados a favor (ESPN); None si aún no se han cargado.
+    penalties: int | None = None
 
 
 class MatchResultOut(MatchOut):
@@ -132,6 +134,7 @@ def _stats_out(stats: TeamMatchStats | None) -> TeamMatchStatsOut | None:
         shots=stats.shots,
         shots_on_target=stats.shots_on_target,
         xg=stats.xg,
+        penalties=stats.penalties,
     )
 
 

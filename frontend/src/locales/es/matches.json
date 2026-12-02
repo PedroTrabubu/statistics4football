@@ -313,7 +313,8 @@
       "for": "A favor",
       "against": "En contra",
       "cards": "Tarjetas",
-      "redCards": "Rojas"
+      "redCards": "Rojas",
+      "penalties": "Penaltis"
     },
     "summary": {
       "season_one": "<bold>{{count}}</bold> partido anterior de {{name}} en la temporada {{season}}.",
@@ -344,9 +345,10 @@
       "pointsEach": "Puntos de tarjeta de cada equipo",
       "cardsMatch": "Tarjetas del partido",
       "cardsEach": "Tarjetas de cada equipo",
-      "redsMatch": "Rojas del partido"
+      "redsMatch": "Rojas del partido",
+      "penaltiesMatch": "Penaltis del partido"
     },
-    "footnote": "Solo partidos anteriores a este. Los equipos, en la temporada {{season}}. Puntos de tarjeta: amarilla = 10, roja = 25 (aproximado: la fuente no distingue una roja directa de una segunda amarilla). «Cada equipo» = los dos equipos superan la línea. Racha = partidos seguidos, desde el más reciente, en los que se superó.",
+    "footnote": "Solo partidos anteriores a este. Los equipos, en la temporada {{season}}. Puntos de tarjeta: amarilla = 10, roja = 25 (aproximado: la fuente no distingue una roja directa de una segunda amarilla). «Cada equipo» = los dos equipos superan la línea. Penaltis: los señalados, se marquen o no, sin tandas (de ESPN). Racha = partidos seguidos, desde el más reciente, en los que se superó.",
     "factsTitle": "Con estos equipos",
     "factsNone": "Este árbitro no tiene aún suficientes partidos con estos equipos para destacar patrones.",
     "factsNoneVenue": "Este árbitro no tiene aún suficientes partidos con estos equipos para destacar patrones jugando en el mismo campo que hoy.",
@@ -375,9 +377,10 @@
     "profileRowTitle": "{{team}}: {{value}} · árbitro: {{referee}}",
     "profileLegend": "En las barras de los equipos, la raya marca la media del árbitro: a la derecha, el equipo pasa de su media.",
     "expulsions": "Partidos con expulsión",
-    "expulsionsN_one": "{{hits}} de {{count}} partido",
-    "expulsionsN_many": "{{hits}} de {{count}} partidos",
-    "expulsionsN_other": "{{hits}} de {{count}} partidos",
+    "penaltyMatches": "Partidos con penalti",
+    "rateN_one": "{{hits}} de {{count}} partido",
+    "rateN_many": "{{hits}} de {{count}} partidos",
+    "rateN_other": "{{hits}} de {{count}} partidos",
     "leagueTick": "Raya: media de la liga, {{value}}",
     "smallSampleShort": "Muestra pequeña: tómalo como orientativo",
     "linesTitle": "Líneas · % de partidos que la superan",

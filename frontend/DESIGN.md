@@ -305,8 +305,9 @@ rótulos solo si hay de los dos). Puesto de cada equipo = clasificación antes d
   05 Forma · 06 Enfrentamientos).
 - **Secciones plegadas con su dato**, un nombre por bloque igual en resumen, fila y barra: 01 Resultado ·
   02 Picks · 03 Estadísticas · 04 Clasificación (escalera de puntos de los 20 con zonas) · 05 Forma (Comparativa ·
-  últimos 5 + Últimos 10 partidos) · 06 Enfrentamientos · 07 Temporada · 08 Árbitro (selectores con muestra, perfil,
-  «Con estos equipos» con córner y cuadritos, líneas como mapa de calor) · 09 Otros partidos (**desplegada** de
+  últimos 5 + Últimos 10 partidos) · 06 Enfrentamientos · 07 Temporada · 08 Árbitro (selectores con muestra, perfil
+  en 3 columnas: puntos, tarjetas y rojas; debajo, partidos con expulsión, penaltis y partidos con penalti, cada %
+  con la raya de la liga; «Con estos equipos» con córner y cuadritos, líneas como mapa de calor, penaltis incluidos) · 09 Otros partidos (**desplegada** de
   inicio, tarjetas 3 × 3).
 - «Alta confianza» en texto tinta + raya del umbral 80 % en las barras. Picks = ranking con córner.
 
@@ -401,7 +402,15 @@ definición de 16 px). Tarjetas y Puntos de tarjeta, en Mercados (sin la marca �
 **Árbitros** (`/football/stats/referees`): sin tablero en el mockup; **se queda con las filas de Porcentajes**
 (decisión del usuario, 2026-11-26): córner y % de la línea elegida, cuadritos, media por partido, intervalo del 95 % y
 si se separa de la liga, barra del total; al desplegar, sus partidos. Se probó un mapa de calor árbitro × línea (como
-«Líneas» de la Ficha) y se descartó.
+«Líneas» de la Ficha) y se descartó. **«Árbitros de la jornada»** (2026-12-02), el mismo menú que «Comparar partido de
+la jornada» de Porcentajes: cada partido pendiente de la siguiente jornada con su árbitro designado y su % en la opción
+elegida, encima de la hora; al elegir uno, su nombre va al buscador y su fila se despliega. Sin designar («Sin
+designar») o sin partidos en la temporada, no se puede elegir. Si hoy hay partidos de otra jornada (adelantados o
+aplazados), van antes en un bloque «Hoy · 2 dic · Jornada 23»; también en el menú de Porcentajes. Mercado
+**Penaltis** (alguno / ninguno / 2 o más). Al desplegar un árbitro, sus **partidos ya designados y por jugar** van
+delante, en gris (ni verde ni rojo): cuadrito gris, la hora en lugar del marcador (enlace a la ficha) y «—» en los
+datos; en el mismo orden que el resto (el próximo, justo encima del último jugado). Solo en la temporada en curso o
+en todas.
 
 **Picks (combinadas)** (`/football/picks`): oculta con `SHOW_BETTING=false`; fuera del rediseño por ahora.
 
@@ -457,8 +466,10 @@ Inventario de partida; se completa página a página antes de tocarla.
   carga y error por bloque; enlaces `#seccion` abren su sección.
 - **Clasificación:** 3 vistas; Total / Local / Visitante / Últimos 5; mínimo de partidos; mapa de calor; racha; orden
   por columna asc/desc; # = posición real; gris con < 5 PJ; aviso sin córners; vacío filtrado; leyenda y ocultos.
-- **Porcentajes:** las 18 estadísticas; opción, línea, periodo y búsqueda; orden; comparar partido de la jornada;
-  detalle Local/Visitante · Todos; desplegar todos.
+- **Porcentajes:** las 18 estadísticas y Penaltis (2026-12-02); opción, línea, periodo y búsqueda; orden; comparar partido de
+  la jornada; detalle Local/Visitante · Todos; desplegar todos.
+- **Árbitros:** los mercados de partido (con Penaltis); temporada o todas; opción, línea, periodo y búsqueda; orden;
+  comparar dos; árbitros de la jornada; desplegar todos; llegada desde la ficha con `?referee=`.
 - **Picks probables:** las 4 vistas, días, fuerza, jornadas jugadas, resumen y tabla de aciertos ordenable.
 - **Alta probabilidad, Rachas, Aciertos, Glosario:** todas las vistas y filtros actuales (inventario detallado
   pendiente).
