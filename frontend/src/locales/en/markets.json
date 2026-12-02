@@ -344,6 +344,7 @@
     "noData": "No data",
     "noMatchesShort": "No matches",
     "noMatchesList": "No matches.",
+    "upcomingTitle": "To be played: referee appointed, no data yet",
     "rateSummary_one": "{{hits}} of {{count}} match",
     "rateSummary_other": "{{hits}} of {{count}} matches",
     "rateSummaryMissing_one": "{{hits}} of {{count}} match ({{missing}} without data)",

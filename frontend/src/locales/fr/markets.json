@@ -345,6 +345,7 @@
     "noData": "Pas de données",
     "noMatchesShort": "Aucun match",
     "noMatchesList": "Aucun match.",
+    "upcomingTitle": "Match à jouer, arbitre déjà désigné, pas encore de données",
     "rateSummary_one": "{{hits}} sur {{count}} match",
     "rateSummary_many": "{{hits}} sur {{count}} matchs",
     "rateSummary_other": "{{hits}} sur {{count}} matchs",

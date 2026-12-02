@@ -56,6 +56,9 @@ body{margin:0}
 .s4f .mrow{display:grid;grid-template-columns:12px 64px minmax(0,1fr) 52px minmax(0,1fr) 28px;align-items:center;gap:10px;min-height:42px;margin-top:4px;padding:0 10px;border-radius:3px;font-size:14px}
 .s4f .mrow.y{background:var(--hit-bg)}
 .s4f .mrow.n{background:var(--miss-bg)}
+/* Por jugar (el próximo partido ya designado de un árbitro): gris, sin datos. */
+.s4f .mrow.p{background:color-mix(in srgb,var(--line) 14%,transparent)}
+.s4f .mrow.p :is(.yn,.cc){color:var(--muted)}
 .s4f .yn{font-size:13px;font-weight:700;text-align:right}
 .s4f .y .yn{color:var(--hit-ink)}
 .s4f .n .yn{color:var(--miss-ink)}

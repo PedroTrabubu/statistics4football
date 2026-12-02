@@ -2,7 +2,8 @@ import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react"
 import { Trans, useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { QUERY, marketFromUrl, matchPath, statPath } from "../lib/routes";
-import { getLeagueContextResults, getLeagueResults, getLeagueSeasons, getLeagues } from "../api/client";
+import { getLeagueContextResults, getLeagueResults, getLeagueSeasons, getLeagues, getUpcomingMatches } from "../api/client";
+import type { Match } from "../api/types";
 import { LeagueSwitch } from "../components/LeagueSwitch";
 import { NextMatchdayMenu } from "../components/NextMatchdayCompare";
 import { PageHero } from "../components/PageHero";
@@ -11,7 +12,7 @@ import { Crest } from "../components/s4f/Crest";
 import { FilterBar, FilterGroup, ListRow, TextOptions } from "../components/s4f/Filters";
 import { HitBar } from "../components/s4f/HitBar";
 import { EmptyView, ErrorView, LoadingView } from "../components/StatusView";
-import { formatFixed, formatMatchDate, formatSeason, withPercent } from "../lib/format";
+import { formatCardTime, formatFixed, formatMatchDate, formatSeason, withPercent } from "../lib/format";
 import { optionPhrases } from "../lib/marketPhrases";
 import {
   MARKETS,
@@ -170,6 +171,23 @@ function MarketView({
     // Cada temporada viene de la más reciente a la más antigua, y ellas también.
     return Promise.all((seasons ?? []).map((s) => getLeagueResults(leagueId, s))).then((lists) => lists.flat());
   }, [leagueId, effectiveSeason, allSeasons, seasons?.join()]);
+
+  // Por árbitro: sus próximos partidos ya designados, en gris al principio de
+  // sus partidos y, como ellos, del más lejano al más cercano (el próximo,
+  // justo encima del último jugado). Solo en la temporada en curso (o todas).
+  const withUpcoming = mode === "referee" && (allSeasons || (effectiveSeason !== undefined && effectiveSeason === seasons?.[0]));
+  const { data: upcoming } = useApi(
+    () => (withUpcoming && leagueId !== undefined ? getUpcomingMatches({ league_id: leagueId, limit: 100 }) : Promise.resolve([])),
+    [withUpcoming, leagueId],
+  );
+  const upcomingByReferee = useMemo(() => {
+    const byReferee = new Map<string, Match[]>();
+    for (const m of [...(upcoming ?? [])].sort((a, b) => b.date.localeCompare(a.date))) {
+      if (!m.referee || m.league_id !== leagueId) continue;
+      byReferee.set(m.referee, [...(byReferee.get(m.referee) ?? []), m]);
+    }
+    return byReferee;
+  }, [upcoming, leagueId]);
 
   // Champions: cada equipo, tambien en su liga. La primera fila sale
   // desplegada, así que se pide de entrada.
@@ -619,6 +637,7 @@ function MarketView({
               leaguePct={leagueRate?.pct ?? null}
               open={isOpen(group.key)}
               onToggle={() => toggleRow(group.key)}
+              upcoming={mode === "referee" ? upcomingByReferee.get(group.key) : undefined}
               checked={picked.includes(group.key)}
               onCompare={() => toggle(group.key)}
               domestic={
@@ -688,6 +707,7 @@ function GroupRow({
   checked,
   onCompare,
   domestic,
+  upcoming,
 }: {
   index: number;
   mode: Mode;
@@ -704,6 +724,8 @@ function GroupRow({
   checked: boolean;
   onCompare: () => void;
   domestic?: DomesticState;
+  /** Por árbitro: sus próximos partidos ya designados. */
+  upcoming?: Match[];
 }) {
   const { t } = useTranslation();
   const all = take(group.all);
@@ -785,7 +807,7 @@ function GroupRow({
 
       {open && (
         <div className="pt-open">
-          <GroupMatches group={group} market={market} option={option} view={view} take={take} />
+          <GroupMatches group={group} market={market} option={option} view={view} take={take} upcoming={upcoming} />
           {domestic && <DomesticMatches state={domestic} market={market} option={option} view={view} take={take} />}
           <label className="pt-cmp">
             <input type="checkbox" checked={checked} onChange={onCompare} /> {t("markets:page.compare")}
@@ -819,19 +841,22 @@ function IntervalNote({ rate, leaguePct }: { rate: HitRate; leaguePct: number | 
   );
 }
 
-/** Los partidos de una fila: local y visitante, o todos juntos. */
+/** Los partidos de una fila: local y visitante, o todos juntos (con los
+ * próximos, `upcoming`, delante). */
 function GroupMatches({
   group,
   market,
   option,
   view,
   take,
+  upcoming,
 }: {
   group: MatchGroup;
   market: MarketDef;
   option: MarketOption;
   view: ViewMode;
   take: (views: TeamMatchView[]) => TeamMatchView[];
+  upcoming?: Match[];
 }) {
   const { t } = useTranslation();
   const basis = market.detail ? "480px" : "340px";
@@ -846,6 +871,7 @@ function GroupMatches({
             {rate.hits}/{rate.total}
           </span>
         </h3>
+        {upcoming && <UpcomingRows matches={upcoming} market={market} />}
         <MatchList views={views} market={market} option={option} teamId={group.teamId} />
       </div>
     );
@@ -1015,6 +1041,39 @@ function MatchList({
           </div>
         );
       })}
+    </>
+  );
+}
+
+/** Partidos por jugar ya designados (por árbitro): como los jugados, pero en
+ * gris y sin datos; en el marcador, la hora, con el enlace a su ficha. */
+function UpcomingRows({ matches, market }: { matches: Match[]; market: MarketDef }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {matches.map((match) => (
+        <div key={match.id} className={market.detail ? "mrow mrow-c p" : "mrow p"} title={t("markets:page.upcomingTitle")}>
+          <span className="sq sq-m sq-u" />
+          <span className="num pt-date">{formatMatchDate(match.date)}</span>
+          <span className="pt-mh">
+            <span className="pt-mn" style={OTHER}>
+              <TeamLabel name={match.home_team} />
+            </span>
+            <Crest team={match.home_team} league={match.league_code} size={20} />
+          </span>
+          <Link to={matchPath(match.id)} className="num sc-small pt-score">
+            {formatCardTime(match.date) ?? "–"}
+          </Link>
+          <span className="pt-ma">
+            <Crest team={match.away_team} league={match.league_code} size={20} />
+            <span className="pt-mn" style={OTHER}>
+              <TeamLabel name={match.away_team} />
+            </span>
+          </span>
+          {market.detail && <span className="num cc">—</span>}
+          <span className="yn">—</span>
+        </div>
+      ))}
     </>
   );
 }
