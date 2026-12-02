@@ -16,6 +16,7 @@ scripts/ingest_fixtures.py (a mano) y el programador (scripts/scheduler.py).
    que faltan).
 6. Designaciones arbitrales oficiales de los próximos partidos.
    Champions League: todo desde ESPN (app/ingestion/champions.py).
+   Penaltis señalados a cada equipo, también de ESPN (app/ingestion/espn_penalties.py).
 7. data/arbitros_manual.csv, que siempre prevalece.
 
 Cada paso que falla se anota y no impide los siguientes.
@@ -33,6 +34,7 @@ from app.core.config import Settings
 from app.ingestion.champions import LEAGUE_CODE as CHAMPIONS, sync_champions
 from app.ingestion.designations import sync_designations
 from app.ingestion.espn import sync_espn
+from app.ingestion.espn_penalties import fill_penalties_from_espn
 from app.ingestion.espn_stats import correct_stats_from_espn, fill_stats_from_espn
 from app.ingestion.espn_xg import fill_xg_from_espn
 from app.ingestion.fixtures_backfill import sync_current_season_matches
@@ -113,6 +115,10 @@ def run_update(db: Session, settings: Settings, log: Callable[[str], None] = pri
         run = sync_champions(db, [season])
         return f"status={run.status.value} {run.notes}"
 
+    def penalties() -> str:
+        run = fill_penalties_from_espn(db, settings.leagues, [season])
+        return f"status={run.status.value} {run.notes}"
+
     def overrides() -> str:
         updated, unmatched = apply_referee_overrides(db)
         extra = "".join(f"\n  AVISO: arbitros_manual.csv sin partido para {label}" for label in unmatched)
@@ -157,6 +163,8 @@ def run_update(db: Session, settings: Settings, log: Callable[[str], None] = pri
     step("Designaciones", designations)
     if CHAMPIONS in settings.leagues:
         step("Champions League (ESPN)", champions)
+    # Después de la Champions: también sus partidos recién jugados.
+    step("Penaltis (ESPN)", penalties)
     step("Árbitros corregidos a mano", overrides)
     # Despues de los resultados: el Elo previo de los partidos recien jugados y
     # el actual de los programados (incremental; las filas finales no se tocan).

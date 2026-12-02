@@ -95,6 +95,7 @@ const MARKET_URL_BASES: Record<string, string> = {
   tarjetas: "cards",
   "puntos-tarjeta": "booking-points",
   expulsiones: "red-cards",
+  penaltis: "penalties",
   tiros: "shots",
   "tiros-puerta": "shots-on-target",
   faltas: "fouls",

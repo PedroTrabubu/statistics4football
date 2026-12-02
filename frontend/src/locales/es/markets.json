@@ -242,6 +242,20 @@
       "detailInline": "rojas",
       "average": "rojas por partido",
       "note": "La fuente no distingue una roja directa de una segunda amarilla: cuentan las dos."
+    },
+    "penalties": {
+      "label": "Penaltis",
+      "title": "Penaltis en el partido",
+      "description": "Partidos con algún penalti señalado (a cualquiera de los dos equipos), sin ninguno o con dos o más.",
+      "option": {
+        "yes": "Alguno",
+        "no": "Ninguno",
+        "twoOrMore": "2 o más"
+      },
+      "detail": "Penaltis",
+      "detailInline": "penaltis",
+      "average": "penaltis por partido",
+      "note": "De ESPN. Cuentan todos los penaltis señalados, se marquen o no; las tandas de penaltis, no."
     }
   },
   "page": {
@@ -623,6 +637,23 @@
           "hit": "2 rojas o más",
           "miss": "Menos de 2",
           "what": "Hubo 2 expulsiones o más"
+        }
+      },
+      "penaltis": {
+        "si": {
+          "hit": "Algún penalti",
+          "miss": "Ningún penalti",
+          "what": "Hubo algún penalti"
+        },
+        "no": {
+          "hit": "Ningún penalti",
+          "miss": "Algún penalti",
+          "what": "No hubo penaltis"
+        },
+        "dos": {
+          "hit": "2 penaltis o más",
+          "miss": "Menos de 2",
+          "what": "Hubo 2 penaltis o más"
         }
       }
     }

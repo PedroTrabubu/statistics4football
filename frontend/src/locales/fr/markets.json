@@ -242,6 +242,20 @@
       "detailInline": "cartons rouges",
       "average": "cartons rouges par match",
       "note": "La source ne distingue pas un rouge direct d'un second jaune : les deux comptent."
+    },
+    "penalties": {
+      "label": "Penaltys",
+      "title": "Penaltys dans le match",
+      "description": "Matchs avec au moins un penalty sifflé (pour l'une ou l'autre équipe), sans aucun, ou avec deux ou plus.",
+      "option": {
+        "yes": "Au moins un",
+        "no": "Aucun",
+        "twoOrMore": "2 ou plus"
+      },
+      "detail": "Penaltys",
+      "detailInline": "penaltys",
+      "average": "penaltys par match",
+      "note": "Source : ESPN. Tous les penaltys sifflés comptent, marqués ou non ; pas les tirs au but."
     }
   },
   "page": {
@@ -623,6 +637,23 @@
           "hit": "2 rouges ou plus",
           "miss": "Moins de 2",
           "what": "Il y a eu 2 cartons rouges ou plus"
+        }
+      },
+      "penaltis": {
+        "si": {
+          "hit": "Un penalty",
+          "miss": "Aucun penalty",
+          "what": "Il y a eu un penalty"
+        },
+        "no": {
+          "hit": "Aucun penalty",
+          "miss": "Un penalty",
+          "what": "Il n’y a eu aucun penalty"
+        },
+        "dos": {
+          "hit": "2 penaltys ou plus",
+          "miss": "Moins de 2",
+          "what": "Il y a eu 2 penaltys ou plus"
         }
       }
     }
