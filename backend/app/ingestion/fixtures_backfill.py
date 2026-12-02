@@ -15,7 +15,7 @@ partido".
 """
 
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
@@ -29,6 +29,28 @@ from app.ingestion.team_names import TEAM_ALIASES, normalize
 logger = logging.getLogger(__name__)
 
 FINISHED_STATUS = "FINISHED"
+
+# Estados de football-data.org de un partido que aún no ha terminado (antes o durante). Si un partido que ya tiene
+# resultado vuelve a uno de estos, es la API la que se contradice, no el partido el que se ha anulado (eso sería
+# POSTPONED, SUSPENDED o CANCELLED).
+NOT_YET_FINISHED = {"SCHEDULED", "TIMED", "IN_PLAY", "PAUSED", "EXTRA_TIME", "PENALTY_SHOOTOUT"}
+# Más que esto entre la fecha guardada y la nueva: el partido se ha movido (aplazado o repetido) y el resultado ya no
+# vale.
+MAX_KICKOFF_SHIFT = timedelta(days=1)
+
+
+def keeps_result(match: Match, api_status: str, api_date: datetime) -> bool:
+    """Si un partido que ya tiene resultado lo conserva aunque football-data.org no lo dé por terminado. Sus
+    respuestas no siempre coinciden: el 2026-11-28 el número de partidos terminados subía y bajaba entre
+    actualizaciones (560, 562, 563, 561…) y el Betis-Vallecano perdió su 0-1 durante horas. Solo se borra si la API
+    lo da por aplazado, suspendido o anulado, o si le cambia la fecha más de un día."""
+    return (
+        match.status == MatchStatus.HISTORICAL
+        and match.home_goals is not None
+        and match.away_goals is not None
+        and api_status in NOT_YET_FINISHED
+        and abs(match.date - api_date) <= MAX_KICKOFF_SHIFT
+    )
 
 
 def _season_name(start_date: str, end_date: str) -> str:
@@ -98,6 +120,7 @@ def sync_current_season_matches(db: Session, settings: Settings, leagues: list[s
 
     rows_ingested = 0
     finished_count = 0
+    kept = 0
     skipped_leagues: list[str] = []
     try:
         with FootballDataClient(settings) as client:
@@ -164,13 +187,17 @@ def sync_current_season_matches(db: Session, settings: Settings, leagues: list[s
                             "football_data_org_match_id": row["id"],
                         }
 
-                    match.date = match_date
                     if row.get("matchday") is not None:
                         match.matchday = row["matchday"]
                         match.matchday_estimated = False
-                    match.home_goals = home_goals
-                    match.away_goals = away_goals
-                    match.status = MatchStatus.HISTORICAL if is_finished else MatchStatus.SCHEDULED
+                    if not is_finished and keeps_result(match, row["status"], match_date):
+                        # Ya jugado y con resultado: se queda como está (fecha, marcador y estado).
+                        kept += 1
+                    else:
+                        match.date = match_date
+                        match.home_goals = home_goals
+                        match.away_goals = away_goals
+                        match.status = MatchStatus.HISTORICAL if is_finished else MatchStatus.SCHEDULED
 
                     # Descanso y arbitro solo se rellenan, nunca se borran: el
                     # CSV de MatchHistory (historical_backfill) es la fuente
@@ -193,6 +220,8 @@ def sync_current_season_matches(db: Session, settings: Settings, leagues: list[s
         run.status = IngestionStatus.SUCCESS
         run.rows_ingested = rows_ingested
         notes = [f"jugados={finished_count}", f"por_jugar={rows_ingested - finished_count}"]
+        if kept:
+            notes.append(f"resultados_conservados={kept}")
         if skipped_leagues:
             notes.append(f"ligas sin mapeo a football-data.org: {skipped_leagues}")
         run.notes = " ".join(notes)[:2000]
