@@ -17,8 +17,9 @@
 
 /* Clasificación: el puesto y el equipo, más estrechos (la tabla se desliza: al final, a cualquier ancho). */
 .s4f.s4f .ct{--ct-pos:34px;--ct-tm:132px;--ct-tm-wide:132px}
-/* Picks: la escala de predecibilidad se encoge para que quepa la (i) a 360 px. */
-.s4f.s4f .pm-pd{min-width:0}
+/* Picks: la fila de la predecibilidad a todo lo ancho (ajustada a su contenido, la escala se quedaba en 6 px: solo
+   se veía la marca); la escala se encoge para que quepa la (i) a 360 px. */
+.s4f.s4f .pm-pd{flex:1 1 auto;min-width:0}
 .s4f.s4f .pm-pd .pd-scale{flex:1 1 60px;width:auto;max-width:120px}
 }
 @media (max-width:599px){
@@ -94,6 +95,21 @@
 .s4f.s4f .m3 > div + div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}
 .s4f.s4f .tcs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media (max-width:599px){
+/* Mi seguimiento: «poco fiable» baja bajo el nombre (en la tarjeta de media pantalla no cabía y ensanchaba la página). */
+.s4f.s4f .tcd-h{flex-wrap:wrap;row-gap:2px}
+.s4f.s4f .tcd-h > *{min-width:0}
+.s4f.s4f .tcd-h .lowt{margin-left:0}
+/* Ficha: las frases en recuadro («✓ Se cumplió: el modelo daba…») se parten en vez de salirse; las dos columnas de
+   Forma, una debajo de otra; las tablas (Forma, Enfrentamientos), con menos hueco entre columnas y, si aun así no
+   caben, se deslizan dentro de su caja. */
+.s4f.s4f .f-chip{max-width:100%;white-space:normal}
+.s4f.s4f .f-cols > *{flex:1 1 100%;min-width:0}
+.s4f.s4f .gr{column-gap:8px;padding-left:6px;padding-right:6px}
+.s4f.s4f .fold-body .gt{overflow-x:auto}
+/* La rejilla de jornadas de Partidos, de 6 en 6 como en Picks, Alta y Rachas (de 8 en 8 no cabía en el menú). */
+.s4f.s4f .kmenu .jgrid{grid-template-columns:repeat(6,44px)}
+}
 /* Porcentajes y Árbitros: la cabecera de columnas solo cuando la fila de cada equipo cabe en una línea (104 + 260 +
    340 + 20 px y sus huecos); si no, se partía en dos o tres líneas. El orden (% · nombre) sigue en la fila de la
    lista. Por el ancho de la lista, no de la pantalla: también vale para un portátil con el menú abierto. */
@@ -129,6 +145,6 @@
 /* Alta: en una tarjeta estrecha (menos de 420 px), los equipos con su nombre corto (no cabían y se cortaban). */
 .s4f.s4f .hpc{container-type:inline-size}
 @container (max-width:419px){
-.s4f.s4f .hpc-t .tn-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.s4f.s4f .hpc-t .tn-l{display:inline-block;width:1px;height:1px;margin-right:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;vertical-align:top}
 .s4f.s4f .hpc-t .tn-s{display:inline}
 }
